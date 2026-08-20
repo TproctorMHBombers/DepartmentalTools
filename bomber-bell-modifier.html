@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bomber Bell Command — Modified Schedule Builder</title>
+<style>
+:root{
+  --navy:#0D2A5C;--navy-deep:#071B3F;--blue:#1E4FA3;--blue-soft:#EAF0FB;
+  --gold:#FDB913;--gold-deep:#D99A00;--gold-soft:#FFF3D0;
+  --paper:#F5F7FB;--card:#FFFFFF;--line:#D9E0EE;
+  --ink:#16233B;--ink-soft:#5A6B8C;
+  --ok:#1E7B4D;--ok-soft:#E4F3EA;--warn:#A15C00;--warn-soft:#FFF0D6;
+  --bad:#B3261E;--bad-soft:#FBE9E7;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);font-size:14.5px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+header.mast{background:linear-gradient(180deg,var(--navy),var(--navy-deep));color:#fff}
+header.mast::after{content:"";display:block;height:0;border-bottom:1px solid var(--gold)}
+.mast-in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mast-t h1{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:24px;letter-spacing:.3px}
+.mast-t .sub{font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--gold);margin-top:2px}
+.mast-r{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav.tabs{background:var(--navy-deep);border-bottom:3px solid var(--gold)}
+.tabs-in{max-width:1200px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto}
+.tab{background:transparent;border:none;color:#B9C6DF;font-size:13.5px;font-weight:600;padding:11px 14px;border-radius:8px 8px 0 0;white-space:nowrap}
+.tab:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tab.active{background:var(--paper);color:var(--navy)}
+main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+.pt{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pt h2{font-family:Georgia,serif;font-size:22px;color:var(--navy)}
+.hint{font-size:12.5px;color:var(--ink-soft)}
+.grid{display:grid;gap:16px}
+.cols-2{grid-template-columns:1fr 1fr}
+.builder{grid-template-columns:minmax(340px,5fr) minmax(300px,4fr)}
+@media(max-width:900px){.cols-2,.builder{grid-template-columns:1fr}.mast-r{margin-left:0;width:100%}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(13,42,92,.06)}
+.card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-head h3{font-size:15px;color:var(--navy)}
+.card-body{padding:14px 16px}
+.card-body.tight{padding:6px 8px}
+.spacer{flex:1}
+.sp8{height:8px}.sp16{height:16px}
+.muted{color:var(--ink-soft);font-size:13px}
+.rule{border:none;border-top:1px solid var(--line);margin:12px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);padding:8px 10px;border-bottom:2px solid var(--line)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .actions{text-align:right}
+.tbl .actions .btn{margin:2px 0 2px 4px}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.chip.neutral{background:var(--blue-soft);color:var(--blue)}
+.chip.gold{background:var(--gold-soft);color:var(--gold-deep)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.navy{background:var(--navy);color:#fff}
+.chip.click{cursor:pointer;border:none}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:9px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-size:13.5px;font-weight:600;padding:8px 14px}
+.btn:hover{background:var(--blue);border-color:var(--blue)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy-deep)}
+.btn.gold:hover{background:var(--gold-deep);border-color:var(--gold-deep)}
+.btn.ghost{background:transparent;color:var(--navy);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--navy)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.danger:hover{background:var(--bad);color:#fff}
+.btn.sm{font-size:12.5px;padding:6px 11px}
+.btn.xs{font-size:11.5px;padding:3px 9px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/-1}
+@media(max-width:640px){.fgrid{grid-template-columns:1fr}}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.empty{text-align:center;padding:44px 20px;color:var(--ink-soft)}
+.empty .big{font-family:Georgia,serif;font-size:19px;color:var(--navy);margin-bottom:6px}
+/* block editor — wrapping cards, phone-safe */
+.blk{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#fff;min-width:0}
+.blk:last-child{margin-bottom:0}
+.blk .no{flex:0 0 26px;width:26px;height:26px;border-radius:6px;background:var(--navy);color:#fff;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.blk-top{display:flex;gap:8px;align-items:center;min-width:0}
+.blk-top input{flex:1;min-width:0;padding:7px 9px;font-size:13.5px}
+.blk-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;min-width:0}
+.blk-ctl .push{margin-left:auto;display:inline-flex;gap:4px}
+.lockbtn{border:1px solid var(--line);background:#fff;border-radius:7px;font-size:12px;padding:5px 9px;white-space:nowrap;cursor:pointer}
+.lockbtn.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-deep);font-weight:700}
+.mini{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+.mini input{width:60px;min-width:0;padding:5px 6px;font-size:13px;text-align:right}
+/* overflow guards — grid children may never force the page wider */
+.grid>*{min-width:0}
+main{overflow-wrap:anywhere}
+.btime .tl{display:block;white-space:nowrap}
+.hero{box-shadow:0 6px 22px rgba(13,42,92,.12)}
+.hero .card-head{padding:16px 18px}
+.hero .card-head h3{font-family:Georgia,serif;font-size:21px}
+.hero .sched td{font-size:16px;padding:12px 14px}
+.blk-top{flex-wrap:wrap}
+.blk-top input{min-width:120px}
+.sched{animation:schedIn .35s ease}
+@keyframes schedIn{from{opacity:.55}to{opacity:1}}
+@media(max-width:900px){
+  .builder{display:flex;flex-direction:column}
+  #resultCol{order:-1}
+  #builderLeft{order:1}
+}
+/* result schedule */
+.sched{width:100%;border-collapse:collapse}
+.sched td{padding:10px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.sched tr:last-child td{border-bottom:none}
+.sched .bname{font-weight:700}
+.sched .btime{text-align:right;white-space:nowrap}
+.sched .bmin{text-align:right;color:var(--ink-soft);white-space:nowrap;width:76px}
+.sched .lunchrow{background:var(--gold-soft)}
+.sched .fixedrow .bname::after{content:" 🔒";font-size:11px}
+.delta{font-size:11.5px;font-weight:700;margin-left:6px}
+.delta.down{color:var(--bad)}
+.delta.up{color:var(--ok)}
+.warnbox{background:var(--bad-soft);border:1px solid var(--bad);border-radius:10px;padding:10px 14px;color:var(--bad);font-size:13.5px;margin-bottom:12px}
+.notebox{background:var(--warn-soft);border:1px solid var(--warn);border-radius:10px;padding:10px 14px;color:var(--warn);font-size:13.5px;margin-bottom:12px}
+.overlay{position:fixed;inset:0;background:rgba(7,27,63,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:60;overflow-y:auto}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:14px;max-width:640px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,.4)}
+.m-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.m-head h3{font-family:Georgia,serif;font-size:18px;color:var(--navy)}
+.m-body{padding:16px 18px;max-height:62vh;overflow-y:auto}
+.m-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--navy-deep);color:#fff;font-size:13.5px;padding:10px 18px;border-radius:10px;border:1px solid var(--gold);box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.stalebar{position:fixed;top:0;left:0;right:0;z-index:120;background:var(--gold);color:var(--navy-deep);font-weight:700;font-size:13.5px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);flex-wrap:wrap;text-align:center}
+.stalebar[hidden]{display:none}
+.lockwrap{position:fixed;inset:0;z-index:150;background:linear-gradient(180deg,var(--navy),var(--navy-deep));display:flex;align-items:center;justify-content:center;padding:20px}
+.lockwrap[hidden]{display:none}
+.lockcard{background:#fff;border-radius:14px;max-width:400px;width:100%;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
+.lockmark{font-size:10px;text-transform:uppercase;letter-spacing:.24em;color:var(--gold-deep);margin-bottom:8px}
+.lockcard h2{font-family:Georgia,serif;font-size:22px;color:var(--navy);margin-bottom:6px}
+.lockcard p{margin-bottom:14px}
+.lockcard input{text-align:center;margin-bottom:10px;font-size:15px;padding:11px 12px}
+.lockerr{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.lockfoot{margin-top:14px;font-size:12px;color:var(--ink-soft);line-height:1.5}
+.lockfoot a{color:var(--bad)}
+.snaprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.snaprow:last-child{border-bottom:none}
+/* PRINT — the whole point */
+@media print{
+  header.mast,nav.tabs,#builderLeft,.no-print,#toast,#staleBar{display:none !important}
+  body{background:#fff}
+  main{max-width:100%;padding:0}
+  .card{border:none;box-shadow:none}
+  .card-head{border-bottom:2px solid #000}
+  .card-head h3{font-size:22px;color:#000}
+  .sched td{padding:12px 14px;font-size:16px;border-bottom:1px solid #999}
+  .sched .bmin{color:#333}
+  .chip,.btn,.delta{display:none !important}
+  .printhead{display:block !important;text-align:center;margin-bottom:14px}
+  .printhead .school{font-size:20px;font-weight:800;letter-spacing:.04em}
+  .printhead .sname{font-size:26px;font-family:Georgia,serif;margin-top:2px}
+}
+.printhead{display:none}
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-in">
+  <div class="mast-t">
+    <h1>Bomber Bell Command</h1>
+    <div class="sub">Schedules · Mountain Home High School</div>
+  </div>
+  <div class="mast-r">
+    <span id="saveChip" style="font-size:12px;color:#C7D2E8" aria-live="polite"></span>
+  </div>
+</div></header>
+
+<nav class="tabs"><div class="tabs-in" id="tabBar"></div></nav>
+<main id="app"></main>
+
+<div class="overlay" id="overlay" hidden><div class="modal">
+  <div class="m-head"><h3 id="m-title"></h3><span class="spacer"></span><button class="btn xs ghost" onclick="closeModal()">✕</button></div>
+  <div class="m-body" id="m-body"></div>
+  <div class="m-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn gold" id="m-save"></button></div>
+</div></div>
+
+<div id="toast" role="status"></div>
+<div id="staleBar" class="stalebar" hidden>Another tab updated this data. To avoid overwriting anything, this tab is paused. <button class="btn sm gold" onclick="location.reload()">Reload &amp; sync</button></div>
+<div id="lockScreen" class="lockwrap" hidden><div class="lockcard">
+  <div class="lockmark">Bomber Bell Command</div><h2>This data is locked.</h2>
+  <p class="muted">Enter the passphrase to open it. Everything stays on this device.</p>
+  <input type="password" id="lock_pass" autocomplete="current-password" placeholder="Passphrase" onkeydown="if(event.key==='Enter')unlockTry()">
+  <button class="btn gold" style="width:100%;justify-content:center" onclick="unlockTry()">Unlock</button>
+  <div id="lock_err" class="lockerr" aria-live="polite"></div>
+  <div class="lockfoot">Forgot it? There is no reset — restore from an exported backup file instead.<br>
+    <a href="#" onclick="lockEraseReveal();return false">Erase everything on this device and start over&hellip;</a>
+    <div id="lock_erase2" hidden style="margin-top:8px">This deletes all locked data, snapshots, and the live-backup connection. It cannot be undone.<br>
+      <button class="btn sm danger" style="margin-top:6px" onclick="lockEraseAll()">Yes — erase it all</button></div>
+  </div>
+</div></div>
+
+<script>
+const LS_KEY='bomberBell.v1';
+
+function defaultState(){
+  return {v:1,schedules:[],draft:null,
+    settings:{flags:{},autolockMin:0,schoolName:'Mountain Home High School',baselineId:''}};
+}
+let S=defaultState(),tab='builder',mode='use';
+
+const BL_VERSION = '1.0.0';
+
+function migrate(s){
+  if(!s.schedules) s.schedules = [];
+  if(s.draft === undefined) s.draft = null;
+  if(!s.settings) s.settings = {};
+  if(!s.settings.flags) s.settings.flags = {};
+  if(s.settings.autolockMin == null) s.settings.autolockMin = 0;
+  if(!s.settings.schoolName) s.settings.schoolName = 'Mountain Home High School';
+  if(s.settings.baselineId == null) s.settings.baselineId = '';
+  s.schedules.forEach(sc=>{
+    if(!sc.blocks) sc.blocks = [];
+    if(sc.passing == null) sc.passing = 5;
+    if(!sc.track2) sc.track2 = {on:false,mode:'split',preMin:30};
+    sc.blocks.forEach(b=>{
+      if(!b.kind) b.kind = 'class';
+      if(b.weight == null) b.weight = 1;
+      if(b.min == null) b.min = 0;
+      if(b.fixed == null) b.fixed = 0;
+    });
+  });
+  if(s.draft){
+    if(!s.draft.blocks) s.draft.blocks = [];
+    if(s.draft.passing == null) s.draft.passing = 5;
+    if(!s.draft.track2) s.draft.track2 = {on:false,mode:'split',preMin:30};
+    s.draft.blocks.forEach(b=>{
+      if(!b.kind) b.kind = 'class';
+      if(b.weight == null) b.weight = 1;
+      if(b.min == null) b.min = 0;
+      if(b.fixed == null) b.fixed = 0;
+    });
+  }
+  s.v = 1;
+  return s;
+}
+
+/* ============================================================
+   DATA ENGINE v2 — IndexedDB primary + localStorage mirror,
+   revision-guarded multi-tab, daily snapshots, live backup file,
+   25-step undo, opt-in AES-GCM encryption. Same LS key: plain
+   v1 data adopts in place on first load.
+   ============================================================ */
+const ENGINE = {
+  mode:'mem', rev:0, stale:false,
+  enc:{ on:false, key:null, saltB64:null, iter:600000 },
+  pendingEnv:null, fsHandle:null, fsLastWrite:0, fsTimer:null,
+  lastSnapDay:null, lockTimer:null, idb:null
+};
+const UNDO = { stack:[], redo:[], MAX:25 };
+let SAVE_seq = 0;
+
+function djb2(str){ let h=5381; for(let i=0;i<str.length;i++){ h=((h<<5)+h+str.charCodeAt(i))>>>0; } return h; }
+function ab2b64(buf){ const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
+function b642ab(b64){ const s=atob(b64); const b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; }
+function subtleOK(){ try { return !!(window.crypto && crypto.subtle); } catch(e){ return false; } }
+
+function idbOpen(){
+  return new Promise((res)=>{
+    if(!window.indexedDB) return res(null);
+    let done=false;
+    const req=indexedDB.open('bomberBellDB',1);
+    req.onupgradeneeded=()=>{ const db=req.result;
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if(!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots',{keyPath:'ts'});
+      if(!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
+    };
+    req.onsuccess=()=>{ if(!done){done=true;res(req.result);} };
+    req.onerror=req.onblocked=()=>{ if(!done){done=true;res(null);} };
+    setTimeout(()=>{ if(!done){done=true;res(null);} },2500);
+  });
+}
+function idbGet(store,key){ return new Promise(res=>{ if(!ENGINE.idb)return res(null);
+  try{ const t=ENGINE.idb.transaction(store,'readonly').objectStore(store).get(key);
+    t.onsuccess=()=>res(t.result==null?null:t.result); t.onerror=()=>res(null);
+  }catch(e){res(null);} }); }
+function idbPut(store,key,val){ return new Promise(res=>{ if(!ENGINE.idb)return res(false);
+  try{ const os=ENGINE.idb.transaction(store,'readwrite').objectStore(store);
+    const t=os.keyPath?os.put(val):os.put(val,key);
+    t.onsuccess=()=>res(true); t.onerror=()=>res(false);
+  }catch(e){res(false);} }); }
+function idbDel(store,key){ return new Promise(res=>{ if(!ENGINE.idb)return res(false);
+  try{ const t=ENGINE.idb.transaction(store,'readwrite').objectStore(store).delete(key);
+    t.onsuccess=()=>res(true); t.onerror=()=>res(false);
+  }catch(e){res(false);} }); }
+function idbAll(store){ return new Promise(res=>{ if(!ENGINE.idb)return res([]);
+  try{ const t=ENGINE.idb.transaction(store,'readonly').objectStore(store).getAll();
+    t.onsuccess=()=>res(t.result||[]); t.onerror=()=>res([]);
+  }catch(e){res([]);} }); }
+
+async function deriveKey(pass,saltBuf,iter){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:saltBuf,iterations:iter,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encJSON(json){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ENGINE.enc.key,new TextEncoder().encode(json));
+  return { iv:ab2b64(iv.buffer), ct:ab2b64(ct) };
+}
+async function decEnv(env,key){
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b642ab(env.iv)},key,b642ab(env.ct));
+  return new TextDecoder().decode(pt);
+}
+
+async function buildEnvelope(json,rev){
+  const base={ fmt:1, app:'bomberBell', v:BL_VERSION, savedAt:new Date().toISOString(), rev };
+  if(ENGINE.enc.on && ENGINE.enc.key){
+    const e=await encJSON(json);
+    return Object.assign(base,{ enc:1, salt:ENGINE.enc.saltB64, iter:ENGINE.enc.iter, iv:e.iv, ct:e.ct });
+  }
+  return Object.assign(base,{ enc:0, sum:djb2(json), data:json });
+}
+function normalizeStored(raw){
+  try{
+    const p=JSON.parse(raw);
+    if(p && p.fmt===1 && p.app==='bomberBell') return p;
+    if(p && p.v===1 && Array.isArray(p.schedules))
+      return { fmt:1, app:'bomberBell', v:'1.0', savedAt:null, rev:0, enc:0, data:raw };
+  }catch(e){}
+  return null;
+}
+function adoptEnvelope(env,json){
+  const j = json!=null ? json : env.data;
+  if(!env.enc && env.sum!=null && djb2(j)!==env.sum)
+    setTimeout(()=>toast('Heads up: stored data failed its integrity check — export a backup and verify things look right.'),600);
+  S = migrate(JSON.parse(j));
+  ENGINE.rev = env.rev||0;
+}
+
+function save(){
+  if(ENGINE.stale){ toast('Another tab changed this data — reload this tab before making more changes.'); showStale(); return; }
+  ENGINE.rev++;
+  const json=JSON.stringify(S);
+  const seq=++SAVE_seq;
+  setChip('Saving…');
+  persist(json,ENGINE.rev,seq);
+}
+async function persist(json,rev,seq){
+  try{
+    const env=await buildEnvelope(json,rev);
+    if(seq!==SAVE_seq) return;
+    const envStr=JSON.stringify(env);
+    if(ENGINE.mode==='idb') await idbPut('kv','main',env);
+    try{ if(envStr.length<4800000) localStorage.setItem(LS_KEY,envStr); }catch(e){}
+    setChip('Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
+    maybeSnapshot(env,envStr);
+    scheduleFsWrite();
+  }catch(e){ setChip('Save issue — export a backup'); }
+}
+function setChip(txt){ const el=document.getElementById('saveChip'); if(el) el.textContent=txt; }
+
+async function maybeSnapshot(env,envStr){
+  const day=todayISO();
+  if(ENGINE.lastSnapDay===day || ENGINE.mode!=='idb') return;
+  ENGINE.lastSnapDay=day;
+  await idbPut('snapshots',null,{ts:Date.now(),day,label:'auto',size:envStr.length,env:envStr});
+  await idbPut('kv','meta',{lastSnapDay:day});
+  pruneSnapshots();
+}
+async function makeSnapshot(label){
+  if(ENGINE.mode!=='idb'){ toast("Snapshots aren't available in this browser."); return false; }
+  const env=await buildEnvelope(JSON.stringify(S),ENGINE.rev);
+  const envStr=JSON.stringify(env);
+  await idbPut('snapshots',null,{ts:Date.now(),day:todayISO(),label:label||'manual',size:envStr.length,env:envStr});
+  pruneSnapshots();
+  return true;
+}
+async function pruneSnapshots(){
+  const all=(await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  for(const s of all.slice(10)) await idbDel('snapshots',s.ts);
+}
+async function restoreSnapshot(ts){
+  const row=(await idbAll('snapshots')).find(s=>s.ts===ts);
+  if(!row){ toast('Snapshot not found'); return; }
+  let env; try{ env=JSON.parse(row.env); }catch(e){ toast('Snapshot unreadable'); return; }
+  let json;
+  if(env.enc){
+    if(!(ENGINE.enc.on&&ENGINE.enc.key)){ toast('That restore point is encrypted — unlock with its passphrase first.'); return; }
+    try{ json=await decEnv(env,ENGINE.enc.key); }
+    catch(e){ toast('That restore point was made under a different passphrase.'); return; }
+  } else json=env.data;
+  openModal('Restore this snapshot',
+    '<p>Replace everything currently here with the restore point from <b>'+esc(new Date(ts).toLocaleString())+'</b>? A snapshot of the current data is taken first, so you can come back.</p>',
+    async function(){
+      await makeSnapshot('pre-restore');
+      snapUndo('restore snapshot');
+      S=migrate(JSON.parse(json));
+      save(); render(); toast('Snapshot restored');
+    },'Restore');
+}
+async function fillSnapList(){
+  const el=document.getElementById('snaplist'); if(!el) return;
+  if(ENGINE.mode!=='idb'){ el.innerHTML='<span class="muted">Snapshots need IndexedDB — not available in this browser context.</span>'; return; }
+  const all=(await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  if(!all.length){ el.innerHTML='<span class="muted">No restore points yet — one is taken automatically each day you work.</span>'; return; }
+  el.innerHTML=all.map(s=>
+    '<div class="snaprow"><span><b>'+esc(new Date(s.ts).toLocaleString())+'</b> <span class="muted">'+esc(s.label)+' · '+Math.max(1,Math.round(s.size/1024))+' KB'+(JSON.parse(s.env).enc?' · encrypted':'')+'</span></span>'+
+    '<button class="btn xs ghost" onclick="restoreSnapshot('+s.ts+')">Restore</button></div>').join('');
+}
+
+function fsSupported(){ return 'showSaveFilePicker' in window; }
+async function fsConnect(){
+  try{
+    const h=await window.showSaveFilePicker({ suggestedName:'bell-live-backup.json',
+      types:[{description:'JSON backup',accept:{'application/json':['.json']}}] });
+    ENGINE.fsHandle=h;
+    await idbPut('handles','live',h);
+    const ok=await fsWriteNow();
+    toast(ok?'Live backup connected — it rewrites itself as you work.':"Connected, but couldn't write yet.");
+    render();
+  }catch(e){}
+}
+async function fsWriteNow(){
+  const h=ENGINE.fsHandle; if(!h) return false;
+  try{
+    if((await h.queryPermission({mode:'readwrite'}))!=='granted'){
+      if((await h.requestPermission({mode:'readwrite'}))!=='granted') return false;
+    }
+    const env=await buildEnvelope(JSON.stringify(S),ENGINE.rev);
+    const w=await h.createWritable();
+    await w.write(JSON.stringify(env,null,2));
+    await w.close();
+    ENGINE.fsLastWrite=Date.now();
+    return true;
+  }catch(e){ return false; }
+}
+function scheduleFsWrite(){
+  if(!ENGINE.fsHandle) return;
+  clearTimeout(ENGINE.fsTimer);
+  ENGINE.fsTimer=setTimeout(async ()=>{
+    const ok=await fsWriteNow();
+    const st=document.getElementById('fsstate');
+    if(st){ st.textContent=ok?'connected':'reconnect needed'; st.className='chip '+(ok?'ok':'warn'); }
+  },900);
+}
+async function fsReauth(){ const ok=await fsWriteNow(); toast(ok?'Backup file reconnected.':"Couldn't get permission — try Connect again."); render(); }
+async function fsDisconnect(){ ENGINE.fsHandle=null; await idbDel('handles','live'); toast('Live backup disconnected — the file keeps its last copy.'); render(); }
+
+function showStale(){ const b=document.getElementById('staleBar'); if(b) b.hidden=false; }
+window.addEventListener('storage',e=>{
+  if(e.key!==LS_KEY||!e.newValue) return;
+  try{ const env=JSON.parse(e.newValue);
+    if((env.rev||0)>ENGINE.rev){ ENGINE.stale=true; showStale(); }
+  }catch(_){}
+});
+
+function snapUndo(label){
+  UNDO.stack.push({label:label||'change',data:JSON.stringify(S)});
+  if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+  UNDO.redo.length=0;
+}
+function mutate(fn,label){
+  const before=JSON.stringify(S);
+  fn();
+  const after=JSON.stringify(S);
+  if(before!==after){
+    UNDO.stack.push({label:label||'change',data:before});
+    if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+    UNDO.redo.length=0;
+    if(!(S.settings&&S.settings.flags&&S.settings.flags.undoHint)){
+      ((S.settings=S.settings||{}).flags=S.settings.flags||{}).undoHint=1;
+      setTimeout(()=>toast('Tip: Ctrl+Z (\u2318Z) undoes — up to 25 steps.'),500);
+    }
+  }
+  save(); render();
+}
+function undoLast(){
+  const u=UNDO.stack.pop();
+  if(!u){ toast('Nothing to undo'); return; }
+  UNDO.redo.push({label:u.label,data:JSON.stringify(S)});
+  S=migrate(JSON.parse(u.data));
+  save(); render();
+  toast('Undid: '+u.label+' — Ctrl+Shift+Z brings it back');
+}
+function redoLast(){
+  const r=UNDO.redo.pop();
+  if(!r){ toast('Nothing to redo'); return; }
+  UNDO.stack.push({label:r.label,data:JSON.stringify(S)});
+  if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+  S=migrate(JSON.parse(r.data));
+  save(); render();
+  toast('Redid: '+r.label);
+}
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey) return;
+  if(e.key.toLowerCase()!=='z') return;
+  const t=(e.target.tagName||'').toUpperCase();
+  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+  e.preventDefault();
+  if(e.shiftKey) redoLast(); else undoLast();
+});
+
+function showLock(){
+  const ls=document.getElementById('lockScreen'); if(!ls) return;
+  ls.hidden=false;
+  const inp=document.getElementById('lock_pass');
+  if(inp){ inp.value=''; setTimeout(()=>inp.focus(),60); }
+  const err=document.getElementById('lock_err'); if(err) err.textContent='';
+}
+function hideLock(){ const ls=document.getElementById('lockScreen'); if(ls) ls.hidden=true; }
+async function unlockTry(){
+  const env=ENGINE.pendingEnv; if(!env) return;
+  const pass=(document.getElementById('lock_pass')||{}).value||'';
+  const err=document.getElementById('lock_err');
+  if(!pass){ if(err) err.textContent='Enter the passphrase.'; return; }
+  if(err) err.textContent='Checking…';
+  try{
+    const key=await deriveKey(pass,b642ab(env.salt),env.iter||600000);
+    const json=await decEnv(env,key);
+    ENGINE.enc={on:true,key,saltB64:env.salt,iter:env.iter||600000};
+    adoptEnvelope(env,json);
+    ENGINE.pendingEnv=null;
+    hideLock();
+    finishBoot();
+  }catch(e){ if(err) err.textContent="That passphrase doesn't open this data."; }
+}
+function lockNow(){
+  if(!ENGINE.enc.on) return;
+  ENGINE.pendingEnv=null;
+  buildEnvelope(JSON.stringify(S),ENGINE.rev).then(env=>{ ENGINE.pendingEnv=env; });
+  ENGINE.enc.key=null;
+  showLock();
+}
+function startAutoLock(){
+  const arm=()=>{
+    clearTimeout(ENGINE.lockTimer);
+    const min=(S.settings&&S.settings.autolockMin)||0;
+    if(ENGINE.enc.on&&min>0) ENGINE.lockTimer=setTimeout(lockNow,min*60000);
+  };
+  if(!ENGINE._alArmed){
+    ENGINE._alArmed=true;
+    ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,arm,{passive:true}));
+  }
+  arm();
+}
+function lockEraseReveal(){ const z=document.getElementById('lock_erase2'); if(z) z.hidden=false; }
+async function lockEraseAll(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+  for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+  location.reload();
+}
+function openPassModal(mode){
+  if(!subtleOK()){ toast('Encryption is not available in this browser context.'); return; }
+  if(mode==='set'){
+    openModal('Set a passphrase',
+      '<p class="muted" style="margin-bottom:12px">Everything this tool keeps on this device — saved schedules, templates, snapshots, the live backup file — gets scrambled with the same grade of encryption banks use. It asks for the passphrase every time it opens. <b>There is no reset if you forget it</b>; exported backup files stay readable and are your safety net.</p>'+
+      '<div class="field"><label>Passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>'+
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a=val('pp_1'),b=val('pp_2');
+        if(a.length<8){ toast('Use at least 8 characters'); return false; }
+        if(a!==b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(a,salt.buffer,600000);
+          ENGINE.enc={on:true,key,saltB64:ab2b64(salt.buffer),iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render();
+          toast('Locked. Earlier restore points were cleared so everything on this device is protected.');
+        })();
+      },'Lock it');
+  } else if(mode==='remove'){
+    openModal('Remove the lock',
+      '<p class="muted">Turn encryption off? Data on this device becomes readable again without a passphrase.</p>'+
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>',
+      function(){
+        (async ()=>{
+          const ok=await verifyPass(val('pp_cur'));
+          if(!ok){ toast("That passphrase isn't right"); return; }
+          ENGINE.enc={on:false,key:null,saltB64:null,iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render(); toast('Lock removed');
+        })();
+      },'Remove lock');
+  } else if(mode==='change'){
+    openModal('Change passphrase',
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>'+
+      '<div class="field"><label>New passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>'+
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a=val('pp_1'),b=val('pp_2');
+        if(a.length<8){ toast('Use at least 8 characters'); return false; }
+        if(a!==b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const ok=await verifyPass(val('pp_cur'));
+          if(!ok){ toast("Current passphrase isn't right"); return; }
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(a,salt.buffer,600000);
+          ENGINE.enc={on:true,key,saltB64:ab2b64(salt.buffer),iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render(); toast('Passphrase changed — old restore points were cleared.');
+        })();
+      },'Change it');
+  }
+}
+async function verifyPass(pass){
+  try{
+    const env=await buildEnvelope('{"probe":1}',0);
+    if(!env.enc) return false;
+    const key=await deriveKey(pass,b642ab(ENGINE.enc.saltB64),ENGINE.enc.iter);
+    await decEnv(env,key);
+    return true;
+  }catch(e){ return false; }
+}
+
+async function loadBest(){
+  const cands=[];
+  if(ENGINE.mode==='idb'){ const m=await idbGet('kv','main'); if(m) cands.push(m); }
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const n=normalizeStored(raw); if(n) cands.push(n); } }catch(e){}
+  if(!cands.length) return null;
+  cands.sort((a,b)=>(b.rev||0)-(a.rev||0)||String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  return cands[0];
+}
+function finishBoot(){
+  render();
+  startAutoLock();
+}
+(async function boot(){
+  ENGINE.idb=await idbOpen();
+  ENGINE.mode=ENGINE.idb?'idb':(function(){ try{ localStorage.setItem('__tst','1'); localStorage.removeItem('__tst'); return 'local'; }catch(e){ return 'mem'; } })();
+  const meta=await idbGet('kv','meta'); if(meta&&meta.lastSnapDay) ENGINE.lastSnapDay=meta.lastSnapDay;
+  try{ ENGINE.fsHandle=await idbGet('handles','live'); }catch(e){}
+  const src=await loadBest();
+  if(src&&src.enc){
+    if(!subtleOK()){ document.getElementById('app').innerHTML='<div class="empty"><div class="big">This data is encrypted.</div>Encryption isn\u2019t available in this browser context, so it can\u2019t be opened here. Open the file in Chrome or Edge.</div>'; return; }
+    ENGINE.pendingEnv=src; ENGINE.rev=src.rev||0;
+    showLock();
+    return;
+  }
+  if(src) adoptEnvelope(src);
+  setChip(src&&src.savedAt?'Saved '+new Date(src.savedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Ready');
+  finishBoot();
+})();
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return 'bl'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parseHM(s){
+  if(!s)return null;
+  const m=String(s).trim().match(/^(\d{1,2}):(\d{2})$/);
+  if(!m)return null;
+  const h=parseInt(m[1]),mm=parseInt(m[2]);
+  if(h>23||mm>59)return null;
+  return h*60+mm;
+}
+function toHM(mins){return String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');}
+function fmtClock(mins){
+  let h=Math.floor(mins/60),m=mins%60;
+  const ap=h>=12?'PM':'AM';
+  h=h%12;if(h===0)h=12;
+  return h+':'+String(m).padStart(2,'0')+' '+ap;
+}
+function val(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function num(id){const v=parseFloat(val(id));return isNaN(v)?0:v;}
+
+let modalSave=null;
+function openModal(title,bodyHTML,onSave,saveLabel){
+  $('#m-title').textContent=title;
+  $('#m-body').innerHTML=bodyHTML;
+  const btn=$('#m-save');
+  btn.textContent=saveLabel||'Save';
+  modalSave=onSave||null;
+  btn.style.display=onSave?'':'none';
+  btn.onclick=function(){ if(modalSave){ const r=modalSave(); if(r===false)return; } closeModal(); };
+  $('#overlay').hidden=false;
+  const first=$('#m-body').querySelector('input,select,textarea');
+  if(first)setTimeout(()=>first.focus(),60);
+}
+function closeModal(){$('#overlay').hidden=true;modalSave=null;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#overlay').hidden)closeModal();});
+
+let toastT=null;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);
+}
+/* ============================================================
+   THE MATH — proportional compression with floors and locks
+   ============================================================ */
+function computeSchedule(sc){
+  const out={rows:[],warnings:[],ok:true,totalMin:0,track2:null};
+  const start=parseHM(sc.dayStart),end=parseHM(sc.dayEnd);
+  if(start==null||end==null){out.ok=false;out.warnings.push('Set a valid first and last bell (like 7:50 and 15:10).');return out;}
+  if(end<=start){out.ok=false;out.warnings.push('The day ends before it starts \u2014 check the times.');return out;}
+  const blocks=sc.blocks||[];
+  if(!blocks.length){out.ok=false;out.warnings.push('Add at least one block.');return out;}
+
+  const passing=Math.max(0,sc.passing||0);
+  const total=end-start;
+  out.totalMin=total;
+  /* THE RULE (verified against the real MHHS grid): passing runs before every CLASS block
+     \u2014 including the first, after the first bell \u2014 but never into a LUNCH block. */
+  const classCount=blocks.filter(b=>b.kind!=='lunch').length;
+  const passingTotal=passing*classCount;
+  const fixedTotal=blocks.reduce((s,b)=>s+(b.fixed>0?b.fixed:0),0);
+  let available=total-passingTotal-fixedTotal;
+
+  const flex=blocks.filter(b=>!(b.fixed>0));
+  const flexMinTotal=flex.reduce((s,b)=>s+(b.min||0),0);
+
+  if(available<flexMinTotal){
+    out.ok=false;
+    out.warnings.push('Infeasible: you need '+(flexMinTotal-available)+' more minute'+((flexMinTotal-available)===1?'':'s')+'. Extend the day, cut passing time, unlock a fixed block, or lower a floor.');
+    return out;
+  }
+  if(flex.length===0&&available!==0){
+    if(available>0)out.warnings.push('Every block is locked and '+available+' unassigned minute'+(available===1?'':'s')+' remain \u2014 unlock a block to absorb them.');
+    else{out.ok=false;out.warnings.push('The locked blocks and passing time run '+(-available)+' minute'+(available===-1?'':'s')+' past the last bell.');return out;}
+  }
+
+  /* waterfill: proportional to weight, clamped at floors, redistribute */
+  const alloc={};
+  let pool=available;
+  let active=flex.slice();
+  active.forEach(b=>alloc[b.id]=0);
+  let guard=0;
+  while(active.length&&guard<60){
+    guard++;
+    const wsum=active.reduce((s,b)=>s+Math.max(0.0001,b.weight||1),0);
+    let clampedAny=false;
+    const share={};
+    active.forEach(b=>{share[b.id]=pool*(Math.max(0.0001,b.weight||1)/wsum);});
+    const stillActive=[];
+    active.forEach(b=>{
+      if(share[b.id]<(b.min||0)-0.001){
+        alloc[b.id]=(b.min||0);
+        pool-=(b.min||0);
+        clampedAny=true;
+        out.warnings.push('\u201c'+b.name+'\u201d hit its '+(b.min||0)+'-minute floor \u2014 time was redistributed to the others.');
+      } else {
+        stillActive.push(b);
+      }
+    });
+    if(!clampedAny){
+      stillActive.forEach(b=>{alloc[b.id]=share[b.id];});
+      active=[];
+    } else {
+      active=stillActive;
+    }
+  }
+
+  /* whole-minute rounding, remainder to largest fractions */
+  const flexIds=flex.map(b=>b.id);
+  let floorSum=0;
+  const frac=[];
+  flexIds.forEach(id=>{
+    const f=Math.floor(alloc[id]);
+    frac.push({id,frac:alloc[id]-f});
+    alloc[id]=f;floorSum+=f;
+  });
+  let remainder=available-floorSum;
+  frac.sort((a,b)=>b.frac-a.frac);
+  for(let i=0;i<remainder&&frac.length;i++){
+    alloc[frac[i%frac.length].id]++;
+  }
+
+  /* build rows with the passing rule */
+  let cursor=start;
+  blocks.forEach(b=>{
+    if(b.kind!=='lunch')cursor+=passing;
+    const mins=b.fixed>0?b.fixed:(alloc[b.id]||0);
+    out.rows.push({id:b.id,name:b.name,kind:b.kind,fixed:b.fixed>0,start:cursor,end:cursor+mins,mins});
+    cursor+=mins;
+  });
+  if(cursor!==end&&flex.length>0){
+    const diff=end-cursor;
+    if(diff!==0){
+      for(let i=out.rows.length-1;i>=0;i--){
+        if(!out.rows[i].fixed){
+          out.rows[i].mins+=diff;out.rows[i].end+=diff;
+          for(let j=i+1;j<out.rows.length;j++){out.rows[j].start+=diff;out.rows[j].end+=diff;}
+          break;
+        }
+      }
+    }
+  }
+
+  /* second lunch track */
+  out.track2=computeTrack2(sc,out,passing);
+  return out;
+}
+function computeTrack2(sc,master,passing){
+  const t2=sc.track2||{on:false};
+  if(!t2.on)return null;
+  const rows=master.rows;
+  const Li=rows.findIndex(r=>r.kind==='lunch');
+  if(Li<0)return {ok:false,warning:'No lunch block \u2014 mark one with the \ud83c\udf7d button to run two lunches.'};
+  if(Li>=rows.length-1||rows[Li+1].kind==='lunch')
+    return {ok:false,warning:'Second lunch needs a class block right after the lunch block \u2014 reorder so lunch sits before its paired period.'};
+  const P=rows[Li+1];
+  const bandStart=rows[Li].start,bandEnd=P.end;
+  const band=bandEnd-bandStart;
+  const lunchMin=rows[Li].mins;
+  const t2rows=[];
+  rows.forEach((r,i)=>{ if(i!==Li&&i!==Li+1)t2rows.push(Object.assign({},r)); });
+  const insertAt=Li;
+  if(t2.mode==='after'){
+    const classLen=band-lunchMin-passing;
+    if(classLen<5)return {ok:false,warning:'Second-lunch band is too tight for a class \u2014 lengthen the day or shorten lunch.'};
+    const cStart=bandStart+passing;
+    t2rows.splice(insertAt,0,
+      {id:P.id+'_t2',name:P.name,kind:'class',fixed:false,start:cStart,end:cStart+classLen,mins:classLen},
+      {id:'lunch_t2',name:rows[Li].name,kind:'lunch',fixed:true,start:cStart+classLen,end:bandEnd,mins:lunchMin});
+  } else { /* split */
+    const pre=Math.max(5,t2.preMin||30);
+    const classTotal=band-lunchMin-passing*2;
+    const post=classTotal-pre;
+    if(post<5)return {ok:false,warning:'The split leaves only '+post+' minutes after lunch \u2014 lower the before-lunch minutes or lengthen the band.'};
+    const aStart=bandStart+passing;
+    const lStart=aStart+pre;
+    const bStart=lStart+lunchMin+passing;
+    t2rows.splice(insertAt,0,
+      {id:P.id+'_t2',name:P.name,kind:'class',fixed:false,split:true,start:aStart,end:lStart,mins:pre,
+       start2:bStart,end2:bandEnd,mins2:post},
+      {id:'lunch_t2',name:rows[Li].name,kind:'lunch',fixed:true,start:lStart,end:lStart+lunchMin,mins:lunchMin});
+  }
+  return {ok:true,rows:t2rows};
+}
+function baseline(){return S.schedules.find(x=>x.id===S.settings.baselineId)||null;}
+function baselineMins(){
+  const b=baseline();if(!b)return {};
+  const c=computeSchedule(b);if(!c.ok)return {};
+  const m={};c.rows.forEach(r=>m[r.name]=r.mins);
+  return m;
+}
+function blankSchedule(){
+  return {id:uid(),name:'New schedule',date:'',dayStart:'07:50',dayEnd:'15:10',passing:5,notes:'',blocks:[],track2:{on:false,mode:'split',preMin:30}};
+}
+function draft(){
+  if(!S.draft)S.draft=blankSchedule();
+  return S.draft;
+}
+function newBlock(name,kind,weight,min,fixed){
+  return {id:uid(),name:name||'Period',kind:kind||'class',weight:weight||1,min:min||0,fixed:fixed||0};
+}
+
+/* ============================================================
+   TEMPLATES — the 6 AM buttons
+   ============================================================ */
+function defaultBlocks(){
+  /* the real MHHS Monday\u2013Thursday A/B grid \u2014 weights are the regular minutes */
+  return [
+    newBlock('1st / 2nd Pd','class',90,45,0),
+    newBlock('AAP / RTI','class',40,20,0),
+    newBlock('3rd / 4th Pd','class',85,45,0),
+    newBlock('Lunch','lunch',1,0,30),
+    newBlock('5th / 6th Pd','class',85,45,0),
+    newBlock('7th / 8th Pd','class',85,45,0)
+  ];
+}
+function fridayBlocks(){
+  return [
+    newBlock('1st Pd','class',45,55,0),
+    newBlock('2nd Pd','class',45,30,0),
+    newBlock('3rd Pd','class',45,30,0),
+    newBlock('4th Pd','class',45,30,0),
+    newBlock('Lunch','lunch',1,0,30),
+    newBlock('5th Pd','class',45,30,0),
+    newBlock('6th Pd','class',45,30,0),
+    newBlock('7th Pd','class',45,30,0),
+    newBlock('8th Pd','class',45,30,0)
+  ];
+}
+function cloneFromBaseline(){
+  const b=baseline();
+  if(b)return JSON.parse(JSON.stringify({name:b.name,dayStart:b.dayStart,dayEnd:b.dayEnd,passing:b.passing,blocks:b.blocks,track2:b.track2,notes:''}));
+  return {name:'Regular (A/B) Day',dayStart:'07:50',dayEnd:'15:10',passing:5,blocks:defaultBlocks(),track2:{on:true,mode:'split',preMin:30},notes:''};
+}
+function addMinutes(hm,mins){
+  const v=parseHM(hm);if(v==null)return hm;
+  return toHM(Math.max(0,Math.min(23*60+59,v+mins)));
+}
+function applyTemplate(kind){
+  snapUndo('template: '+kind);
+  const base=cloneFromBaseline();
+  const d={id:S.draft&&S.draft.id?S.draft.id:uid(),date:'',notes:''};
+  if(kind==='regular'){
+    Object.assign(d,base,{name:base.name||'Regular (A/B) Day'});
+  } else if(kind==='friday'){
+    Object.assign(d,{name:'Fast Friday',dayStart:'07:50',dayEnd:'15:10',passing:5,
+      blocks:fridayBlocks(),track2:{on:true,mode:'after',preMin:30}});
+  } else if(kind==='delay2'){
+    Object.assign(d,base,{name:'2-Hour Delay',dayStart:addMinutes(base.dayStart,120)});
+  } else if(kind==='delay1'){
+    Object.assign(d,base,{name:'1-Hour Delay',dayStart:addMinutes(base.dayStart,60)});
+  } else if(kind==='early'){
+    Object.assign(d,base,{name:'Early Release',dayEnd:addMinutes(base.dayEnd,-120)});
+  } else if(kind==='assembly'){
+    Object.assign(d,base,{name:'Assembly Schedule'});
+    const li=d.blocks.findIndex(b=>b.kind==='lunch');
+    const at=li>0?li:Math.ceil(d.blocks.length/2);
+    d.blocks.splice(at,0,newBlock('Assembly','class',1,0,45));
+  } else if(kind==='peprally'){
+    Object.assign(d,base,{name:'Pep Rally Schedule'});
+    d.blocks.push(newBlock('Pep Rally','class',1,0,40));
+  } else if(kind==='testing'){
+    Object.assign(d,base,{name:'Testing Schedule'});
+    if(d.blocks[0]){d.blocks[0].fixed=110;d.blocks[0].name+=' (Testing)';}
+  } else if(kind==='blank'){
+    Object.assign(d,{name:'New schedule',dayStart:'07:50',dayEnd:'15:10',passing:5,blocks:[],track2:{on:false,mode:'split',preMin:30}});
+  }
+  S.draft=d;
+  save();render();
+  toast(d.name+' loaded into the builder');
+}
+/* ============================================================
+   ROUTER
+   ============================================================ */
+const TABS=[['builder','Builder'],['saved','Saved schedules'],['data','Data']];
+function setTab(t){tab=t;render();window.scrollTo(0,0);}
+function render(){
+  $('#tabBar').innerHTML=TABS.map(([id,label])=>
+    '<button class="tab'+(tab===id?' active':'')+'" onclick="setTab(\''+id+'\')">'+label+'</button>').join('');
+  const app=$('#app');
+  switch(tab){
+    case 'builder':app.innerHTML=renderBuilder();break;
+    case 'saved':app.innerHTML=renderSaved();break;
+    case 'data':app.innerHTML=renderData();break;
+  }
+}
+
+/* ============================================================
+   BUILDER
+   ============================================================ */
+function renderBuilder(){
+  const d=draft();
+  const c=computeSchedule(d);
+  let html='<div class="pt"><h2>'+(mode==='use'?'Bell schedules':'Edit schedule')+'</h2>'
+    +'<span class="hint">'+(mode==='use'?'Tap a starting point \u2014 the day rebuilds itself.':'Names, lunch, locks up front \u2014 floors &amp; weights under \u2699.')+'</span>'
+    +'<span style="flex:1"></span>'
+    +(mode==='use'
+      ?'<button class="btn sm ghost no-print" onclick="setMode(\'edit\')">\u2699 Edit blocks</button>'
+      :'<button class="btn sm gold no-print" onclick="setMode(\'use\')">Done</button>')
+    +'</div>';
+
+  if(mode==='use'){
+  if(!S.schedules.length&&!(d.blocks||[]).length){
+    html+='<div class="card" style="margin-bottom:16px;border-color:var(--gold)"><div class="card-body">'
+      +'<b>First time here?</b> <span class="muted">Load the real 2026\u201327 MHHS grids \u2014 Monday\u2013Thursday with both lunches, and Fast Friday \u2014 and every template will start from your actual day.</span>'
+      +'<div class="sp8"></div><button class="btn gold" onclick="loadSample()">Load the MHHS 2026\u201327 grids</button>'
+      +'</div></div>';
+  }
+
+  /* templates */
+  html+='<div class="card no-print" style="margin-bottom:16px"><div class="card-body"><div class="btn-row">'
+    +'<span class="muted" style="margin-right:4px">Start from:</span>'
+    +'<button class="btn sm ghost" onclick="applyTemplate(\'regular\')">Regular (A/B)</button>'
+    +'<button class="btn sm ghost" onclick="applyTemplate(\'friday\')">Fast Friday</button>'
+    +'<button class="btn sm ghost" onclick="applyTemplate(\'delay1\')">1-hr delay</button>'
+    +'<button class="btn sm ghost" onclick="applyTemplate(\'delay2\')">2-hr delay</button>'
+    +'<button class="btn sm ghost" onclick="applyTemplate(\'early\')">Early release</button>'
+    +'<button class="btn sm ghost" onclick="applyTemplate(\'assembly\')">Assembly</button>'
+    +'<button class="btn sm ghost" onclick="applyTemplate(\'peprally\')">Pep rally</button>'
+    +'<button class="btn sm ghost" onclick="applyTemplate(\'testing\')">Testing</button>'
+    +'<button class="btn sm ghost" onclick="applyTemplate(\'blank\')">Blank</button>'
+    +(baseline()?'':'<span class="muted">\u2014 star a saved schedule as your Regular day and every template starts from it</span>')
+    +'</div></div></div>';
+
+  html+='<div id="resultCol"><div class="card hero" id="resultCard">'
+    +'<div class="printhead"><div class="school">'+esc(S.settings.schoolName)+'</div><div class="sname">'+esc(d.name)+(d.date?' \u2014 '+d.date:'')+'</div></div>'
+    +'<div class="card-head"><h3>'+esc(d.name)+'</h3>'
+    +(c.ok?'<span class="chip ok">'+fmtClock(parseHM(d.dayStart))+' \u2013 '+fmtClock(parseHM(d.dayEnd))+'</span>':'<span class="chip bad">check setup</span>')
+    +'<span class="spacer"></span>'
+    +'<button class="btn xs gold no-print" onclick="saveDraft()">Save</button>'
+    +'<button class="btn xs ghost no-print" onclick="copySchedule()">Copy as text</button>'
+    +'<button class="btn xs ghost no-print" onclick="window.print()">Print</button>'
+    +'</div><div class="card-body">';
+
+  c.warnings.forEach(w=>{
+    html+=(c.ok?'<div class="notebox">':'<div class="warnbox">')+esc(w)+'</div>';
+  });
+
+  function schedTable(rows,title){
+    const bm=baselineMins();
+    let t='';
+    if(title)t+='<div style="font-weight:800;color:var(--navy);margin:4px 0 6px">'+title+'</div>';
+    t+='<table class="sched"><tbody>';
+    rows.forEach(r=>{
+      const cls=(r.kind==='lunch'?'lunchrow':'')+(r.fixed&&r.kind!=='lunch'?' fixedrow':'');
+      const base=bm[r.name];
+      let delta='';
+      const totalMins=r.split?(r.mins+r.mins2):r.mins;
+      if(base!=null&&base!==totalMins){
+        const diff=totalMins-base;
+        delta='<span class="delta '+(diff<0?'down':'up')+'">'+(diff>0?'+':'')+diff+'</span>';
+      }
+      const time=r.split
+        ?'<span class="tl">'+fmtClock(r.start)+' \u2013 '+fmtClock(r.end)+'</span><span class="tl">'+fmtClock(r.start2)+' \u2013 '+fmtClock(r.end2)+'</span>'
+        :fmtClock(r.start)+' \u2013 '+fmtClock(r.end);
+      const minTxt=r.split?(r.mins+' + '+r.mins2+' min'):(r.mins+' min');
+      t+='<tr class="'+cls+'"><td class="bname">'+esc(r.name)+'</td>'
+        +'<td class="btime">'+time+'</td>'
+        +'<td class="bmin">'+minTxt+delta+'</td></tr>';
+    });
+    t+='</tbody></table>';
+    const inst=rows.filter(r=>r.kind!=='lunch').reduce((s,r)=>s+(r.split?r.mins+r.mins2:r.mins),0);
+    const lun=rows.filter(r=>r.kind==='lunch').reduce((s,r)=>s+r.mins,0);
+    t+='<div class="muted" style="margin-top:6px">Instructional time: '+Math.floor(inst/60)+'h '+String(inst%60).padStart(2,'0')+'m'+(lun?' \u00b7 Lunch: '+lun+' min':'')+'</div>';
+    return t;
+  }
+  if(c.ok&&c.rows.length){
+    const t2r=c.track2;
+    if(t2r&&t2r.ok){
+      html+='<div class="grid cols-2" style="gap:12px">'
+        +'<div>'+schedTable(c.rows,'1st Lunch')+'</div>'
+        +'<div>'+schedTable(t2r.rows,'2nd Lunch')+'</div>'
+        +'</div>';
+    } else {
+      if(t2r&&!t2r.ok)html+='<div class="notebox">'+esc(t2r.warning)+'</div>';
+      html+=schedTable(c.rows,'');
+    }
+  } else if(c.ok){
+    html+='<div class="empty"><div class="big">Add blocks to see the schedule.</div></div>';
+  }
+  html+='</div></div>';
+  html+='<p class="muted no-print" style="margin-top:10px">The 2nd-lunch track is derived automatically inside the same band \u2014 verified against the 2026\u201327 MHHS grid to the minute.</p>';
+  html+='</div>';
+  return html;
+  }
+
+  /* ---------- edit mode ---------- */
+  html+='<div class="card" style="margin-bottom:16px"><div class="card-body">'
+    +(c.ok
+      ?'<span class="chip ok">Fits \u00b7 '+fmtClock(parseHM(d.dayStart))+' \u2013 '+fmtClock(parseHM(d.dayEnd))+'</span>'
+      :'<span class="chip bad">Doesn\u2019t fit yet</span>')
+    +' <span class="muted">changes recalculate instantly \u2014 tap Done to see the full schedule</span>';
+  c.warnings.forEach(w=>{
+    html+=(c.ok?'<div class="notebox" style="margin:8px 0 0">':'<div class="warnbox" style="margin:8px 0 0">')+esc(w)+'</div>';
+  });
+  html+='</div></div>';
+
+  html+='<div id="builderLeft">';
+  html+='<div class="card"><div class="card-head"><h3>Setup</h3></div><div class="card-body">'
+    +'<div class="fgrid">'
+    +'<div class="field full"><label>Schedule name</label><input type="text" id="d_name" value="'+esc(d.name)+'" oninput="draftField(\'name\',this.value)"></div>'
+    +'<div class="field"><label>First bell</label><input type="time" id="d_start" value="'+esc(d.dayStart)+'" onchange="draftField(\'dayStart\',this.value)"></div>'
+    +'<div class="field"><label>Last bell</label><input type="time" id="d_end" value="'+esc(d.dayEnd)+'" onchange="draftField(\'dayEnd\',this.value)"></div>'
+    +'<div class="field"><label>Passing time (min)</label><input type="number" min="0" max="30" id="d_passing" value="'+(d.passing||0)+'" onchange="draftField(\'passing\',parseInt(this.value)||0)"></div>'
+    +'<div class="field"><label>For date (optional)</label><input type="date" id="d_date" value="'+esc(d.date||'')+'" onchange="draftField(\'date\',this.value)"></div>'
+    +'</div></div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Blocks</h3>'
+    +'<span class="hint">\ud83c\udf7d marks lunch \u00b7 \ud83d\udd12 pins a length \u00b7 \u2699 holds floor &amp; weight</span>'
+    +'<span class="spacer"></span><button class="btn sm gold" onclick="addBlockRow()">+ Block</button></div><div class="card-body">';
+  if(!(d.blocks||[]).length){
+    html+='<div class="muted">No blocks yet \u2014 tap a template on the schedule view or add blocks by hand.</div>';
+  } else {
+    d.blocks.forEach((b,i)=>{
+      html+='<div class="blk">'
+        +'<div class="blk-top">'
+        +'<span class="no">'+(i+1)+'</span>'
+        +'<input type="text" value="'+esc(b.name)+'" oninput="blockField('+i+',\'name\',this.value)" onchange="render()">'
+        +'<button class="lockbtn'+(b.kind==='lunch'?' on':'')+'" title="Mark as the lunch block" onclick="toggleLunch('+i+')">\ud83c\udf7d</button>'
+        +'<button class="lockbtn'+(b.fixed>0?' on':'')+'" onclick="toggleLock('+i+')">'+(b.fixed>0?'\ud83d\udd12 '+b.fixed+'m':'\ud83d\udd13')+'</button>'
+        +'<button class="lockbtn" title="Floor, weight, delete" onclick="openBlockDetail('+i+')">\u2699</button>'
+        +'<span class="push">'
+        +(i>0?'<button class="btn xs ghost" onclick="moveBlock('+i+',-1)">\u2191</button>':'')
+        +(i<d.blocks.length-1?'<button class="btn xs ghost" onclick="moveBlock('+i+',1)">\u2193</button>':'')
+        +'</span>'
+        +'</div>'
+        +((b.min||((b.weight||1)!==1))?'<div class="muted" style="margin-top:4px;padding-left:34px;font-size:11.5px">'
+          +(b.min?'floor '+b.min+'m':'')
+          +((b.min&&(b.weight||1)!==1)?' \u00b7 ':'')
+          +(((b.weight||1)!==1)?'weight '+b.weight:'')
+          +'</div>':'')
+        +'</div>';
+    });
+  }
+  html+='</div></div>';
+  /* second lunch config */
+  const t2=d.track2||{on:false,mode:'split',preMin:30};
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Second lunch</h3>'
+    +'<span class="hint">two tracks around the same period, like the real grid</span></div><div class="card-body">'
+    +'<label style="display:flex;gap:10px;align-items:center;cursor:pointer;margin-bottom:10px">'
+    +'<input type="checkbox" style="width:auto" '+(t2.on?'checked':'')+' onchange="track2Field(\'on\',this.checked)">'
+    +'<span>Run a 2nd lunch track</span></label>'
+    +(t2.on
+      ?'<div class="fgrid">'
+        +'<div class="field"><label>2nd-lunch shape</label><select onchange="track2Field(\'mode\',this.value)">'
+          +'<option value="split"'+(t2.mode==='split'?' selected':'')+'>Split the class around lunch</option>'
+          +'<option value="after"'+(t2.mode==='after'?' selected':'')+'>Class first, lunch after</option>'
+        +'</select></div>'
+        +(t2.mode==='split'
+          ?'<div class="field"><label>Class minutes before lunch</label><input type="number" min="5" max="120" value="'+(t2.preMin||30)+'" onchange="track2Field(\'preMin\',parseInt(this.value)||30)"></div>'
+          :'')
+        +'</div>'
+      :'')
+    +'</div></div>';
+
+  html+='<div class="card no-print" style="margin-top:16px"><div class="card-body"><div class="btn-row">'
+    +'<button class="btn gold" onclick="saveDraft()">Save to library</button>'
+    +'<button class="btn ghost" onclick="setMode(\'use\')">Done \u2014 view schedule</button>'
+    +'<button class="btn sm ghost" onclick="undoLast()">\u21b6 Undo</button>'
+    +'</div><p class="muted" style="margin-top:8px">Structural changes are undoable with Ctrl+Z; typing edits save live.</p></div></div>';
+  html+='</div>';
+  return html;
+}
+function track2Field(k,v){
+  const d=draft();
+  if(!d.track2)d.track2={on:false,mode:'split',preMin:30};
+  d.track2[k]=v;
+  save();render();
+}
+function setMode(m){mode=m;render();window.scrollTo(0,0);}
+function openBlockDetail(i){
+  const d=draft();const b=d.blocks[i];if(!b)return;
+  openModal('\u201c'+(b.name||'Block')+'\u201d \u2014 details',
+    '<div class="fgrid">'
+    +'<div class="field"><label>Floor \u2014 minimum minutes</label><input type="number" id="f_bd_min" min="0" max="180" value="'+(b.min||0)+'"></div>'
+    +'<div class="field"><label>Weight \u2014 regular length</label><input type="number" id="f_bd_wt" min="0.1" max="180" step="0.5" value="'+(b.weight||1)+'"></div>'
+    +'</div>'
+    +'<p class="muted" style="margin-top:8px">Weight is this block\u2019s length on a normal day, so compression stays proportional. The floor is the shortest it may ever get. Locks live on the block itself.</p>'
+    +'<hr class="rule"><button class="btn sm danger" onclick="delBlock('+i+');closeModal()">Delete this block</button>',
+    function(){
+      mutate(()=>{b.min=num('f_bd_min')||0;b.weight=num('f_bd_wt')||1;},'block details');
+    },'Save');
+}
+/* field edits: live, no undo-journal spam */
+function draftField(k,v){
+  const d=draft();
+  d[k]=v;
+  save();
+  if(k!=='name'&&k!=='date')render();
+  else{ /* name/date: update result header without full re-render stealing focus */ 
+    const rc=document.querySelector('#resultCard .card-head h3');
+    if(rc&&k==='name')rc.textContent=v||'Untitled';
+    ENGINE.rev; /* no-op */ }
+}
+function blockField(i,k,v){
+  const d=draft();
+  if(!d.blocks[i])return;
+  d.blocks[i][k]=v;
+  save();
+  if(k!=='name')render();
+}
+function toggleLock(i){
+  const d=draft();
+  const b=d.blocks[i];if(!b)return;
+  if(b.fixed>0){
+    mutate(()=>{b.fixed=0;},'unlock block');
+  } else {
+    const c=computeSchedule(d);
+    const row=c.rows.find(r=>r.id===b.id);
+    const cur=row?row.mins:45;
+    openModal('Lock \u201c'+b.name+'\u201d',
+      '<div class="field"><label>Locked length (minutes)</label><input type="number" id="f_lockmin" min="1" max="240" value="'+cur+'"></div>'
+      +'<p class="muted" style="margin-top:8px">A locked block keeps this exact length no matter what \u2014 lunch, assemblies, and testing blocks usually get locked.</p>',
+      function(){
+        const m=num('f_lockmin');
+        if(m<1){toast('At least a minute');return false;}
+        mutate(()=>{b.fixed=m;},'lock block at '+m+' min');
+      },'Lock it');
+  }
+}
+function toggleLunch(i){
+  const d=draft();
+  const b=d.blocks[i];if(!b)return;
+  if(b.kind==='lunch'){
+    mutate(()=>{b.kind='class';},'unmark lunch');
+  } else {
+    mutate(()=>{
+      d.blocks.forEach(x=>{if(x.kind==='lunch')x.kind='class';});
+      b.kind='lunch';
+      if(!(b.fixed>0))b.fixed=30;
+    },'mark lunch block');
+    toast(b.name+' is the lunch block \u2014 locked at '+b.fixed+' minutes');
+  }
+}
+function addBlockRow(){
+  const d=draft();
+  mutate(()=>{d.blocks.push(newBlock('Period '+(d.blocks.length+1),'period',1,25,0));},'add block');
+}
+function moveBlock(i,dir){
+  const d=draft();
+  const j=i+dir;if(j<0||j>=d.blocks.length)return;
+  mutate(()=>{const t=d.blocks[i];d.blocks[i]=d.blocks[j];d.blocks[j]=t;},'reorder blocks');
+}
+function delBlock(i){
+  const d=draft();
+  if(!d.blocks[i])return;
+  mutate(()=>{d.blocks.splice(i,1);},'remove block');
+}
+function saveDraft(){
+  const d=draft();
+  if(!d.name){toast('Name the schedule first');return;}
+  const c=computeSchedule(d);
+  if(!c.ok){toast('Fix the warnings before saving');return;}
+  const existing=S.schedules.find(x=>x.id===d.id);
+  if(existing){
+    mutate(()=>{Object.assign(existing,JSON.parse(JSON.stringify(d)));},'update saved schedule');
+    toast('\u201c'+d.name+'\u201d updated in the library');
+  } else {
+    mutate(()=>{
+      S.schedules.push(JSON.parse(JSON.stringify(d)));
+      if(!S.settings.baselineId)S.settings.baselineId=d.id;
+    },'save schedule');
+    toast('\u201c'+d.name+'\u201d saved'+(S.settings.baselineId===d.id?' \u2014 and starred as your Regular day':''));
+  }
+}
+function copySchedule(){
+  const d=draft();
+  const c=computeSchedule(d);
+  if(!c.ok){toast('Fix the warnings first');return;}
+  function trackText(rows){
+    const w=Math.max.apply(null,rows.map(r=>r.name.length));
+    let t='';
+    rows.forEach(r=>{
+      const time=r.split
+        ?fmtClock(r.start)+' \u2013 '+fmtClock(r.end)+' / '+fmtClock(r.start2)+' \u2013 '+fmtClock(r.end2)
+        :fmtClock(r.start)+' \u2013 '+fmtClock(r.end);
+      const m=r.split?(r.mins+'+'+r.mins2):r.mins;
+      t+=r.name.padEnd(w+2,' ')+time+'  ('+m+' min)\n';
+    });
+    const inst=rows.filter(r=>r.kind!=='lunch').reduce((s,r)=>s+(r.split?r.mins+r.mins2:r.mins),0);
+    t+='Instructional time: '+inst+' min\n';
+    return t;
+  }
+  let txt=String(S.settings.schoolName||'').toUpperCase()+'\n'+d.name.toUpperCase()+(d.date?' \u2014 '+d.date:'')+'\n\n';
+  if(c.track2&&c.track2.ok){
+    txt+='1ST LUNCH\n'+trackText(c.rows)+'\n2ND LUNCH\n'+trackText(c.track2.rows);
+  } else {
+    txt+=trackText(c.rows);
+  }
+  if(d.passing)txt+='\nPassing time: '+d.passing+' minutes\nFirst bell: '+fmtClock(parseHM(d.dayStart))+'\n';
+  try{ navigator.clipboard.writeText(txt).then(()=>toast('Schedule copied \u2014 paste it anywhere')); }
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');toast('Schedule copied');}catch(_){toast('Copy failed');}
+    document.body.removeChild(ta);
+  }
+}
+
+/* ============================================================
+   SAVED SCHEDULES
+   ============================================================ */
+function renderSaved(){
+  let html='<div class="pt"><h2>Saved schedules</h2>'
+    +'<span class="hint">The library \u2014 star one as your Regular day and every template starts from it.</span></div>';
+
+  if(!S.schedules.length){
+    return html+'<div class="empty"><div class="big">Nothing saved yet.</div>'
+      +'Build a schedule and tap \u201cSave to library.\u201d The 2-hour delay you make this December will be one tap next December.'
+      +'<br><button class="btn gold" onclick="setTab(\'builder\')">Open the builder</button></div>';
+  }
+
+  html+='<div class="card"><div class="card-body tight"><table class="tbl"><tbody>';
+  S.schedules.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(sc=>{
+    const isBase=S.settings.baselineId===sc.id;
+    const c=computeSchedule(sc);
+    html+='<tr><td><b>'+esc(sc.name)+'</b>'+(isBase?' <span class="chip gold">\u2605 Regular day</span>':'')
+      +'<div class="muted">'+fmtClock(parseHM(sc.dayStart))+' \u2013 '+fmtClock(parseHM(sc.dayEnd))
+      +' \u00b7 '+sc.blocks.length+' blocks'
+      +(sc.track2&&sc.track2.on?' \u00b7 two lunches':'')
+      +(c.ok?'':' \u00b7 <span style="color:var(--bad)">has warnings</span>')+'</div></td>'
+      +'<td class="actions">'
+      +'<button class="btn xs gold" onclick="loadSaved(\''+sc.id+'\')">Load into builder</button> '
+      +(isBase?'':'<button class="btn xs ghost" onclick="starSaved(\''+sc.id+'\')">\u2605 Star</button> ')
+      +'<button class="btn xs ghost" onclick="dupSaved(\''+sc.id+'\')">Duplicate</button> '
+      +'<button class="btn xs danger" onclick="delSaved(\''+sc.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function loadSaved(id){
+  const sc=S.schedules.find(x=>x.id===id);if(!sc)return;
+  snapUndo('load saved schedule');
+  S.draft=JSON.parse(JSON.stringify(sc));
+  save();
+  setTab('builder');
+  toast('\u201c'+sc.name+'\u201d in the builder \u2014 edits here don\u2019t touch the saved copy until you save');
+}
+function starSaved(id){
+  mutate(()=>{S.settings.baselineId=id;},'set regular day');
+  toast('Starred \u2014 templates now start from it');
+}
+function dupSaved(id){
+  const sc=S.schedules.find(x=>x.id===id);if(!sc)return;
+  mutate(()=>{
+    const copy=JSON.parse(JSON.stringify(sc));
+    copy.id=uid();copy.name=sc.name+' (copy)';
+    S.schedules.push(copy);
+  },'duplicate schedule');
+  toast('Duplicated');
+}
+function delSaved(id){
+  const sc=S.schedules.find(x=>x.id===id);if(!sc)return;
+  openModal('Delete schedule','<p>Delete <b>'+esc(sc.name)+'</b> from the library?'
+    +(S.settings.baselineId===id?' It\u2019s your starred Regular day \u2014 templates will fall back to the built-in grid.':'')+'</p>',function(){
+    mutate(()=>{
+      S.schedules=S.schedules.filter(x=>x.id!==id);
+      if(S.settings.baselineId===id)S.settings.baselineId='';
+    },'delete schedule');
+    toast('Deleted');
+  },'Delete');
+}
+
+/* ============================================================
+   DATA
+   ============================================================ */
+function renderData(){
+  const modeTxt = ENGINE.mode==='idb' ? 'Saving on this device, with a built-in second safety copy'
+    : ENGINE.mode==='local' ? 'Saving on this device (limited mode \u2014 download backups often)'
+    : 'Preview only \u2014 nothing is being saved in this window';
+  let html='<div class="pt"><h2>Data</h2>'
+    +'<span class="hint">Bomber Bell Command v'+BL_VERSION+' \u2014 single file, offline, everything stays on this device.</span></div>';
+
+  html+='<div class="grid cols-2" style="align-items:start">';
+  html+='<div>';
+  html+='<div class="card"><div class="card-head"><h3>Backup &amp; transfer</h3></div><div class="card-body">'
+    +'<p class="muted" style="margin-bottom:6px">'+modeTxt+'.</p>'
+    +'<p class="muted" style="margin-bottom:10px">One exported file brings the whole library back \u2014 this machine or any other.</p>'
+    +'<div class="btn-row">'
+    +'<button class="btn gold" onclick="exportJSON()">Export backup (.json)</button>'
+    +'<button class="btn ghost" onclick="document.getElementById(\'importFile\').click()">Import backup</button>'
+    +'<input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">'
+    +'</div><hr class="rule"><div class="btn-row">'
+    +'<button class="btn ghost" onclick="loadSample()">Load the MHHS 2026\u201327 grids</button>'
+    +'<button class="btn danger" onclick="wipeAll()">Erase everything</button></div>'
+    +'<hr class="rule"><div class="btn-row">'
+    +'<button class="btn sm ghost" onclick="undoLast()">\u21b6 Undo last change</button>'
+    +'<span class="muted">Ctrl+Z / \u2318Z \u2014 25 steps, Shift adds redo.</span></div></div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>School</h3></div><div class="card-body">'
+    +'<div class="field"><label>School name (prints on schedules)</label><input id="f_school" value="'+esc(S.settings.schoolName)+'"></div>'
+    +'<div class="sp8"></div><button class="btn sm" onclick="saveSchool()">Save</button>'
+    +'</div></div>';
+  html+='</div>';
+
+  html+='<div>';
+  html+='<div class="card"><div class="card-head"><h3>Security</h3>'
+    +(ENGINE.enc.on?'<span class="chip ok">locked</span>':'<span class="hint">optional</span>')+'</div><div class="card-body">';
+  if(!subtleOK()){
+    html+='<p class="muted">Encryption isn\u2019t available in this browser context.</p>';
+  } else if(!ENGINE.enc.on){
+    html+='<p class="muted" style="margin-bottom:10px">Optional: a passphrase scrambles everything this tool keeps on this device \u2014 saved schedules, templates, snapshots, the live backup file \u2014 with the same grade of encryption banks use. <b>There is no reset if you forget it</b>; exported backups stay readable and are your safety net.</p>'
+      +'<button class="btn" onclick="openPassModal(\'set\')">Set a passphrase\u2026</button>';
+  } else {
+    html+='<p class="muted" style="margin-bottom:10px"><b style="color:var(--ok)">Locked.</b> Data on this device opens only with your passphrase.</p>'
+      +'<div class="btn-row"><button class="btn sm ghost" onclick="openPassModal(\'change\')">Change passphrase</button>'
+      +'<button class="btn sm ghost" onclick="openPassModal(\'remove\')">Remove the lock</button>'
+      +'<button class="btn sm" onclick="lockNow()">Lock now</button></div>'
+      +'<div class="field" style="margin-top:12px;max-width:240px"><label>Auto-lock after inactivity</label>'
+      +'<select onchange="S.settings.autolockMin=parseInt(this.value)||0;save();startAutoLock()">'
+      +[[0,'Never'],[5,'5 minutes'],[15,'15 minutes'],[45,'45 minutes']].map(([v,l])=>'<option value="'+v+'" '+(((S.settings&&S.settings.autolockMin)||0)===v?'selected':'')+'>'+l+'</option>').join('')
+      +'</select></div>';
+  }
+  html+='</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Live backup file</h3>'
+    +(ENGINE.fsHandle?'<span class="chip ok" id="fsstate">connected</span>':'<span class="hint">Chrome / Edge</span>')+'</div><div class="card-body">';
+  if(!fsSupported()){
+    html+='<p class="muted">This browser can\u2019t connect a live file \u2014 use Export backup instead.</p>';
+  } else {
+    html+='<p class="muted" style="margin-bottom:10px">Connect a file and the library rewrites it automatically as you work. Put it on a shared drive and the other AP can pull the latest before building their own.</p>'
+      +'<div class="btn-row">'
+      +(ENGINE.fsHandle
+        ? '<button class="btn sm" onclick="fsWriteNow().then(function(ok){toast(ok?\'Backup file updated.\':\'Couldn\u2019t write \u2014 tap Reconnect.\');render()})">Update it now</button>'
+          +'<button class="btn sm ghost" onclick="fsReauth()">Reconnect</button>'
+          +'<button class="btn sm ghost" onclick="fsDisconnect()">Disconnect</button>'
+          +'<button class="btn sm gold" onclick="syncFromShared()">Pull latest from it</button>'
+        : '<button class="btn" onclick="fsConnect()">Connect a backup file\u2026</button>')
+      +'</div>'
+      +(ENGINE.fsLastWrite?'<p class="muted" style="margin-top:8px">Last written '+esc(new Date(ENGINE.fsLastWrite).toLocaleTimeString())+'</p>':'');
+  }
+  html+='</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Snapshots</h3><span class="hint">automatic daily restore points</span>'
+    +'<span class="spacer"></span><button class="btn sm ghost" onclick="makeSnapshot(\'manual\').then(function(ok){if(ok)toast(\'Snapshot saved.\');fillSnapList()})">Snapshot now</button></div>'
+    +'<div class="card-body"><div id="snaplist" class="muted">Loading restore points\u2026</div></div></div>';
+  html+='</div>';
+
+  html+='</div>';
+  setTimeout(fillSnapList,30);
+  return html;
+}
+function saveSchool(){
+  mutate(()=>{S.settings.schoolName=val('f_school')||'Mountain Home High School';},'school name');
+  toast('Saved');
+}
+async function syncFromShared(){
+  if(!ENGINE.fsHandle){toast('Connect the shared file first.');return;}
+  let text;
+  try{
+    const file=await ENGINE.fsHandle.getFile();
+    text=await file.text();
+  }catch(e){toast('Couldn\u2019t read the shared file \u2014 tap Reconnect.');return;}
+  if(!text||!text.trim()){toast('The shared file is empty \u2014 nothing to pull yet.');return;}
+  handleImportText(text);
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='bomber-bell-backup-'+todayISO()+'.json';a.click();URL.revokeObjectURL(a.href);
+  toast(ENGINE.enc.on?'Backup exported \u2014 this file is readable, store it safely.':'Backup exported');
+}
+function importJSON(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(){ handleImportText(String(reader.result)); input.value=''; };
+  reader.readAsText(file);
+}
+function handleImportText(text){
+  let p; try{ p=JSON.parse(text); }catch(e){ toast("That file isn't a bell backup"); return; }
+  if(p && p.fmt===1 && p.app==='bomberBell'){
+    if(p.enc){
+      if(!subtleOK()){ toast('That backup is encrypted and this browser can\u2019t decrypt it.'); return; }
+      openModal('Encrypted backup',
+        '<p class="muted" style="margin-bottom:12px">This backup is locked. Enter the passphrase it was made with.</p>'
+        +'<div class="field"><label>Passphrase</label><input type="password" id="imp_pass" autocomplete="current-password"></div>',
+        function(){
+          (async ()=>{
+            try{
+              const key=await deriveKey(val('imp_pass'),b642ab(p.salt),p.iter||600000);
+              const json=await decEnv(p,key);
+              closeModal(); confirmRestore(json);
+            }catch(e){ toast("That passphrase doesn't open this backup."); }
+          })();
+          return false;
+        },'Unlock');
+      return;
+    }
+    confirmRestore(p.data);
+    return;
+  }
+  if(p && p.v===1 && Array.isArray(p.schedules)){ confirmRestore(text); return; }
+  toast("That file isn't a bell backup");
+}
+function confirmRestore(json){
+  openModal('Restore backup','<p>Replace everything currently here with this backup? A snapshot of the current data is taken first.</p>',function(){
+    (async ()=>{ await makeSnapshot('pre-import'); })();
+    snapUndo('restore backup');
+    S=migrate(JSON.parse(json));
+    save();render();toast('Backup restored');
+  },'Restore');
+}
+function wipeAll(){
+  openModal('Erase everything','<p>Delete the whole schedule library, the draft, snapshots, and the live-backup connection? This cannot be undone unless you exported a backup.</p>',function(){
+    (async ()=>{
+      S=defaultState();
+      UNDO.stack.length=0; UNDO.redo.length=0;
+      ENGINE.enc={on:false,key:null,saltB64:null,iter:600000};
+      ENGINE.fsHandle=null; ENGINE.lastSnapDay=null; ENGINE.rev=0;
+      try{ localStorage.removeItem(LS_KEY); }catch(e){}
+      await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+      for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+      save();render();toast('Everything erased');
+    })();
+  },'Erase it all');
+}
+
+/* ============================================================
+   SAMPLE — the real 2026-27 MHHS grids, to the minute
+   ============================================================ */
+function loadSample(){
+  if(S.schedules.length){
+    openModal('Load MHHS grids','<p>This adds the 2026\u201327 Monday\u2013Thursday and Fast Friday schedules to your library. Continue?</p>',function(){
+      _loadSampleData();
+    },'Load them');
+    return;
+  }
+  _loadSampleData();
+}
+function _loadSampleData(){
+  const mk=k=>'smp_'+k;
+  mutate(()=>{
+    if(!S.schedules.some(x=>x.id===mk('mt'))){
+      S.schedules.push({id:mk('mt'),name:'Regular (A/B) Day \u2014 Mon\u2013Thu',date:'',
+        dayStart:'07:50',dayEnd:'15:10',passing:5,notes:'Mon/Wed = A Day \u00b7 Tue/Thu = B Day',
+        track2:{on:true,mode:'split',preMin:30},
+        blocks:[
+          {id:mk('b1'),name:'1st / 2nd Pd',kind:'class',weight:90,min:45,fixed:0},
+          {id:mk('b2'),name:'AAP / RTI',kind:'class',weight:40,min:20,fixed:0},
+          {id:mk('b3'),name:'3rd / 4th Pd',kind:'class',weight:85,min:45,fixed:0},
+          {id:mk('b4'),name:'Lunch',kind:'lunch',weight:1,min:0,fixed:30},
+          {id:mk('b5'),name:'5th / 6th Pd',kind:'class',weight:85,min:45,fixed:0},
+          {id:mk('b6'),name:'7th / 8th Pd',kind:'class',weight:85,min:45,fixed:0}
+        ]});
+    }
+    if(!S.schedules.some(x=>x.id===mk('ff'))){
+      S.schedules.push({id:mk('ff'),name:'Fast Friday',date:'',
+        dayStart:'07:50',dayEnd:'15:10',passing:5,notes:'All 8 periods \u00b7 no AAP',
+        track2:{on:true,mode:'after',preMin:30},
+        blocks:[
+          {id:mk('f1'),name:'1st Pd',kind:'class',weight:45,min:55,fixed:0},
+          {id:mk('f2'),name:'2nd Pd',kind:'class',weight:45,min:30,fixed:0},
+          {id:mk('f3'),name:'3rd Pd',kind:'class',weight:45,min:30,fixed:0},
+          {id:mk('f4'),name:'4th Pd',kind:'class',weight:45,min:30,fixed:0},
+          {id:mk('f5'),name:'Lunch',kind:'lunch',weight:1,min:0,fixed:30},
+          {id:mk('f6'),name:'5th Pd',kind:'class',weight:45,min:30,fixed:0},
+          {id:mk('f7'),name:'6th Pd',kind:'class',weight:45,min:30,fixed:0},
+          {id:mk('f8'),name:'7th Pd',kind:'class',weight:45,min:30,fixed:0},
+          {id:mk('f9'),name:'8th Pd',kind:'class',weight:45,min:30,fixed:0}
+        ]});
+    }
+    if(!S.settings.baselineId)S.settings.baselineId=mk('mt');
+    if(!S.draft||!(S.draft.blocks||[]).length){
+      S.draft=JSON.parse(JSON.stringify(S.schedules.find(x=>x.id===mk('mt'))));
+    }
+    migrate(S);
+  },'load MHHS grids');
+  setTab('builder');
+  toast('The 2026\u201327 grids are in \u2014 the builder is showing your regular Monday\u2013Thursday day');
+}
+
+</script>
+</body>
+</html>

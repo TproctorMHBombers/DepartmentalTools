@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EAST Lab Command — MHHS Production Suite</title>
+<style>
+:root{
+  --navy:#0D2A5C;--navy-deep:#071B3F;--blue:#1E4FA3;--blue-soft:#EAF0FB;
+  --gold:#FDB913;--gold-deep:#D99A00;--gold-soft:#FFF3D0;
+  --paper:#F5F7FB;--card:#FFFFFF;--line:#D9E0EE;
+  --ink:#17233B;--ink-soft:#5A6780;
+  --ok:#2E7D32;--warn:#B26A00;--bad:#C62828;
+  --radius:10px;--shadow:0 1px 3px rgba(13,42,92,.10),0 4px 14px rgba(13,42,92,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--paper);color:var(--ink);font-size:15px;line-height:1.45}
+
+/* ---- header ---- */
+header.mast{background:linear-gradient(180deg,var(--navy),var(--navy-deep));color:#fff;
+  border-top:3px solid var(--gold);position:relative}
+header.mast::after{content:"";display:block;height:0;border-bottom:1px solid var(--gold);
+  box-shadow:0 3px 0 var(--navy-deep),0 4px 0 var(--gold)}
+.mast-in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mast-logo{height:52px;width:auto;flex:0 0 auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.mast-t h1{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:24px;letter-spacing:.3px}
+.mast-t .sub{font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--gold);margin-top:2px}
+.mast-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ---- tabs ---- */
+nav.tabs{background:var(--navy-deep);border-bottom:1px solid rgba(253,185,19,.35)}
+.tabs-in{max-width:1200px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:thin}
+.tab{appearance:none;background:none;border:none;color:#C7D2E8;cursor:pointer;
+  padding:12px 16px;font-size:13.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap;
+  border-bottom:3px solid transparent;transition:color .15s,border-color .15s}
+.tab:hover{color:#fff}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+/* ---- layout ---- */
+main#app{max-width:1200px;margin:0 auto;padding:22px 20px 80px}
+.pt{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.pt h2{font-family:Georgia,serif;font-size:22px;color:var(--navy)}
+.pt .hint{font-size:13px;color:var(--ink-soft)}
+.grid{display:grid;gap:16px}
+.cols-2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.cols-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.cols-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.card-head h3{font-size:15px;color:var(--navy);font-weight:700}
+.card-head .spacer{flex:1}
+.card-body{padding:14px 16px}
+.card-body.tight{padding:0}
+
+/* ---- buttons ---- */
+.btn{appearance:none;border:none;cursor:pointer;border-radius:8px;background:var(--navy);color:#fff;
+  font-weight:600;font-size:13.5px;padding:9px 14px;transition:background .15s,transform .05s;
+  display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--blue)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.gold{background:var(--gold);color:var(--navy-deep)}
+.btn.gold:hover{background:var(--gold-deep);color:#fff}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--blue-soft)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid #F1C1C1}
+.btn.danger:hover{background:#FDECEC}
+.btn.sm{padding:5px 9px;font-size:12.5px;border-radius:7px}
+.btn.xs{padding:2px 7px;font-size:11.5px;border-radius:6px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ---- tables ---- */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ink-soft);padding:10px 12px;border-bottom:2px solid var(--line);background:#FAFBFE}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--blue-soft)}
+.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .actions{white-space:nowrap;text-align:right}
+
+/* ---- chips ---- */
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;
+  letter-spacing:.02em;border:1px solid transparent}
+.chip.blue{background:var(--blue-soft);color:var(--blue);border-color:#C4D4F2}
+.chip.gold{background:var(--gold-soft);color:var(--gold-deep);border-color:#F2DBA0}
+.chip.ok{background:#E7F3E8;color:var(--ok);border-color:#C7E2C9}
+.chip.warn{background:#FCF1DF;color:var(--warn);border-color:#F0D9B0}
+.chip.bad{background:#FDECEC;color:var(--bad);border-color:#F1C1C1}
+.chip.neutral{background:#EEF1F7;color:var(--ink-soft);border-color:var(--line)}
+.chip.navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+
+/* ---- forms ---- */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy)}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:9px 10px;
+  font-size:14px;font-family:inherit;background:#fff;color:var(--ink);width:100%}
+.field textarea{min-height:70px;resize:vertical}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{
+  outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold-deep)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;
+  border:1px solid var(--line);border-radius:8px;padding:10px;max-height:220px;overflow:auto;background:#fff}
+.checks label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;
+  text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}
+.checks input[type=checkbox]{width:auto}
+
+/* ---- modal ---- */
+.overlay{position:fixed;inset:0;background:rgba(7,27,63,.55);display:none;
+  align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:50;overflow:auto}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:680px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.modal-head{background:var(--navy);color:#fff;padding:13px 18px;display:flex;align-items:center}
+.modal-head h3{font-family:Georgia,serif;font-size:17px;font-weight:700}
+.modal-head button{margin-left:auto;background:none;border:none;color:var(--gold);font-size:20px;cursor:pointer;line-height:1}
+.modal-body{padding:18px}
+.modal-foot{padding:13px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FAFBFE}
+
+/* ---- toast ---- */
+#toast{position:fixed;bottom:18px;right:18px;background:var(--navy-deep);color:#fff;
+  border-left:4px solid var(--gold);border-radius:8px;padding:11px 16px;font-size:13.5px;
+  box-shadow:var(--shadow);opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:90;max-width:320px}
+#toast.show{opacity:1;transform:none}
+
+/* ---- empty ---- */
+.empty{border:2px dashed var(--line);border-radius:var(--radius);padding:30px 20px;text-align:center;color:var(--ink-soft)}
+.empty .big{font-family:Georgia,serif;font-style:italic;font-size:17px;color:var(--navy);margin-bottom:6px}
+.empty .btn{margin-top:12px}
+
+/* ---- stat cards ---- */
+.stat{display:flex;flex-direction:column;gap:2px;padding:14px 16px}
+.stat .n{font-family:Georgia,serif;font-size:30px;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat .l{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
+.onboard{max-width:640px;margin:8vh auto;text-align:center}
+.onboard h2{font-family:Georgia,serif;font-style:italic;font-size:30px;color:var(--navy);margin-bottom:10px}
+.onboard p{color:var(--ink-soft);margin-bottom:8px}
+
+/* ---- progress bars ---- */
+.bar{height:9px;background:#E8ECF5;border-radius:999px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:999px}
+
+/* ---- pipeline chips ---- */
+.phase{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
+  font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.phase.proposal{background:#EEF1F7;color:var(--ink-soft);border:1px solid var(--line)}
+.phase.research{background:var(--blue-soft);color:var(--blue);border:1px solid #C4D4F2}
+.phase.active{background:var(--gold-soft);color:var(--gold-deep);border:1px solid #F2DBA0}
+.phase.presenting{background:#E7F3E8;color:var(--ok);border:1px solid #C7E2C9}
+.phase.archived{background:#EEF1F7;color:var(--ink-soft);border:1px solid var(--line)}
+
+/* ---- utility ---- */
+.muted{color:var(--ink-soft);font-size:13px}
+.sp8{height:8px}.sp16{height:16px}
+.right{text-align:right}
+hr.rule{border:none;border-top:1px solid var(--line);margin:12px 0}
+
+/* ---- responsive ---- */
+@media(max-width:640px){
+  .mast-in{padding:10px 14px}
+  .mast-t h1{font-size:19px}
+  .mast-r{margin-left:0;width:100%}
+  main#app{padding:16px 12px 80px}
+  .tbl{font-size:13px}
+  .tbl th,.tbl td{padding:7px 8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- v2 engine: stale bar, lock, snapshots ---------- */
+.stalebar{position:fixed;top:0;left:0;right:0;z-index:120;background:var(--gold);color:var(--navy-deep);
+  font-weight:700;font-size:13.5px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(0,0,0,.25);flex-wrap:wrap;text-align:center}
+.stalebar[hidden]{display:none}
+.lockwrap{position:fixed;inset:0;z-index:150;background:linear-gradient(180deg,var(--navy) 0%,var(--navy-deep) 100%);
+  display:flex;align-items:center;justify-content:center;padding:20px}
+.lockwrap[hidden]{display:none}
+.lockcard{background:#fff;border-radius:14px;max-width:400px;width:100%;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
+.lockmark{font-size:10px;text-transform:uppercase;letter-spacing:.24em;color:var(--gold-deep);margin-bottom:8px}
+.lockcard h2{font-family:Georgia,serif;font-size:22px;color:var(--navy);margin-bottom:6px}
+.lockcard p{margin-bottom:14px}
+.lockcard input{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font-size:15px;margin-bottom:10px;text-align:center}
+.lockcard input:focus-visible{outline:2px solid var(--gold)}
+.lockerr{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.lockfoot{margin-top:14px;font-size:12px;color:var(--ink-soft);line-height:1.5}
+.lockfoot a{color:var(--bad)}
+.snaprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.snaprow:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-in">
+    <img class="mast-logo" src="https://5starassets.blob.core.windows.net/athleticsites/502/993/images/5e8dc64f-2582-454e-83ca-8a76ef63168f.png" alt="MHHS Bombers" onerror="this.style.display='none'">
+    <div class="mast-t">
+      <h1>EAST Lab Command</h1>
+      <div class="sub">Mountain Home High School · EAST Initiative</div>
+    </div>
+    <div class="mast-r">
+      <span style="font-size:12px;color:#C7D2E8" id="saveChip">Loading…</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="tabs-in" id="tabBar"></div></nav>
+<main id="app"></main>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">Edit</h3>
+      <button onclick="closeModal()" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn gold" id="modalSaveBtn" onclick="_modalSave()">Save</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<div id="staleBar" class="stalebar" hidden>
+  Another tab updated this data. To avoid overwriting anything, this tab is paused.
+  <button class="btn sm gold" onclick="location.reload()">Reload &amp; sync</button>
+</div>
+
+<div id="lockScreen" class="lockwrap" hidden>
+  <div class="lockcard">
+    <div class="lockmark">EAST Lab Command</div>
+    <h2>This data is locked.</h2>
+    <p class="muted">Enter the passphrase to open it. Everything stays on this device.</p>
+    <input type="password" id="lock_pass" autocomplete="current-password" placeholder="Passphrase"
+      onkeydown="if(event.key==='Enter')unlockTry()">
+    <button class="btn gold" style="width:100%;justify-content:center" onclick="unlockTry()">Unlock</button>
+    <div id="lock_err" class="lockerr" aria-live="polite"></div>
+    <div class="lockfoot">
+      Forgot it? There is no reset — restore from an exported backup file instead.<br>
+      <a href="#" onclick="lockEraseReveal();return false">Erase everything on this device and start over&hellip;</a>
+      <div id="lock_erase2" hidden style="margin-top:8px">
+        This deletes all locked data, snapshots, and the live-backup connection. It cannot be undone.<br>
+        <button class="btn sm danger" style="margin-top:6px" onclick="lockEraseAll()">Yes — erase it all</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const LS_KEY='bomberEast.v1';
+
+function defaultState(){
+  return {
+    v:1,
+    students:[],
+    projects:[],
+    hours:[],
+    conferences:[],
+    presentations:[]
+  };
+}
+
+let S=defaultState();
+let tab='dashboard';
+
+const EC_VERSION = '2.1.0';
+
+function migrate(s){
+  if(!s.students) s.students = [];
+  if(!s.projects) s.projects = [];
+  if(!s.hours) s.hours = [];
+  if(!s.conferences) s.conferences = [];
+  if(!s.presentations) s.presentations = [];
+  if(!s.partners) s.partners = [];
+  if(!s.settings) s.settings = {};
+  if(!s.settings.flags) s.settings.flags = {};
+  if(s.settings.autolockMin == null) s.settings.autolockMin = 0;
+  if(s.settings.schoolYear == null) s.settings.schoolYear = '';
+  s.projects.forEach(p=>{
+    if(!p.partnerIds){
+      p.partnerIds = [];
+      const nm = (p.partner||'').trim();
+      if(nm){
+        let pt = s.partners.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+        if(!pt){ pt = {id:uid(), name:nm, org:'', contact:'', notes:''}; s.partners.push(pt); }
+        p.partnerIds.push(pt.id);
+      }
+    }
+    if(!p.phaseLog || !p.phaseLog.length) p.phaseLog = [{phase:p.phase, date:todayISO()}];
+    if(p.year == null) p.year = '';
+  });
+  s.hours.forEach(h=>{ if(h.approved == null) h.approved = true; if(!h.by) h.by = 'facilitator'; });
+  s.presentations.forEach(pr=>{ if(pr.award == null) pr.award = ''; if(pr.feedback == null) pr.feedback = ''; });
+  s.v = 1;
+  return s;
+}
+
+/* ============================================================
+   DATA ENGINE v2 — IndexedDB primary + localStorage mirror,
+   revision-guarded multi-tab, daily snapshots, live backup file,
+   25-step undo, opt-in AES-GCM encryption. Same LS key: plain
+   v1 data adopts in place on first load.
+   ============================================================ */
+const ENGINE = {
+  mode:'mem', rev:0, stale:false,
+  enc:{ on:false, key:null, saltB64:null, iter:600000 },
+  pendingEnv:null, fsHandle:null, fsLastWrite:0, fsTimer:null,
+  lastSnapDay:null, lockTimer:null, idb:null
+};
+const UNDO = { stack:[], redo:[], MAX:25 };
+let SAVE_seq = 0;
+
+function djb2(str){ let h=5381; for(let i=0;i<str.length;i++){ h=((h<<5)+h+str.charCodeAt(i))>>>0; } return h; }
+function ab2b64(buf){ const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
+function b642ab(b64){ const s=atob(b64); const b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; }
+function subtleOK(){ try { return !!(window.crypto && crypto.subtle); } catch(e){ return false; } }
+
+function idbOpen(){
+  return new Promise((res)=>{
+    if(!window.indexedDB) return res(null);
+    let done=false;
+    const req=indexedDB.open('bomberEastCommand',1);
+    req.onupgradeneeded=()=>{ const db=req.result;
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if(!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots',{keyPath:'ts'});
+      if(!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
+    };
+    req.onsuccess=()=>{ if(!done){done=true;res(req.result);} };
+    req.onerror=req.onblocked=()=>{ if(!done){done=true;res(null);} };
+    setTimeout(()=>{ if(!done){done=true;res(null);} },2500);
+  });
+}
+function idbGet(store,key){ return new Promise(res=>{ if(!ENGINE.idb)return res(null);
+  try{ const t=ENGINE.idb.transaction(store,'readonly').objectStore(store).get(key);
+    t.onsuccess=()=>res(t.result==null?null:t.result); t.onerror=()=>res(null);
+  }catch(e){res(null);} }); }
+function idbPut(store,key,val){ return new Promise(res=>{ if(!ENGINE.idb)return res(false);
+  try{ const os=ENGINE.idb.transaction(store,'readwrite').objectStore(store);
+    const t=os.keyPath?os.put(val):os.put(val,key);
+    t.onsuccess=()=>res(true); t.onerror=()=>res(false);
+  }catch(e){res(false);} }); }
+function idbDel(store,key){ return new Promise(res=>{ if(!ENGINE.idb)return res(false);
+  try{ const t=ENGINE.idb.transaction(store,'readwrite').objectStore(store).delete(key);
+    t.onsuccess=()=>res(true); t.onerror=()=>res(false);
+  }catch(e){res(false);} }); }
+function idbAll(store){ return new Promise(res=>{ if(!ENGINE.idb)return res([]);
+  try{ const t=ENGINE.idb.transaction(store,'readonly').objectStore(store).getAll();
+    t.onsuccess=()=>res(t.result||[]); t.onerror=()=>res([]);
+  }catch(e){res([]);} }); }
+
+async function deriveKey(pass,saltBuf,iter){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:saltBuf,iterations:iter,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encJSON(json){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ENGINE.enc.key,new TextEncoder().encode(json));
+  return { iv:ab2b64(iv.buffer), ct:ab2b64(ct) };
+}
+async function decEnv(env,key){
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b642ab(env.iv)},key,b642ab(env.ct));
+  return new TextDecoder().decode(pt);
+}
+
+async function buildEnvelope(json,rev){
+  const base={ fmt:1, app:'bomberEast', v:EC_VERSION, savedAt:new Date().toISOString(), rev };
+  if(ENGINE.enc.on && ENGINE.enc.key){
+    const e=await encJSON(json);
+    return Object.assign(base,{ enc:1, salt:ENGINE.enc.saltB64, iter:ENGINE.enc.iter, iv:e.iv, ct:e.ct });
+  }
+  return Object.assign(base,{ enc:0, sum:djb2(json), data:json });
+}
+function normalizeStored(raw){
+  try{
+    const p=JSON.parse(raw);
+    if(p && p.fmt===1 && p.app==='bomberEast') return p;
+    if(p && p.v===1 && Array.isArray(p.students))
+      return { fmt:1, app:'bomberEast', v:'1.0', savedAt:null, rev:0, enc:0, data:raw };
+  }catch(e){}
+  return null;
+}
+function adoptEnvelope(env,json){
+  const j = json!=null ? json : env.data;
+  if(!env.enc && env.sum!=null && djb2(j)!==env.sum)
+    setTimeout(()=>toast('Heads up: stored data failed its integrity check — export a backup and verify things look right.'),600);
+  S = migrate(JSON.parse(j));
+  ENGINE.rev = env.rev||0;
+}
+
+function save(){
+  if(ENGINE.stale){ toast('Another tab changed this data — reload this tab before making more changes.'); showStale(); return; }
+  ENGINE.rev++;
+  const json=JSON.stringify(S);
+  const seq=++SAVE_seq;
+  setChip('Saving…');
+  persist(json,ENGINE.rev,seq);
+}
+async function persist(json,rev,seq){
+  try{
+    const env=await buildEnvelope(json,rev);
+    if(seq!==SAVE_seq) return;
+    const envStr=JSON.stringify(env);
+    if(ENGINE.mode==='idb') await idbPut('kv','main',env);
+    try{ if(envStr.length<4800000) localStorage.setItem(LS_KEY,envStr); }catch(e){}
+    setChip('Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
+    maybeSnapshot(env,envStr);
+    scheduleFsWrite();
+  }catch(e){ setChip('Save issue — export a backup'); }
+}
+function setChip(txt){ const el=document.getElementById('saveChip'); if(el) el.textContent=txt; }
+
+async function maybeSnapshot(env,envStr){
+  const day=todayISO();
+  if(ENGINE.lastSnapDay===day || ENGINE.mode!=='idb') return;
+  ENGINE.lastSnapDay=day;
+  await idbPut('snapshots',null,{ts:Date.now(),day,label:'auto',size:envStr.length,env:envStr});
+  await idbPut('kv','meta',{lastSnapDay:day});
+  pruneSnapshots();
+}
+async function makeSnapshot(label){
+  if(ENGINE.mode!=='idb'){ toast("Snapshots aren't available in this browser."); return false; }
+  const env=await buildEnvelope(JSON.stringify(S),ENGINE.rev);
+  const envStr=JSON.stringify(env);
+  await idbPut('snapshots',null,{ts:Date.now(),day:todayISO(),label:label||'manual',size:envStr.length,env:envStr});
+  pruneSnapshots();
+  return true;
+}
+async function pruneSnapshots(){
+  const all=(await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  for(const s of all.slice(10)) await idbDel('snapshots',s.ts);
+}
+async function restoreSnapshot(ts){
+  const row=(await idbAll('snapshots')).find(s=>s.ts===ts);
+  if(!row){ toast('Snapshot not found'); return; }
+  let env; try{ env=JSON.parse(row.env); }catch(e){ toast('Snapshot unreadable'); return; }
+  let json;
+  if(env.enc){
+    if(!(ENGINE.enc.on&&ENGINE.enc.key)){ toast('That restore point is encrypted — unlock with its passphrase first.'); return; }
+    try{ json=await decEnv(env,ENGINE.enc.key); }
+    catch(e){ toast('That restore point was made under a different passphrase.'); return; }
+  } else json=env.data;
+  openModal('Restore this snapshot',
+    '<p>Replace everything currently here with the restore point from <b>'+esc(new Date(ts).toLocaleString())+'</b>? A snapshot of the current data is taken first, so you can come back.</p>',
+    async function(){
+      await makeSnapshot('pre-restore');
+      snapUndo('restore snapshot');
+      S=migrate(JSON.parse(json));
+      save(); render(); toast('Snapshot restored');
+    },'Restore');
+}
+async function fillSnapList(){
+  const el=document.getElementById('snaplist'); if(!el) return;
+  if(ENGINE.mode!=='idb'){ el.innerHTML='<span class="muted">Snapshots need IndexedDB — not available in this browser context.</span>'; return; }
+  const all=(await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  if(!all.length){ el.innerHTML='<span class="muted">No restore points yet — one is taken automatically each day you work.</span>'; return; }
+  el.innerHTML=all.map(s=>
+    '<div class="snaprow"><span><b>'+esc(new Date(s.ts).toLocaleString())+'</b> <span class="muted">'+esc(s.label)+' · '+Math.max(1,Math.round(s.size/1024))+' KB'+(JSON.parse(s.env).enc?' · encrypted':'')+'</span></span>'+
+    '<button class="btn xs ghost" onclick="restoreSnapshot('+s.ts+')">Restore</button></div>').join('');
+}
+
+function fsSupported(){ return 'showSaveFilePicker' in window; }
+async function fsConnect(){
+  try{
+    const h=await window.showSaveFilePicker({ suggestedName:'east-lab-live-backup.json',
+      types:[{description:'JSON backup',accept:{'application/json':['.json']}}] });
+    ENGINE.fsHandle=h;
+    await idbPut('handles','live',h);
+    const ok=await fsWriteNow();
+    toast(ok?'Live backup connected — it rewrites itself as you work.':"Connected, but couldn't write yet.");
+    render();
+  }catch(e){}
+}
+async function fsWriteNow(){
+  const h=ENGINE.fsHandle; if(!h) return false;
+  try{
+    if((await h.queryPermission({mode:'readwrite'}))!=='granted'){
+      if((await h.requestPermission({mode:'readwrite'}))!=='granted') return false;
+    }
+    const env=await buildEnvelope(JSON.stringify(S),ENGINE.rev);
+    const w=await h.createWritable();
+    await w.write(JSON.stringify(env,null,2));
+    await w.close();
+    ENGINE.fsLastWrite=Date.now();
+    return true;
+  }catch(e){ return false; }
+}
+function scheduleFsWrite(){
+  if(!ENGINE.fsHandle) return;
+  clearTimeout(ENGINE.fsTimer);
+  ENGINE.fsTimer=setTimeout(async ()=>{
+    const ok=await fsWriteNow();
+    const st=document.getElementById('fsstate');
+    if(st){ st.textContent=ok?'connected':'reconnect needed'; st.className='chip '+(ok?'ok':'warn'); }
+  },900);
+}
+async function fsReauth(){ const ok=await fsWriteNow(); toast(ok?'Backup file reconnected.':"Couldn't get permission — try Connect again."); render(); }
+async function fsDisconnect(){ ENGINE.fsHandle=null; await idbDel('handles','live'); toast('Live backup disconnected — the file keeps its last copy.'); render(); }
+
+function showStale(){ const b=document.getElementById('staleBar'); if(b) b.hidden=false; }
+window.addEventListener('storage',e=>{
+  if(e.key!==LS_KEY||!e.newValue) return;
+  try{ const env=JSON.parse(e.newValue);
+    if((env.rev||0)>ENGINE.rev){ ENGINE.stale=true; showStale(); }
+  }catch(_){}
+});
+
+function snapUndo(label){
+  UNDO.stack.push({label:label||'change',data:JSON.stringify(S)});
+  if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+  UNDO.redo.length=0;
+}
+function mutate(fn,label){
+  const before=JSON.stringify(S);
+  fn();
+  const after=JSON.stringify(S);
+  if(before!==after){
+    UNDO.stack.push({label:label||'change',data:before});
+    if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+    UNDO.redo.length=0;
+    if(!(S.settings&&S.settings.flags&&S.settings.flags.undoHint)){
+      ((S.settings=S.settings||{}).flags=S.settings.flags||{}).undoHint=1;
+      setTimeout(()=>toast('Tip: Ctrl+Z (\u2318Z) undoes — up to 25 steps.'),500);
+    }
+  }
+  save(); render();
+}
+function undoLast(){
+  const u=UNDO.stack.pop();
+  if(!u){ toast('Nothing to undo'); return; }
+  UNDO.redo.push({label:u.label,data:JSON.stringify(S)});
+  S=migrate(JSON.parse(u.data));
+  save(); render();
+  toast('Undid: '+u.label+' — Ctrl+Shift+Z brings it back');
+}
+function redoLast(){
+  const r=UNDO.redo.pop();
+  if(!r){ toast('Nothing to redo'); return; }
+  UNDO.stack.push({label:r.label,data:JSON.stringify(S)});
+  if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+  S=migrate(JSON.parse(r.data));
+  save(); render();
+  toast('Redid: '+r.label);
+}
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey) return;
+  if(e.key.toLowerCase()!=='z') return;
+  const t=(e.target.tagName||'').toUpperCase();
+  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+  e.preventDefault();
+  if(e.shiftKey) redoLast(); else undoLast();
+});
+
+function showLock(){
+  const ls=document.getElementById('lockScreen'); if(!ls) return;
+  ls.hidden=false;
+  const inp=document.getElementById('lock_pass');
+  if(inp){ inp.value=''; setTimeout(()=>inp.focus(),60); }
+  const err=document.getElementById('lock_err'); if(err) err.textContent='';
+}
+function hideLock(){ const ls=document.getElementById('lockScreen'); if(ls) ls.hidden=true; }
+async function unlockTry(){
+  const env=ENGINE.pendingEnv; if(!env) return;
+  const pass=(document.getElementById('lock_pass')||{}).value||'';
+  const err=document.getElementById('lock_err');
+  if(!pass){ if(err) err.textContent='Enter the passphrase.'; return; }
+  if(err) err.textContent='Checking…';
+  try{
+    const key=await deriveKey(pass,b642ab(env.salt),env.iter||600000);
+    const json=await decEnv(env,key);
+    ENGINE.enc={on:true,key,saltB64:env.salt,iter:env.iter||600000};
+    adoptEnvelope(env,json);
+    ENGINE.pendingEnv=null;
+    hideLock();
+    finishBoot();
+  }catch(e){ if(err) err.textContent="That passphrase doesn't open this data."; }
+}
+function lockNow(){
+  if(!ENGINE.enc.on) return;
+  ENGINE.pendingEnv=null;
+  buildEnvelope(JSON.stringify(S),ENGINE.rev).then(env=>{ ENGINE.pendingEnv=env; });
+  ENGINE.enc.key=null;
+  showLock();
+}
+function startAutoLock(){
+  const arm=()=>{
+    clearTimeout(ENGINE.lockTimer);
+    const min=(S.settings&&S.settings.autolockMin)||0;
+    if(ENGINE.enc.on&&min>0) ENGINE.lockTimer=setTimeout(lockNow,min*60000);
+  };
+  if(!ENGINE._alArmed){
+    ENGINE._alArmed=true;
+    ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,arm,{passive:true}));
+  }
+  arm();
+}
+function lockEraseReveal(){ const z=document.getElementById('lock_erase2'); if(z) z.hidden=false; }
+async function lockEraseAll(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+  for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+  location.reload();
+}
+function openPassModal(mode){
+  if(!subtleOK()){ toast('Encryption is not available in this browser context.'); return; }
+  if(mode==='set'){
+    openModal('Set a passphrase',
+      '<p class="muted" style="margin-bottom:12px">Everything this tool keeps on this device — projects, hours, snapshots, the live backup file — gets scrambled with the same grade of encryption banks use. It asks for the passphrase every time it opens. <b>There is no reset if you forget it</b>; exported backup files stay readable and are your safety net.</p>'+
+      '<div class="field"><label>Passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>'+
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a=val('pp_1'),b=val('pp_2');
+        if(a.length<8){ toast('Use at least 8 characters'); return false; }
+        if(a!==b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(a,salt.buffer,600000);
+          ENGINE.enc={on:true,key,saltB64:ab2b64(salt.buffer),iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render();
+          toast('Locked. Earlier restore points were cleared so everything on this device is protected.');
+        })();
+      },'Lock it');
+  } else if(mode==='remove'){
+    openModal('Remove the lock',
+      '<p class="muted">Turn encryption off? Data on this device becomes readable again without a passphrase.</p>'+
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>',
+      function(){
+        (async ()=>{
+          const ok=await verifyPass(val('pp_cur'));
+          if(!ok){ toast("That passphrase isn't right"); return; }
+          ENGINE.enc={on:false,key:null,saltB64:null,iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render(); toast('Lock removed');
+        })();
+      },'Remove lock');
+  } else if(mode==='change'){
+    openModal('Change passphrase',
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>'+
+      '<div class="field"><label>New passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>'+
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a=val('pp_1'),b=val('pp_2');
+        if(a.length<8){ toast('Use at least 8 characters'); return false; }
+        if(a!==b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const ok=await verifyPass(val('pp_cur'));
+          if(!ok){ toast("Current passphrase isn't right"); return; }
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(a,salt.buffer,600000);
+          ENGINE.enc={on:true,key,saltB64:ab2b64(salt.buffer),iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render(); toast('Passphrase changed — old restore points were cleared.');
+        })();
+      },'Change it');
+  }
+}
+async function verifyPass(pass){
+  try{
+    const env=await buildEnvelope('{"probe":1}',0);
+    if(!env.enc) return false;
+    const key=await deriveKey(pass,b642ab(ENGINE.enc.saltB64),ENGINE.enc.iter);
+    await decEnv(env,key);
+    return true;
+  }catch(e){ return false; }
+}
+
+async function loadBest(){
+  const cands=[];
+  if(ENGINE.mode==='idb'){ const m=await idbGet('kv','main'); if(m) cands.push(m); }
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const n=normalizeStored(raw); if(n) cands.push(n); } }catch(e){}
+  if(!cands.length) return null;
+  cands.sort((a,b)=>(b.rev||0)-(a.rev||0)||String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  return cands[0];
+}
+function finishBoot(){
+  render();
+  startAutoLock();
+}
+(async function boot(){
+  ENGINE.idb=await idbOpen();
+  ENGINE.mode=ENGINE.idb?'idb':(function(){ try{ localStorage.setItem('__tst','1'); localStorage.removeItem('__tst'); return 'local'; }catch(e){ return 'mem'; } })();
+  const meta=await idbGet('kv','meta'); if(meta&&meta.lastSnapDay) ENGINE.lastSnapDay=meta.lastSnapDay;
+  try{ ENGINE.fsHandle=await idbGet('handles','live'); }catch(e){}
+  const src=await loadBest();
+  if(src&&src.enc){
+    if(!subtleOK()){ document.getElementById('app').innerHTML='<div class="empty"><div class="big">This data is encrypted.</div>Encryption isn\u2019t available in this browser context, so it can\u2019t be opened here. Open the file in Chrome or Edge.</div>'; return; }
+    ENGINE.pendingEnv=src; ENGINE.rev=src.rev||0;
+    showLock();
+    return;
+  }
+  if(src) adoptEnvelope(src);
+  setChip(src&&src.savedAt?'Saved '+new Date(src.savedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Ready');
+  finishBoot();
+})();
+
+/* ---- helpers ---- */
+const $=s=>document.querySelector(s);
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(x){return String(x==null?'':x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');}
+function val(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function num(id){const v=parseFloat(val(id));return isNaN(v)?0:v;}
+function checkedVals(name){return Array.from(document.querySelectorAll('input[name="'+name+'"]:checked')).map(i=>i.value);}
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d=new Date(iso+'T12:00:00');
+  return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ---- lookups ---- */
+function student(id){return S.students.find(s=>s.id===id);}
+function studentName(id){const s=student(id);return s?s.name:'(removed)';}
+function project(id){return S.projects.find(p=>p.id===id);}
+function projectTitle(id){const p=project(id);return p?p.title:'(removed)';}
+function conf(id){return S.conferences.find(c=>c.id===id);}
+function confName(id){const c=conf(id);return c?c.name:'(removed)';}
+function hoursForStudent(sid){return S.hours.filter(h=>h.studentId===sid&&h.approved!==false).reduce((s,h)=>s+(h.hours||0),0);}
+function hoursForProject(pid){return S.hours.filter(h=>h.projectId===pid&&h.approved!==false).reduce((s,h)=>s+(h.hours||0),0);}
+function partnerById(id){return S.partners.find(x=>x.id===id);}
+function partnerNames(p){const ids=p.partnerIds||[];const names=ids.map(id=>{const x=partnerById(id);return x?x.name:null;}).filter(Boolean);return names.length?names:(p.partner?[p.partner]:[]);}
+function projectsForPartner(id){return S.projects.filter(p=>(p.partnerIds||[]).includes(id));}
+function pendingHours(){return S.hours.filter(h=>h.approved===false);}
+function pd2(iso){const b=(iso||todayISO()).split('-').map(Number);return new Date(b[0],b[1]-1,b[2],12);}
+function phaseTimeline(p){
+  const log=p.phaseLog||[];
+  if(log.length<2) return '';
+  return log.map((e,i)=>{
+    let seg=esc(e.phase);
+    if(i<log.length-1){
+      const d=Math.max(0,Math.round((pd2(log[i+1].date)-pd2(e.date))/86400000));
+      seg+=' <span style="opacity:.7">'+d+'d</span> \u2192';
+    }
+    return seg;
+  }).join(' ');
+}
+function teamFor(pid){const p=project(pid);return p?p.team:[];}
+function presFor(cid){return S.presentations.filter(p=>p.conferenceId===cid);}
+
+const CATEGORIES=['Community Service','Education','Environment','Health & Wellness','Infrastructure','Technology','Arts & Culture','Other'];
+const PHASES=['Proposal','Research','Active','Presenting','Archived'];
+const LEVELS=['Regional','State','National'];
+const PRES_STATUSES=['Not Started','Preparing','Ready','Presented'];
+
+function phaseChip(ph){
+  const cls=ph?ph.toLowerCase().replace(/\s/g,''):'proposal';
+  return '<span class="phase '+cls+'">'+esc(ph||'Proposal')+'</span>';
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+let _modalSaveFn=null;
+function openModal(title,bodyHTML,onSave,saveLabel){
+  $('#modalTitle').textContent=title;
+  $('#modalBody').innerHTML=bodyHTML;
+  $('#modalSaveBtn').textContent=saveLabel||'Save';
+  _modalSaveFn=onSave;
+  $('#overlay').classList.add('open');
+  const first=$('#modalBody').querySelector('input,select,textarea');
+  if(first) setTimeout(()=>first.focus(),30);
+}
+function closeModal(){$('#overlay').classList.remove('open');_modalSaveFn=null;}
+function _modalSave(){if(_modalSaveFn&&_modalSaveFn()!==false) closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+const TABS=[['dashboard','Dashboard'],['projects','Projects'],['partners','Partners'],['hours','Service Hours'],['conferences','Conferences'],['students','Students'],['data','Data']];
+function setTab(t){tab=t;render();window.scrollTo(0,0);}
+
+function render(){
+  $('#tabBar').innerHTML=TABS.map(([id,label])=>
+    '<button class="tab'+(tab===id?' active':'')+'" onclick="setTab(\''+id+'\')">'+label+'</button>'
+  ).join('');
+  const app=$('#app');
+  if(KIOSK){ $('#tabBar').innerHTML=''; app.innerHTML=renderKiosk(); return; }
+  if(!S.projects.length&&!S.students.length&&tab!=='data'&&tab!=='students'){
+    app.innerHTML=renderOnboarding();return;
+  }
+  switch(tab){
+    case 'dashboard':app.innerHTML=renderDashboard();break;
+    case 'projects':app.innerHTML=renderProjects();break;
+    case 'partners':app.innerHTML=renderPartners();break;
+    case 'hours':app.innerHTML=renderHours();break;
+    case 'conferences':app.innerHTML=renderConferences();break;
+    case 'students':app.innerHTML=renderStudents();break;
+    case 'data':app.innerHTML=renderData();break;
+  }
+}
+
+function renderOnboarding(){
+  return '<div class="onboard">'
+    +'<h2>Launch sequence initiated.</h2>'
+    +'<p>Track every EAST project, log service hours, and prep for conferences — one file, no login, nothing to install.</p>'
+    +'<p>Start by adding your students and projects, or load the sample lab to explore with real-looking data.</p>'
+    +'<div class="btn-row" style="justify-content:center;margin-top:14px">'
+    +'<button class="btn gold" onclick="addStudent()">Add students</button>'
+    +'<button class="btn ghost" onclick="loadSample()">Load sample lab</button>'
+    +'</div></div>';
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard(){
+  const activeP=S.projects.filter(p=>p.phase!=='Archived');
+  const totalHrs=S.hours.reduce((s,h)=>s+(h.hours||0),0);
+  const upcoming=S.conferences.filter(c=>c.date>=todayISO()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  const topStudents=S.students.map(s=>({s,hrs:hoursForStudent(s.id)})).sort((a,b)=>b.hrs-a.hrs).slice(0,5);
+
+  let html='<div class="pt"><h2>EAST Lab Command</h2><span class="hint">'+S.students.length+' students · '+activeP.length+' active projects</span></div>';
+
+  html+='<div class="grid cols-4">'
+    +statCard(S.projects.length,'Total projects','projects')
+    +statCard(activeP.length,'Active now','projects')
+    +statCard(S.students.length,'Students','students')
+    +statCard(totalHrs.toFixed(1),'Service hours logged','hours')
+    +'</div><div class="sp16"></div>';
+
+  html+='<div class="grid cols-2">';
+
+  /* project pipeline */
+  html+='<div class="card"><div class="card-head"><h3>Project pipeline</h3><span class="spacer"></span>'
+    +'<button class="btn sm gold" onclick="addProject()">+ Project</button></div><div class="card-body tight">';
+  if(!S.projects.length){
+    html+='<div class="card-body"><div class="muted">No projects yet. <a href="#" onclick="setTab(\'projects\');return false">Add one →</a></div></div>';
+  } else {
+    html+='<table class="tbl"><tbody>';
+    activeP.slice(0,6).forEach(p=>{
+      html+='<tr onclick="setTab(\'projects\')" style="cursor:pointer"><td><b>'+esc(p.title)+'</b>'
+        +'<div class="muted">'+esc(p.partner||'no partner')+'</div></td>'
+        +'<td>'+phaseChip(p.phase)+'</td>'
+        +'<td class="num">'+hoursForProject(p.id).toFixed(1)+' hrs</td></tr>';
+    });
+    html+='</tbody></table>';
+    if(activeP.length>6) html+='<div class="card-body"><div class="muted">'+(activeP.length-6)+' more — <a href="#" onclick="setTab(\'projects\');return false">see all</a></div></div>';
+  }
+  html+='</div></div>';
+
+  /* upcoming conferences */
+  html+='<div class="card"><div class="card-head"><h3>Upcoming conferences</h3><span class="spacer"></span>'
+    +'<button class="btn sm gold" onclick="addConference()">+ Conference</button></div><div class="card-body tight">';
+  if(!upcoming.length){
+    html+='<div class="card-body"><div class="muted">No upcoming conferences. <a href="#" onclick="setTab(\'conferences\');return false">Add one →</a></div></div>';
+  } else {
+    html+='<table class="tbl"><tbody>';
+    upcoming.forEach(c=>{
+      const pres=presFor(c.id);
+      const ready=pres.filter(p=>p.status==='Ready'||p.status==='Presented').length;
+      html+='<tr onclick="setTab(\'conferences\')" style="cursor:pointer"><td><b>'+esc(c.name)+'</b>'
+        +'<div class="muted">'+fmtDate(c.date)+(c.location?' · '+esc(c.location):'')+'</div></td>'
+        +'<td><span class="chip '+(c.level==='National'?'navy':c.level==='State'?'gold':'blue')+'">'+esc(c.level)+'</span></td>'
+        +'<td class="num">'+pres.length+' presenting'+(pres.length?'<div class="muted">'+ready+' ready</div>':'')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  }
+  html+='</div></div>';
+
+  html+='</div><div class="sp16"></div>';
+
+  /* top service contributors */
+  if(topStudents.length&&topStudents[0].hrs>0){
+    html+='<div class="card"><div class="card-head"><h3>Top service contributors</h3><span class="spacer"></span>'
+      +'<button class="btn sm ghost" onclick="setTab(\'hours\')">Full log →</button></div><div class="card-body tight">'
+      +'<table class="tbl"><tbody>';
+    const maxH=topStudents[0].hrs||1;
+    topStudents.forEach(x=>{
+      if(x.hrs<=0)return;
+      html+='<tr><td><b>'+esc(x.s.name)+'</b></td>'
+        +'<td style="width:45%"><div class="bar"><span style="width:'+Math.min(100,x.hrs/maxH*100)+'%"></span></div></td>'
+        +'<td class="num">'+x.hrs.toFixed(1)+' hrs</td></tr>';
+    });
+    html+='</tbody></table></div></div>';
+  }
+
+  /* ---- program report ---- */
+  (function(){
+    const appr=S.hours.filter(h=>h.approved!==false);
+    const totalH=appr.reduce((s,h)=>s+(h.hours||0),0);
+    const stuH=new Set(appr.map(h=>h.studentId)).size;
+    const active=S.projects.filter(p=>p.phase==='Active').length;
+    const nonArch=S.projects.filter(p=>p.phase!=='Archived');
+    const engaged=new Set(); nonArch.forEach(p=>(p.partnerIds||[]).forEach(id=>engaged.add(id)));
+    const presented=S.presentations.filter(x=>x.status==='Presented');
+    const awards=S.presentations.filter(x=>x.award);
+    html+='<div class="sp16"></div><div class="card"><div class="card-head"><h3>Program report</h3>'
+      +'<span class="hint">'+(S.settings.schoolYear?esc(S.settings.schoolYear):'set the school year in Data')+'</span>'
+      +'<span class="spacer"></span><button class="btn sm ghost" onclick="copyReport()">Copy summary</button></div><div class="card-body">'
+      +'<div class="grid cols-3">'
+      +'<div><div class="muted">Approved service hours</div><b style="font-size:20px;color:var(--navy)">'+totalH.toFixed(1)+'</b> <span class="muted">across '+stuH+' students</span></div>'
+      +'<div><div class="muted">Projects</div><b style="font-size:20px;color:var(--navy)">'+active+'</b> <span class="muted">active · '+S.projects.length+' total</span></div>'
+      +'<div><div class="muted">Community partners engaged</div><b style="font-size:20px;color:var(--navy)">'+engaged.size+'</b> <span class="muted">on current projects</span></div>'
+      +'</div><div class="sp8"></div>'
+      +'<div class="muted">Conferences: '+S.presentations.length+' presentation'+(S.presentations.length===1?'':'s')+' scheduled · '+presented.length+' presented · '+awards.length+' award'+(awards.length===1?'':'s')+'</div>'
+      +(awards.length?'<div style="margin-top:6px">'+awards.map(a=>{const pj=project(a.projectId);return '<span class="chip gold">\u2605 '+esc(pj?pj.title:'?')+' \u2014 '+esc(a.award)+'</span>';}).join(' ')+'</div>':'')
+      +'</div></div>';
+  })();
+
+  return html;
+}
+
+function copyReport(){
+  const appr=S.hours.filter(h=>h.approved!==false);
+  const totalH=appr.reduce((s,h)=>s+(h.hours||0),0);
+  const stuH=new Set(appr.map(h=>h.studentId)).size;
+  const active=S.projects.filter(p=>p.phase==='Active').length;
+  const nonArch=S.projects.filter(p=>p.phase!=='Archived');
+  const engaged=new Set(); nonArch.forEach(p=>(p.partnerIds||[]).forEach(id=>engaged.add(id)));
+  const presented=S.presentations.filter(x=>x.status==='Presented');
+  const awards=S.presentations.filter(x=>x.award);
+  let txt='EAST PROGRAM REPORT'+(S.settings.schoolYear?' \u2014 '+S.settings.schoolYear:'')+'\n'
+    +'Generated '+fmtDate(todayISO())+' \u00b7 EAST Lab Command v'+EC_VERSION+'\n\n'
+    +'Service hours (approved): '+totalH.toFixed(1)+' across '+stuH+' students\n'
+    +'Projects: '+active+' active, '+S.projects.length+' total ('+PHASES.map(ph=>ph+': '+S.projects.filter(p=>p.phase===ph).length).join(', ')+')\n'
+    +'Community partners engaged: '+engaged.size+'\n'
+    +'Conference presentations: '+S.presentations.length+' scheduled, '+presented.length+' presented, '+awards.length+' awards\n';
+  if(awards.length) txt+='Awards:\n'+awards.map(a=>{const pj=project(a.projectId);return '  \u2605 '+(pj?pj.title:'?')+' \u2014 '+a.award;}).join('\n')+'\n';
+  try{ navigator.clipboard.writeText(txt).then(()=>toast('Report copied \u2014 paste it anywhere')); }
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');toast('Report copied');}catch(_){toast('Copy failed \u2014 select manually');}
+    document.body.removeChild(ta);
+  }
+}
+
+function statCard(n,label,t){
+  return '<div class="card" style="cursor:pointer" onclick="setTab(\''+t+'\')"><div class="stat"><span class="n">'+n+'</span><span class="l">'+label+'</span></div></div>';
+}
+
+/* ============================================================
+   PROJECTS
+   ============================================================ */
+function renderProjects(){
+  let html='<div class="pt"><h2>Projects</h2>'
+    +'<span class="hint">Every project the lab is running — past, present, and proposed.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addProject()">+ New project</button></div>';
+
+  if(!S.projects.length){
+    return html+'<div class="empty"><div class="big">The whiteboard is blank.</div>'
+      +'EAST projects start here — title it, tag the community partner, assign the team.'
+      +'<br><button class="btn gold" onclick="addProject()">Add the first project</button></div>';
+  }
+
+  /* pipeline summary */
+  const counts={};PHASES.forEach(ph=>counts[ph]=0);
+  S.projects.forEach(p=>counts[p.phase]=(counts[p.phase]||0)+1);
+  html+='<div class="btn-row" style="margin-bottom:14px">';
+  PHASES.forEach(ph=>{
+    html+='<span>'+phaseChip(ph)+' <span class="muted" style="font-size:12px">'+counts[ph]+'</span></span>';
+  });
+  html+='</div>';
+
+  html+='<div class="card"><div class="card-body tight"><table class="tbl">'
+    +'<thead><tr><th>Project</th><th>Category</th><th>Partners</th><th>Team</th><th>Phase</th><th class="right">Hours</th><th></th></tr></thead><tbody>';
+  S.projects.forEach(p=>{
+    const hrs=hoursForProject(p.id);
+    const teamNames=p.team.map(id=>studentName(id)).join(', ');
+    const tl=phaseTimeline(p);
+    const pnames=partnerNames(p);
+    html+='<tr><td><b>'+esc(p.title)+'</b>'+(p.description?'<div class="muted">'+esc(p.description)+'</div>':'')+(tl?'<div class="muted" style="font-size:11px;margin-top:2px">'+tl+'</div>':'')+'</td>'
+      +'<td><span class="chip neutral">'+esc(p.category)+'</span></td>'
+      +'<td>'+(pnames.length?pnames.map(n=>'<span class="chip blue">'+esc(n)+'</span>').join(' '):'<span class="muted">—</span>')+'</td>'
+      +'<td>'+(teamNames||'<span class="muted">unassigned</span>')+'</td>'
+      +'<td>'+phaseChip(p.phase)+(p.phase==='Archived'&&p.year?' <span class="muted" style="font-size:11px">'+esc(p.year)+'</span>':'')+'</td>'
+      +'<td class="num">'+hrs.toFixed(1)+'</td>'
+      +'<td class="actions"><button class="btn xs ghost" onclick="editProject(\''+p.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delProject(\''+p.id+'\')">✕</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+
+function projectForm(p){
+  p=p||{team:[],category:CATEGORIES[0],phase:PHASES[0]};
+  const catOpts=CATEGORIES.map(c=>'<option'+(p.category===c?' selected':'')+'>'+c+'</option>').join('');
+  const phOpts=PHASES.map(ph=>'<option'+(p.phase===ph?' selected':'')+'>'+ph+'</option>').join('');
+  const partnerChecks=S.partners.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(x=>'<label><input type="checkbox" name="projPartners" value="'+x.id+'"'+((p.partnerIds||[]).includes(x.id)?' checked':'')+'> '+esc(x.name)+(x.org?' <span class="muted">('+esc(x.org)+')</span>':'')+'</label>').join('')
+    ||'<span class="muted">No partners in the directory yet — type one below.</span>';
+  const teamChecks=S.students.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(s=>'<label><input type="checkbox" name="projTeam" value="'+s.id+'"'+(p.team.includes(s.id)?' checked':'')+'> '+esc(s.name)+'</label>').join('')
+    ||'<span class="muted">Add students first.</span>';
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Project title</label><input id="f_title" value="'+esc(p.title)+'" placeholder="City trail marker GPS mapping"></div>'
+    +'<div class="field"><label>Category</label><select id="f_cat">'+catOpts+'</select></div>'
+    +'<div class="field"><label>Phase</label><select id="f_phase">'+phOpts+'</select></div>'
+    +'<div class="field full"><label>Community partners</label><div class="checks">'+partnerChecks+'</div></div>'
+    +'<div class="field full"><label>New partner (optional — created &amp; linked on save)</label><input id="f_newpartner" placeholder="Mountain Home Parks Dept"></div>'
+    +'<div class="field full"><label>Description</label><textarea id="f_desc">'+esc(p.description)+'</textarea></div>'
+    +'<div class="field full"><label>Team</label><div class="checks">'+teamChecks+'</div></div>'
+    +'</div>';
+}
+
+function _collectPartnerIds(){
+  const pids=checkedVals('projPartners');
+  const np=val('f_newpartner');
+  if(np){
+    let pt=S.partners.find(x=>x.name.toLowerCase()===np.toLowerCase());
+    if(!pt){ pt={id:uid(),name:np,org:'',contact:'',notes:''}; S.partners.push(pt); }
+    if(!pids.includes(pt.id)) pids.push(pt.id);
+  }
+  return pids;
+}
+function addProject(){
+  openModal('New project',projectForm(),function(){
+    const t=val('f_title');if(!t){toast('Give it a title');return false;}
+    mutate(()=>{
+      const ph=val('f_phase');
+      S.projects.push({id:uid(),title:t,category:val('f_cat'),phase:ph,
+        partnerIds:_collectPartnerIds(),partner:'',description:val('f_desc'),
+        team:checkedVals('projTeam'),phaseLog:[{phase:ph,date:todayISO()}],year:''});
+    }, 'create project');
+    toast('Project created: '+t);
+  },'Create project');
+}
+function editProject(id){
+  const p=project(id);if(!p)return;
+  openModal('Edit project',projectForm(p),function(){
+    const t=val('f_title');if(!t){toast('Give it a title');return false;}
+    mutate(()=>{
+      const nph=val('f_phase');
+      if(nph!==p.phase){ p.phaseLog=p.phaseLog||[]; p.phaseLog.push({phase:nph,date:todayISO()}); }
+      p.title=t;p.category=val('f_cat');p.phase=nph;
+      p.partnerIds=_collectPartnerIds();p.description=val('f_desc');p.team=checkedVals('projTeam');
+    }, 'edit project');
+    toast('Project updated');
+  });
+}
+function delProject(id){
+  const p=project(id);if(!p)return;
+  openModal('Delete project','<p>Delete <b>'+esc(p.title)+'</b> and all its logged hours? This can\'t be undone.</p>',function(){
+    mutate(()=>{
+      S.projects=S.projects.filter(x=>x.id!==id);
+      S.hours=S.hours.filter(x=>x.projectId!==id);
+      S.presentations=S.presentations.filter(x=>x.projectId!==id);
+    }, 'delete project');
+    toast('Project deleted');
+  },'Delete');
+}
+
+/* ============================================================
+   COMMUNITY PARTNERS
+   ============================================================ */
+function renderPartners(){
+  let html='<div class="pt"><h2>Community partners</h2>'
+    +'<span class="hint">The relationships that make EAST work — who they are, who to call, which projects they touch.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addPartner()">+ Add partner</button></div>';
+
+  if(!S.partners.length){
+    return html+'<div class="empty"><div class="big">No partners in the directory yet.</div>'
+      +'Every project&#39;s community connection lives here — add the org, the contact, and the notes that keep the relationship warm.'
+      +'<br><button class="btn gold" onclick="addPartner()">Add the first partner</button></div>';
+  }
+
+  html+='<div class="card"><div class="card-body tight"><table class="tbl">'
+    +'<thead><tr><th>Partner</th><th>Organization</th><th>Contact</th><th>Projects</th><th></th></tr></thead><tbody>';
+  S.partners.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(pt=>{
+    const projs=projectsForPartner(pt.id);
+    html+='<tr><td><b>'+esc(pt.name)+'</b>'+(pt.notes?'<div class="muted">'+esc(pt.notes)+'</div>':'')+'</td>'
+      +'<td>'+(pt.org?esc(pt.org):'<span class="muted">—</span>')+'</td>'
+      +'<td>'+(pt.contact?esc(pt.contact):'<span class="muted">—</span>')+'</td>'
+      +'<td>'+(projs.length?projs.map(p=>'<span class="chip neutral">'+esc(p.title)+'</span>').join(' '):'<span class="muted">none yet</span>')+'</td>'
+      +'<td class="actions"><button class="btn xs ghost" onclick="editPartner(\''+pt.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delPartner(\''+pt.id+'\')">✕</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function partnerForm(pt){
+  pt=pt||{};
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Partner name</label><input id="f_ptname" value="'+esc(pt.name)+'" placeholder="Mountain Home Parks Dept"></div>'
+    +'<div class="field"><label>Organization</label><input id="f_ptorg" value="'+esc(pt.org)+'" placeholder="City of Mountain Home"></div>'
+    +'<div class="field"><label>Contact</label><input id="f_ptcontact" value="'+esc(pt.contact)+'" placeholder="j.smith@city.gov · 870-555-0142"></div>'
+    +'<div class="field full"><label>Notes</label><textarea id="f_ptnotes">'+esc(pt.notes)+'</textarea></div>'
+    +'</div>';
+}
+function addPartner(){
+  openModal('Add community partner',partnerForm(),function(){
+    const n=val('f_ptname');if(!n){toast('Name the partner');return false;}
+    mutate(()=>S.partners.push({id:uid(),name:n,org:val('f_ptorg'),contact:val('f_ptcontact'),notes:val('f_ptnotes')}), 'add partner');
+    toast('Partner added: '+n);
+  },'Add partner');
+}
+function editPartner(id){
+  const pt=partnerById(id);if(!pt)return;
+  openModal('Edit partner',partnerForm(pt),function(){
+    const n=val('f_ptname');if(!n){toast('Name the partner');return false;}
+    mutate(()=>{pt.name=n;pt.org=val('f_ptorg');pt.contact=val('f_ptcontact');pt.notes=val('f_ptnotes');}, 'edit partner');
+    toast('Saved');
+  });
+}
+function delPartner(id){
+  const pt=partnerById(id);if(!pt)return;
+  openModal('Remove partner','<p>Remove <b>'+esc(pt.name)+'</b> from the directory? Projects lose the link but keep everything else.</p>',function(){
+    mutate(()=>{
+      S.partners=S.partners.filter(x=>x.id!==id);
+      S.projects.forEach(p=>{p.partnerIds=(p.partnerIds||[]).filter(x=>x!==id);});
+    }, 'remove partner');
+    toast('Partner removed');
+  },'Remove');
+}
+
+/* ============================================================
+   SERVICE HOURS
+   ============================================================ */
+function renderHours(){
+  let html='<div class="pt"><h2>Service hours</h2>'
+    +'<span class="hint">Every hour logged — filterable, exportable, ready for EAST reporting.</span>'
+    +'<span style="flex:1"></span><button class="btn ghost" onclick="enterKiosk()">Student log station</button> <button class="btn gold" onclick="addHours()">+ Log hours</button></div>';
+
+  if(!S.hours.length){
+    return html+'<div class="empty"><div class="big">No hours logged yet.</div>'
+      +'Log service hours as students work — totals roll up per student and per project.'
+      +'<br><button class="btn gold" onclick="addHours()">Log the first entry</button></div>';
+  }
+
+  /* pending approvals */
+  const pend=pendingHours();
+  if(pend.length){
+    html+='<div class="card" style="margin-bottom:16px;border-color:#F0D9B0"><div class="card-head"><h3>Awaiting approval</h3>'
+      +'<span class="chip warn">'+pend.length+' student '+(pend.length===1?'entry':'entries')+'</span></div><div class="card-body tight">'
+      +'<table class="tbl"><tbody>';
+    pend.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(h=>{
+      html+='<tr><td>'+fmtDate(h.date)+'</td><td><b>'+esc(studentName(h.studentId))+'</b></td>'
+        +'<td>'+esc(projectTitle(h.projectId))+'</td>'
+        +'<td>'+(h.description?esc(h.description):'<span class="muted">—</span>')+'</td>'
+        +'<td class="num"><b>'+((h.hours||0).toFixed(1))+'</b></td>'
+        +'<td class="actions"><button class="btn xs" onclick="approveHours(\''+h.id+'\')">\u2713 Approve</button> '
+        +'<button class="btn xs danger" onclick="rejectHours(\''+h.id+'\')">\u2715</button></td></tr>';
+    });
+    html+='</tbody></table></div></div>';
+  }
+
+  /* summary cards (approved only) */
+  const appr=S.hours.filter(h=>h.approved!==false);
+  const totalH=appr.reduce((s,h)=>s+(h.hours||0),0);
+  const uniqueStudents=new Set(appr.map(h=>h.studentId)).size;
+  const uniqueProjects=new Set(appr.map(h=>h.projectId)).size;
+  html+='<div class="grid cols-3">'
+    +'<div class="card"><div class="stat"><span class="n">'+totalH.toFixed(1)+'</span><span class="l">Total hours</span></div></div>'
+    +'<div class="card"><div class="stat"><span class="n">'+uniqueStudents+'</span><span class="l">Students with hours</span></div></div>'
+    +'<div class="card"><div class="stat"><span class="n">'+uniqueProjects+'</span><span class="l">Projects with hours</span></div></div>'
+    +'</div><div class="sp16"></div>';
+
+  /* by student */
+  html+='<div class="grid cols-2">';
+  html+='<div class="card"><div class="card-head"><h3>Hours by student</h3></div><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Student</th><th class="right">Hours</th></tr></thead><tbody>';
+  const byStudent={};appr.forEach(h=>{byStudent[h.studentId]=(byStudent[h.studentId]||0)+(h.hours||0);});
+  Object.entries(byStudent).sort((a,b)=>b[1]-a[1]).forEach(([sid,hrs])=>{
+    html+='<tr><td>'+esc(studentName(sid))+'</td><td class="num"><b>'+hrs.toFixed(1)+'</b></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+
+  /* by project */
+  html+='<div class="card"><div class="card-head"><h3>Hours by project</h3></div><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Project</th><th class="right">Hours</th></tr></thead><tbody>';
+  const byProject={};appr.forEach(h=>{byProject[h.projectId]=(byProject[h.projectId]||0)+(h.hours||0);});
+  Object.entries(byProject).sort((a,b)=>b[1]-a[1]).forEach(([pid,hrs])=>{
+    html+='<tr><td>'+esc(projectTitle(pid))+'</td><td class="num"><b>'+hrs.toFixed(1)+'</b></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  html+='</div><div class="sp16"></div>';
+
+  /* full log */
+  const sorted=S.hours.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  html+='<div class="card"><div class="card-head"><h3>Full log</h3><span class="spacer"></span>'
+    +'<button class="btn sm ghost" onclick="exportHoursCSV()">Export CSV</button></div><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Date</th><th>Student</th><th>Project</th><th>Description</th><th class="right">Hours</th><th></th></tr></thead><tbody>';
+  sorted.forEach(h=>{
+    const pendRow=h.approved===false;
+    html+='<tr'+(pendRow?' style="opacity:.75"':'')+'><td>'+fmtDate(h.date)+'</td><td>'+esc(studentName(h.studentId))+'</td>'
+      +'<td>'+esc(projectTitle(h.projectId))+'</td>'
+      +'<td>'+(h.description?esc(h.description):'<span class="muted">—</span>')+(h.by==='student'?' <span class="muted" style="font-size:11px">· student log</span>':'')+'</td>'
+      +'<td class="num"><b>'+((h.hours||0).toFixed(1))+'</b></td>'
+      +'<td class="actions">'+(pendRow?'<span class="chip warn">pending</span> ':'')+'<button class="btn xs danger" onclick="delHours(\''+h.id+'\')">✕</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+
+function hoursForm(h){
+  h=h||{};
+  const stuOpts=S.students.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(s=>'<option value="'+s.id+'"'+(s.id===h.studentId?' selected':'')+'>'+esc(s.name)+'</option>').join('');
+  const projOpts=S.projects.filter(p=>p.phase!=='Archived')
+    .map(p=>'<option value="'+p.id+'"'+(p.id===h.projectId?' selected':'')+'>'+esc(p.title)+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Student</label><select id="f_hstu">'+stuOpts+'</select></div>'
+    +'<div class="field"><label>Project</label><select id="f_hproj">'+projOpts+'</select></div>'
+    +'<div class="field"><label>Date</label><input id="f_hdate" type="date" value="'+esc(h.date||todayISO())+'"></div>'
+    +'<div class="field"><label>Hours</label><input id="f_hhrs" type="number" step="0.5" min="0" value="'+(h.hours||'')+'"></div>'
+    +'<div class="field full"><label>What they did</label><input id="f_hdesc" value="'+esc(h.description)+'" placeholder="Mapped 12 trail markers with GPS unit"></div>'
+    +'</div>';
+}
+
+function addHours(){
+  if(!S.students.length||!S.projects.length){toast('Add students and projects first');return;}
+  openModal('Log service hours',hoursForm(),function(){
+    const hrs=num('f_hhrs');if(!hrs){toast('Enter the hours');return false;}
+    mutate(()=>S.hours.push({id:uid(),studentId:val('f_hstu'),projectId:val('f_hproj'),
+      date:val('f_hdate'),hours:hrs,description:val('f_hdesc')}));
+    toast(hrs+' hours logged');
+  },'Log hours');
+}
+
+function delHours(id){
+  mutate(()=>S.hours=S.hours.filter(x=>x.id!==id), 'delete hours entry');
+  toast('Entry deleted');
+}
+
+function approveHours(id){
+  const h=S.hours.find(x=>x.id===id);if(!h)return;
+  mutate(()=>{h.approved=true;}, 'approve hours');
+  toast('Approved — counts toward totals now');
+}
+function rejectHours(id){
+  mutate(()=>S.hours=S.hours.filter(x=>x.id!==id), 'reject hours entry');
+  toast('Entry rejected');
+}
+
+/* ---------- student log station (kiosk) ---------- */
+let KIOSK=false;
+function enterKiosk(){
+  if(!S.students.length||!S.projects.filter(p=>p.phase!=='Archived').length){toast('Add students and an active project first');return;}
+  KIOSK=true;render();window.scrollTo(0,0);
+}
+function exitKiosk(){KIOSK=false;render();}
+function renderKiosk(){
+  const stuOpts='<option value="">— pick your name —</option>'+S.students.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');
+  const projOpts='<option value="">— pick the project —</option>'+S.projects.filter(p=>p.phase!=='Archived')
+    .map(p=>'<option value="'+p.id+'">'+esc(p.title)+'</option>').join('');
+  return '<div style="max-width:560px;margin:4vh auto">'
+    +'<div class="card"><div class="card-head"><h3>Log your service hours</h3><span class="hint">EAST student station</span></div><div class="card-body">'
+    +'<div class="fgrid">'
+    +'<div class="field full"><label>Your name</label><select id="k_stu">'+stuOpts+'</select></div>'
+    +'<div class="field full"><label>Project</label><select id="k_proj">'+projOpts+'</select></div>'
+    +'<div class="field"><label>Date</label><input id="k_date" type="date" value="'+todayISO()+'"></div>'
+    +'<div class="field"><label>Hours</label><input id="k_hrs" type="number" step="0.5" min="0" placeholder="1.5"></div>'
+    +'<div class="field full"><label>What did you do?</label><textarea id="k_desc" placeholder="Mapped 12 trail markers with the GPS unit"></textarea></div>'
+    +'</div>'
+    +'<div class="sp8"></div>'
+    +'<button class="btn gold" style="width:100%;justify-content:center" onclick="submitKiosk()">Submit my hours</button>'
+    +'<p class="muted" style="margin-top:10px;text-align:center">Entries count after your facilitator approves them.</p>'
+    +'</div></div>'
+    +'<p style="text-align:center;margin-top:14px"><a href="#" class="muted" onclick="exitKiosk();return false">Facilitator: exit the station</a></p>'
+    +'</div>';
+}
+function submitKiosk(){
+  const sid=val('k_stu'),pid=val('k_proj'),hrs=num('k_hrs');
+  if(!sid){toast('Pick your name');return;}
+  if(!pid){toast('Pick the project');return;}
+  if(!hrs){toast('Enter your hours');return;}
+  mutate(()=>S.hours.push({id:uid(),studentId:sid,projectId:pid,date:val('k_date')||todayISO(),
+    hours:hrs,description:val('k_desc'),by:'student',approved:false}), 'student hour entry');
+  toast('Submitted! Your facilitator will approve it.');
+}
+
+function exportHoursCSV(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  let csv='Date,Student,Project,Description,Hours,Status\n';
+  S.hours.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(h=>{
+    csv+=[q(h.date),q(studentName(h.studentId)),q(projectTitle(h.projectId)),q(h.description),h.hours||0,q(h.approved===false?'Pending':'Approved')].join(',')+'\n';
+  });
+  downloadFile('east-service-hours-'+todayISO()+'.csv',csv,'text/csv');
+  toast('CSV exported');
+}
+
+/* ============================================================
+   CONFERENCES
+   ============================================================ */
+function renderConferences(){
+  let html='<div class="pt"><h2>Conferences</h2>'
+    +'<span class="hint">Regional, state, national — which projects present where and how ready they are.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addConference()">+ Add conference</button></div>';
+
+  if(!S.conferences.length){
+    return html+'<div class="empty"><div class="big">No conferences on the calendar.</div>'
+      +'Add a conference, then attach the projects that will present there.'
+      +'<br><button class="btn gold" onclick="addConference()">Add the first conference</button></div>';
+  }
+
+  const sorted=S.conferences.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  sorted.forEach(c=>{
+    const pres=presFor(c.id);
+    const past=c.date<todayISO();
+    html+='<div class="card'+(past?'" style="opacity:.62':'')+'" ><div class="card-head">'
+      +'<h3>'+esc(c.name)+'</h3>'
+      +'<span class="chip '+(c.level==='National'?'navy':c.level==='State'?'gold':'blue')+'">'+esc(c.level)+'</span>'+((function(){const aw=pres.filter(x=>x.award).length;return aw?' <span class="chip gold">★ '+aw+'</span>':'';})())
+      +'<span class="spacer"></span>'
+      +'<button class="btn sm gold" onclick="addPresentation(\''+c.id+'\')">+ Project</button> '
+      +'<button class="btn sm ghost" onclick="editConference(\''+c.id+'\')">Edit</button> '
+      +'<button class="btn sm danger" onclick="delConference(\''+c.id+'\')">✕</button>'
+      +'</div><div class="card-body">';
+
+    html+='<div class="muted" style="margin-bottom:10px">'+fmtDate(c.date)+(c.location?' · '+esc(c.location):'')+'</div>';
+
+    if(!pres.length){
+      html+='<div class="muted">No projects attached yet — add the ones presenting here.</div>';
+    } else {
+      html+='<table class="tbl"><thead><tr><th>Project</th><th>Presenters</th><th>Status</th><th></th></tr></thead><tbody>';
+      pres.forEach(pr=>{
+        const p=project(pr.projectId);
+        const names=pr.presenterIds.map(id=>studentName(id)).join(', ');
+        const statusChip=pr.status==='Ready'||pr.status==='Presented'?'ok':pr.status==='Preparing'?'warn':'neutral';
+        html+='<tr><td><b>'+esc(p?p.title:'?')+'</b>'+(pr.award?' <span class="chip gold">\u2605 '+esc(pr.award)+'</span>':'')+(pr.notes?'<div class="muted">'+esc(pr.notes)+'</div>':'')+(pr.feedback?'<div class="muted" style="font-size:12px">\u201c'+esc(pr.feedback)+'\u201d</div>':'')+'</td>'
+          +'<td>'+(names||'<span class="muted">TBD</span>')+'</td>'
+          +'<td><span class="chip '+statusChip+'">'+esc(pr.status)+'</span></td>'
+          +'<td class="actions"><button class="btn xs ghost" onclick="editPresentation(\''+pr.id+'\')">Edit</button> '
+          +'<button class="btn xs danger" onclick="delPresentation(\''+pr.id+'\')">✕</button></td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+    html+='</div></div><div class="sp16"></div>';
+  });
+  return html;
+}
+
+function conferenceForm(c){
+  c=c||{level:'Regional'};
+  const lvlOpts=LEVELS.map(l=>'<option'+(c.level===l?' selected':'')+'>'+l+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Conference name</label><input id="f_cname" value="'+esc(c.name)+'" placeholder="EAST Regional — Batesville"></div>'
+    +'<div class="field"><label>Level</label><select id="f_clevel">'+lvlOpts+'</select></div>'
+    +'<div class="field"><label>Date</label><input id="f_cdate" type="date" value="'+esc(c.date)+'"></div>'
+    +'<div class="field full"><label>Location</label><input id="f_cloc" value="'+esc(c.location)+'" placeholder="Lyon College, Batesville"></div>'
+    +'</div>';
+}
+
+function addConference(){
+  openModal('Add conference',conferenceForm(),function(){
+    const n=val('f_cname');if(!n){toast('Name it');return false;}
+    mutate(()=>S.conferences.push({id:uid(),name:n,level:val('f_clevel'),date:val('f_cdate'),location:val('f_cloc')}));
+    toast('Conference added');
+  },'Add');
+}
+function editConference(id){
+  const c=conf(id);if(!c)return;
+  openModal('Edit conference',conferenceForm(c),function(){
+    const n=val('f_cname');if(!n){toast('Name it');return false;}
+    mutate(()=>{c.name=n;c.level=val('f_clevel');c.date=val('f_cdate');c.location=val('f_cloc');});
+    toast('Conference updated');
+  });
+}
+function delConference(id){
+  openModal('Delete conference','<p>Delete this conference and all its presentation entries?</p>',function(){
+    mutate(()=>{S.conferences=S.conferences.filter(x=>x.id!==id);S.presentations=S.presentations.filter(x=>x.conferenceId!==id);}, 'delete conference');
+    toast('Conference deleted');
+  },'Delete');
+}
+
+function presentationForm(pr,confId){
+  pr=pr||{presenterIds:[],status:PRES_STATUSES[0]};
+  const projOpts=S.projects.filter(p=>p.phase!=='Archived')
+    .map(p=>'<option value="'+p.id+'"'+(p.id===pr.projectId?' selected':'')+'>'+esc(p.title)+'</option>').join('');
+  const stOpts=PRES_STATUSES.map(s=>'<option'+(pr.status===s?' selected':'')+'>'+s+'</option>').join('');
+  const presChecks=S.students.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(s=>'<label><input type="checkbox" name="presTeam" value="'+s.id+'"'+(pr.presenterIds.includes(s.id)?' checked':'')+'> '+esc(s.name)+'</label>').join('')
+    ||'<span class="muted">Add students first.</span>';
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Project</label><select id="f_pproj">'+projOpts+'</select></div>'
+    +'<div class="field"><label>Status</label><select id="f_pstatus">'+stOpts+'</select></div>'
+    +'<div class="field full"><label>Presenters</label><div class="checks">'+presChecks+'</div></div>'
+    +'<div class="field full"><label>Notes</label><input id="f_pnotes" value="'+esc(pr.notes)+'" placeholder="Need poster board, demo laptop"></div>'
+    +'<div class="field full"><label>Result / award (after the conference)</label><input id="f_paward" value="'+esc(pr.award)+'" placeholder="1st Place — Community Impact"></div>'
+    +'<div class="field full"><label>Judge feedback</label><textarea id="f_pfeedback">'+esc(pr.feedback)+'</textarea></div>'
+    +'</div>';
+}
+
+function addPresentation(confId){
+  if(!S.projects.length){toast('Create projects first');return;}
+  openModal('Add project to conference',presentationForm(null,confId),function(){
+    mutate(()=>S.presentations.push({id:uid(),conferenceId:confId,projectId:val('f_pproj'),
+      presenterIds:checkedVals('presTeam'),status:val('f_pstatus'),notes:val('f_pnotes'),
+      award:val('f_paward'),feedback:val('f_pfeedback')}), 'add presentation');
+    toast('Presentation added');
+  },'Add');
+}
+function editPresentation(id){
+  const pr=S.presentations.find(x=>x.id===id);if(!pr)return;
+  openModal('Edit presentation',presentationForm(pr,pr.conferenceId),function(){
+    mutate(()=>{pr.projectId=val('f_pproj');pr.presenterIds=checkedVals('presTeam');
+      pr.status=val('f_pstatus');pr.notes=val('f_pnotes');
+      pr.award=val('f_paward');pr.feedback=val('f_pfeedback');}, 'edit presentation');
+    toast('Saved');
+  });
+}
+function delPresentation(id){
+  mutate(()=>S.presentations=S.presentations.filter(x=>x.id!==id), 'remove presentation');
+  toast('Removed');
+}
+
+/* ============================================================
+   STUDENTS
+   ============================================================ */
+function renderStudents(){
+  let html='<div class="pt"><h2>Students</h2>'
+    +'<span class="hint">Everyone in the lab. Their hours and project history live here.</span>'
+    +'<span style="flex:1"></span>'
+    +'<button class="btn gold" onclick="addStudent()">+ Add student</button>'
+    +'<button class="btn ghost" onclick="bulkAddStudents()">Paste a list</button></div>';
+
+  if(!S.students.length){
+    return html+'<div class="empty"><div class="big">Nobody in the lab yet.</div>'
+      +'Add students one at a time or paste a whole roster.'
+      +'<br><button class="btn gold" onclick="addStudent()">Add the first student</button></div>';
+  }
+
+  html+='<div class="card"><div class="card-body tight"><table class="tbl">'
+    +'<thead><tr><th>Name</th><th>Grade</th><th>Projects</th><th class="right">Service hours</th><th></th></tr></thead><tbody>';
+  S.students.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{
+    const hrs=hoursForStudent(s.id);
+    const projs=S.projects.filter(p=>p.team.includes(s.id)).map(p=>esc(p.title)).join(', ');
+    html+='<tr><td><b>'+esc(s.name)+'</b>'+(s.notes?'<div class="muted">'+esc(s.notes)+'</div>':'')+'</td>'
+      +'<td>'+(s.grade?s.grade+'th':'—')+'</td>'
+      +'<td>'+(projs||'<span class="muted">none yet</span>')+'</td>'
+      +'<td class="num"><b>'+hrs.toFixed(1)+'</b></td>'
+      +'<td class="actions"><button class="btn xs ghost" onclick="editStudent(\''+s.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delStudent(\''+s.id+'\')">✕</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+
+function studentForm(s){
+  s=s||{};
+  const grades=['','9','10','11','12'].map(g=>'<option value="'+g+'"'+(String(s.grade||'')===g?' selected':'')+'>'+(g?g+'th grade':'—')+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Name</label><input id="f_sname" value="'+esc(s.name)+'"></div>'
+    +'<div class="field"><label>Grade</label><select id="f_sgrade">'+grades+'</select></div>'
+    +'<div class="field full"><label>Notes</label><textarea id="f_snotes">'+esc(s.notes)+'</textarea></div>'
+    +'</div>';
+}
+
+function addStudent(){
+  openModal('Add student',studentForm(),function(){
+    const n=val('f_sname');if(!n){toast('Name?');return false;}
+    mutate(()=>S.students.push({id:uid(),name:n,grade:val('f_sgrade'),notes:val('f_snotes')}));
+    toast(n+' added');
+  },'Add student');
+}
+function editStudent(id){
+  const s=student(id);if(!s)return;
+  openModal('Edit student',studentForm(s),function(){
+    const n=val('f_sname');if(!n){toast('Name?');return false;}
+    mutate(()=>{s.name=n;s.grade=val('f_sgrade');s.notes=val('f_snotes');});
+    toast('Saved');
+  });
+}
+function delStudent(id){
+  const s=student(id);if(!s)return;
+  openModal('Remove student','<p>Remove <b>'+esc(s.name)+'</b> from the lab? Their hours log entries remain but will show "(removed)." Project team lists are updated.</p>',function(){
+    mutate(()=>{
+      S.students=S.students.filter(x=>x.id!==id);
+      S.projects.forEach(p=>{p.team=p.team.filter(x=>x!==id);});
+      S.presentations.forEach(pr=>{pr.presenterIds=pr.presenterIds.filter(x=>x!==id);});
+    }, 'remove student');
+    toast('Removed');
+  },'Remove');
+}
+function bulkAddStudents(){
+  openModal('Paste a roster',
+    '<div class="field full"><label>One student per line — name, then optionally a comma and grade</label>'
+    +'<textarea id="f_bulk" rows="10" placeholder="Jordan Lee, 11\nSam Whitfield, 10\nAvery Brooks"></textarea></div>',
+    function(){
+      let added=0;
+      snapUndo('roster paste');
+      val('f_bulk').split(/\n+/).forEach(line=>{
+        const bits=line.split(/[,\t]/).map(x=>x.trim()).filter(Boolean);
+        if(!bits.length)return;
+        const name=bits[0];
+        let grade=(bits[1]||'').replace(/[^0-9]/g,'');
+        if(!['9','10','11','12'].includes(grade))grade='';
+        S.students.push({id:uid(),name,grade,notes:''});
+        added++;
+      });
+      if(!added){UNDO.stack.pop();toast('Nothing to add');return false;}
+      save();render();
+      toast(added+' students added');
+    },'Add all');
+}
+
+/* ============================================================
+   DATA
+   ============================================================ */
+function renderData(){
+  const modeTxt = ENGINE.mode==='idb' ? 'Saving on this device, with a built-in second safety copy'
+    : ENGINE.mode==='local' ? 'Saving on this device (limited mode — download backups often)'
+    : 'Preview only — nothing is being saved in this window';
+  let html='<div class="pt"><h2>Data</h2>'
+    +'<span class="hint">EAST Lab Command v'+EC_VERSION+' — single file, offline, everything stays on this device.</span></div>';
+
+  html+='<div class="grid cols-2" style="align-items:start">';
+
+  /* left */
+  html+='<div>';
+  html+='<div class="card"><div class="card-head"><h3>Backup &amp; transfer</h3></div><div class="card-body">'
+    +'<p class="muted" style="margin-bottom:6px">'+modeTxt+'.</p>'
+    +'<p class="muted" style="margin-bottom:10px">One exported file brings <b>everything</b> back — on this machine or any other. Exports stay readable even when the lock is on.</p>'
+    +'<div class="btn-row">'
+    +'<button class="btn gold" onclick="exportJSON()">Export backup (.json)</button>'
+    +'<button class="btn ghost" onclick="document.getElementById(\'importFile\').click()">Import backup</button>'
+    +'<input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(this)">'
+    +'</div><hr class="rule"><div class="btn-row">'
+    +'<button class="btn ghost" onclick="loadSample()">Load sample lab</button>'
+    +'<button class="btn danger" onclick="wipeAll()">Erase everything</button>'
+    +'</div><hr class="rule"><div class="btn-row">'
+    +'<button class="btn sm ghost" onclick="undoLast()">&#8630; Undo last change</button>'
+    +'<span class="muted">Ctrl+Z / &#8984;Z — up to 25 steps, Shift adds redo.</span>'
+    +'</div></div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Security</h3>'
+    +(ENGINE.enc.on?'<span class="chip ok">locked</span>':'<span class="hint">optional passphrase lock</span>')+'</div><div class="card-body">';
+  if(!subtleOK()){
+    html+='<p class="muted">Encryption isn&#39;t available in this browser context.</p>';
+  } else if(!ENGINE.enc.on){
+    html+='<p class="muted" style="margin-bottom:10px">Optional: add a passphrase and everything this tool keeps on this device — including snapshots and the live backup file — gets scrambled with the same grade of encryption banks use. It asks for the passphrase every time it opens. <b>There is no reset if you forget it</b>; exported backups stay readable and are your safety net.</p>'
+      +'<button class="btn" onclick="openPassModal(\'set\')">Set a passphrase…</button>';
+  } else {
+    html+='<p class="muted" style="margin-bottom:10px"><b style="color:var(--ok)">Locked.</b> Data on this device can only be opened with your passphrase.</p>'
+      +'<div class="btn-row"><button class="btn sm ghost" onclick="openPassModal(\'change\')">Change passphrase</button>'
+      +'<button class="btn sm ghost" onclick="openPassModal(\'remove\')">Remove the lock</button>'
+      +'<button class="btn sm" onclick="lockNow()">Lock now</button></div>'
+      +'<div class="field" style="margin-top:12px;max-width:240px"><label>Auto-lock after inactivity</label>'
+      +'<select onchange="S.settings.autolockMin=parseInt(this.value)||0;save();startAutoLock()">'
+      +[[0,'Never'],[5,'5 minutes'],[15,'15 minutes'],[45,'45 minutes']].map(([v,l])=>'<option value="'+v+'" '+(((S.settings&&S.settings.autolockMin)||0)===v?'selected':'')+'>'+l+'</option>').join('')
+      +'</select></div>';
+  }
+  html+='</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Program</h3></div><div class="card-body">'
+    +'<div class="field" style="max-width:240px"><label>School year label</label>'
+    +'<input id="f_schoolyear" value="'+esc(S.settings.schoolYear||'')+'" placeholder="2026\u201327"></div>'
+    +'<div class="btn-row" style="margin-top:8px"><button class="btn sm" onclick="saveYear()">Save</button>'
+    +'<button class="btn sm ghost" onclick="openCloseYear()">Close out the year\u2026</button></div>'
+    +'<p class="muted" style="margin-top:8px">Closing out archives projects (stamped with the year), optionally graduates seniors, and takes a snapshot first.</p>'
+    +'</div></div>';
+  html+='</div>';
+
+  /* right */
+  html+='<div>';
+  html+='<div class="card"><div class="card-head"><h3>Live backup file</h3>'
+    +(ENGINE.fsHandle?'<span class="chip ok" id="fsstate">connected</span>':'<span class="hint">Chrome / Edge</span>')+'</div><div class="card-body">';
+  if(!fsSupported()){
+    html+='<p class="muted">This browser can&#39;t connect a live file — use Export backup instead (Chrome and Edge support live files).</p>';
+  } else {
+    html+='<p class="muted" style="margin-bottom:10px">Connect a file (USB stick, synced drive folder, wherever) and the tool rewrites it automatically as you work — a real-time backup that survives anything that happens to this browser.</p>'
+      +'<div class="btn-row">'
+      +(ENGINE.fsHandle
+        ? '<button class="btn sm" onclick="fsWriteNow().then(function(ok){toast(ok?\'Backup file updated.\':\'Couldn\\u2019t write — tap Reconnect.\');render()})">Update it now</button>'
+          +'<button class="btn sm ghost" onclick="fsReauth()">Reconnect</button>'
+          +'<button class="btn sm ghost" onclick="fsDisconnect()">Disconnect</button>'
+        : '<button class="btn" onclick="fsConnect()">Connect a backup file…</button>')
+      +'</div>'
+      +(ENGINE.fsLastWrite?'<p class="muted" style="margin-top:8px">Last written '+esc(new Date(ENGINE.fsLastWrite).toLocaleTimeString())+'</p>':'');
+  }
+  html+='</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Snapshots</h3><span class="hint">automatic daily restore points</span>'
+    +'<span class="spacer"></span><button class="btn sm ghost" onclick="makeSnapshot(\'manual\').then(function(ok){if(ok)toast(\'Snapshot saved.\');fillSnapList()})">Snapshot now</button></div>'
+    +'<div class="card-body"><div id="snaplist" class="muted">Loading restore points…</div></div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>At a glance</h3></div><div class="card-body">'
+    +'<div class="muted">'+S.students.length+' students · '+S.projects.length+' projects · '
+    +S.hours.length+' hour entries · '+S.conferences.length+' conferences · '
+    +S.presentations.length+' presentations</div></div></div>';
+  html+='</div>';
+
+  html+='</div>';
+  setTimeout(fillSnapList,30);
+  return html;
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='east-lab-backup-'+todayISO()+'.json';
+  a.click();URL.revokeObjectURL(a.href);
+  toast(ENGINE.enc.on?'Backup exported — this file is readable, so store it somewhere safe.':'Backup exported');
+}
+function importJSON(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(){ handleImportText(String(reader.result)); input.value=''; };
+  reader.readAsText(file);
+}
+function handleImportText(text){
+  let p; try{ p=JSON.parse(text); }catch(e){ toast("That file isn't an EAST Lab backup"); return; }
+  if(p && p.fmt===1 && p.app==='bomberEast'){
+    if(p.enc){
+      if(!subtleOK()){ toast('That backup is encrypted and this browser can&#39;t decrypt it.'); return; }
+      openModal('Encrypted backup',
+        '<p class="muted" style="margin-bottom:12px">This backup is locked. Enter the passphrase it was made with.</p>'
+        +'<div class="field"><label>Passphrase</label><input type="password" id="imp_pass" autocomplete="current-password"></div>',
+        function(){
+          (async ()=>{
+            try{
+              const key=await deriveKey(val('imp_pass'),b642ab(p.salt),p.iter||600000);
+              const json=await decEnv(p,key);
+              closeModal();
+              confirmRestore(json);
+            }catch(e){ toast("That passphrase doesn't open this backup."); }
+          })();
+          return false;
+        },'Unlock');
+      return;
+    }
+    confirmRestore(p.data);
+    return;
+  }
+  if(p && p.v===1 && Array.isArray(p.students)){ confirmRestore(text); return; }
+  toast("That file isn't an EAST Lab backup");
+}
+function confirmRestore(json){
+  openModal('Restore backup',
+    '<p>Replace everything currently here with this backup? A snapshot of the current data is taken first.</p>',
+    function(){
+      (async ()=>{ await makeSnapshot('pre-import'); })();
+      snapUndo('restore backup');
+      S=migrate(JSON.parse(json));
+      save();render();toast('Backup restored');
+    },'Restore');
+}
+function saveYear(){
+  mutate(()=>{S.settings.schoolYear=val('f_schoolyear');}, 'settings');
+  toast('School year saved');
+}
+function openCloseYear(){
+  openModal('Close out the year',
+    '<p class="muted" style="margin-bottom:12px">End-of-year housekeeping. A snapshot is taken first, so nothing is lost. Export a backup too if this is your first close-out.</p>'
+    +'<label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" id="cy_arch" checked style="width:auto;margin-top:3px"> <span>Archive every non-archived project, stamped <b>'+esc(S.settings.schoolYear||String(new Date().getFullYear()))+'</b></span></label>'
+    +'<label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" id="cy_sen" checked style="width:auto;margin-top:3px"> <span>Remove graduating 12th-grade students from the roster (their logged hours stay)</span></label>'
+    +'<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="cy_adv" style="width:auto;margin-top:3px"> <span>Advance remaining students one grade (9\u219210, 10\u219211, 11\u219212)</span></label>',
+    function(){
+      const doArch=document.getElementById('cy_arch').checked;
+      const doSen=document.getElementById('cy_sen').checked;
+      const doAdv=document.getElementById('cy_adv').checked;
+      (async ()=>{ await makeSnapshot('pre-closeout'); })();
+      mutate(()=>{
+        const yr=S.settings.schoolYear||String(new Date().getFullYear());
+        if(doArch) S.projects.forEach(p=>{
+          if(p.phase!=='Archived'){
+            p.phase='Archived'; p.year=yr;
+            (p.phaseLog=p.phaseLog||[]).push({phase:'Archived',date:todayISO()});
+          }
+        });
+        if(doSen){
+          const gone=S.students.filter(s=>s.grade==='12').map(s=>s.id);
+          S.students=S.students.filter(s=>s.grade!=='12');
+          S.projects.forEach(p=>{p.team=p.team.filter(id=>!gone.includes(id));});
+          S.presentations.forEach(pr=>{pr.presenterIds=pr.presenterIds.filter(id=>!gone.includes(id));});
+        }
+        if(doAdv) S.students.forEach(s=>{ if(['9','10','11'].includes(s.grade)) s.grade=String(parseInt(s.grade)+1); });
+      }, 'close out the year');
+      toast('Year closed out \u2014 export a backup for the records');
+    },'Close it out');
+}
+
+function wipeAll(){
+  openModal('Erase everything','<p>Delete all students, projects, hours, conferences, presentations, snapshots, and the live-backup connection? This cannot be undone unless you exported a backup.</p>',function(){
+    (async ()=>{
+      S=defaultState();
+      UNDO.stack.length=0; UNDO.redo.length=0;
+      ENGINE.enc={on:false,key:null,saltB64:null,iter:600000};
+      ENGINE.fsHandle=null; ENGINE.lastSnapDay=null; ENGINE.rev=0;
+      try{ localStorage.removeItem(LS_KEY); }catch(e){}
+      await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+      for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+      save();render();toast('Everything erased');
+    })();
+  },'Erase it all');
+}
+
+function downloadFile(name,content,mime){
+  try{
+    const blob=new Blob([content],{type:mime||'application/octet-stream'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},400);
+  }catch(e){toast('Download blocked — try Export instead');}
+}
+
+/* ============================================================
+   SAMPLE DATA
+   ============================================================ */
+function loadSample(){
+  if(S.students.length){
+    openModal('Load sample data','<p>This adds sample students and projects alongside your existing data. Continue?</p>',function(){
+      _loadSampleData();
+    },'Load sample');
+    return;
+  }
+  _loadSampleData();
+}
+function _loadSampleData(){
+  if(S.students.some(s=>s.id==='smp_avery')){toast('Sample data already loaded');return;}
+  const mk=k=>'smp_'+k;
+
+  const students=[
+    [mk('avery'),'Avery Mitchell','12','Team lead — strong on GIS and presentation'],
+    [mk('jordan'),'Jordan Reyes','11','Interested in film and community outreach'],
+    [mk('sam'),'Sam Whitfield','10','3D printing, CAD; second-year EAST'],
+    [mk('riley'),'Riley Nguyen','12','Coding, app development'],
+    [mk('maya'),'Maya Torres','9','First-year EAST; gravitating toward environment projects'],
+    [mk('ethan'),'Ethan Cole','11','Video production, drone pilot certified'],
+    [mk('grace'),'Grace Kim','10','Graphic design, social media outreach'],
+    [mk('leo'),'Leo Martinez','12','GIS, data analysis; EAST veteran'],
+    [mk('tessa'),'Tessa Clark','11','Event planning, community contacts'],
+    [mk('noah'),'Noah Patel','10','Web development, interested in health tech']
+  ];
+
+  const projects=[
+    [mk('trails'),'City trail marker mapping','Infrastructure','Active','Mountain Home Parks Dept',
+      'GPS-mapping every trail marker in city parks for an interactive web map the city can host.',
+      [mk('avery'),mk('leo'),mk('maya')]],
+    [mk('prosthetic'),'3D-printed prosthetic hand','Health & Wellness','Active','MHHS OT partnership',
+      'Designing and printing a functional prosthetic hand for a community member using open-source models.',
+      [mk('sam'),mk('riley')]],
+    [mk('history'),'Oral history documentary','Arts & Culture','Research','Baxter County Historical Society',
+      'Filming interviews with longtime residents about Mountain Home\'s history for the county archive.',
+      [mk('jordan'),mk('ethan'),mk('grace')]],
+    [mk('app'),'Elementary reading tracker app','Education','Active','Hackler Intermediate School',
+      'Building a simple web app where elementary teachers can log reading minutes and students earn badges.',
+      [mk('riley'),mk('noah')]],
+    [mk('garden'),'School rain garden','Environment','Proposal','MH Master Gardeners',
+      'Designing a rain garden near the cafeteria to manage runoff and serve as an outdoor classroom.',
+      [mk('maya'),mk('tessa')]],
+    [mk('food'),'Food pantry inventory system','Community Service','Active','Caring Christian Food Pantry',
+      'A barcode-scan inventory system that tracks donations in and distributions out.',
+      [mk('avery'),mk('tessa'),mk('noah')]],
+    [mk('drone'),'Aerial campus tour','Technology','Presenting','MHHS Admin',
+      'Drone video campus tour for the school website and new-student orientation.',
+      [mk('ethan'),mk('grace')]]
+  ];
+
+  const conferences=[
+    [mk('reg'),'EAST Regional — Batesville','Regional','2026-10-17','Lyon College, Batesville, AR'],
+    [mk('state'),'EAST State Conference','State','2027-02-12','Hot Springs Convention Center']
+  ];
+
+  mutate(()=>{
+    students.forEach(([id,name,grade,notes])=>{
+      S.students.push({id,name,grade,notes});
+    });
+    projects.forEach(([id,title,category,phase,partner,description,team])=>{
+      S.projects.push({id,title,category,phase,partner,description,team});
+    });
+    conferences.forEach(([id,name,level,date,location])=>{
+      S.conferences.push({id,name,level,date,location});
+    });
+
+    /* presentations */
+    S.presentations.push({id:uid(),conferenceId:mk('reg'),projectId:mk('trails'),
+      presenterIds:[mk('avery'),mk('leo'),mk('maya')],status:'Preparing',notes:'Need printed map poster'});
+    S.presentations.push({id:uid(),conferenceId:mk('reg'),projectId:mk('prosthetic'),
+      presenterIds:[mk('sam'),mk('riley')],status:'Not Started',notes:''});
+    S.presentations.push({id:uid(),conferenceId:mk('reg'),projectId:mk('drone'),
+      presenterIds:[mk('ethan'),mk('grace')],status:'Ready',notes:'Video on USB drive + laptop'});
+    S.presentations.push({id:uid(),conferenceId:mk('state'),projectId:mk('app'),
+      presenterIds:[mk('riley'),mk('noah')],status:'Not Started',notes:'If regionals go well'});
+
+    /* service hours */
+    const hrs=[
+      [mk('avery'),mk('trails'),'2026-08-28',3,'GPS data collection — Ricker Hill trail'],
+      [mk('avery'),mk('trails'),'2026-09-04',2.5,'Data cleanup and web map prototype'],
+      [mk('avery'),mk('food'),'2026-09-06',2,'Barcode system setup at pantry'],
+      [mk('leo'),mk('trails'),'2026-08-28',3,'GPS data collection — Ricker Hill trail'],
+      [mk('leo'),mk('trails'),'2026-09-02',2,'GIS layer processing'],
+      [mk('maya'),mk('trails'),'2026-09-04',2,'Trail marker photography'],
+      [mk('sam'),mk('prosthetic'),'2026-08-30',4,'First prototype print + assembly'],
+      [mk('sam'),mk('prosthetic'),'2026-09-05',3,'Fitting adjustments, second print run'],
+      [mk('riley'),mk('prosthetic'),'2026-09-01',2,'Wrist hinge mechanism design'],
+      [mk('riley'),mk('app'),'2026-09-03',3,'Reading tracker database + login page'],
+      [mk('noah'),mk('app'),'2026-09-03',3,'Badge artwork + student dashboard UI'],
+      [mk('jordan'),mk('history'),'2026-09-02',2.5,'Pre-interview with Helen Cranford (age 94)'],
+      [mk('ethan'),mk('history'),'2026-09-02',2.5,'Camera/audio setup for interview'],
+      [mk('ethan'),mk('drone'),'2026-08-26',1.5,'Test flight + FAA checklist review'],
+      [mk('ethan'),mk('drone'),'2026-09-07',3,'Full campus aerial shoot'],
+      [mk('grace'),mk('drone'),'2026-09-07',3,'Ground footage + editing start'],
+      [mk('grace'),mk('history'),'2026-09-04',2,'Editing first interview rough cut'],
+      [mk('tessa'),mk('food'),'2026-09-06',2,'Pantry intake workflow documentation'],
+      [mk('tessa'),mk('garden'),'2026-09-01',1.5,'Site survey with Master Gardeners'],
+      [mk('noah'),mk('food'),'2026-09-08',2,'Barcode scanner integration testing']
+    ];
+    hrs.forEach(([sid,pid,date,hours,description])=>{
+      S.hours.push({id:uid(),studentId:sid,projectId:pid,date,hours,description});
+    });
+    /* v2.1 demo: a pending student-station entry + a conference result */
+    S.hours.push({id:uid(),studentId:mk('noah'),projectId:mk('garden'),date:'2026-09-09',hours:2,
+      description:'Built two raised beds with the Master Gardeners',by:'student',approved:false});
+    const pd=S.presentations.find(x=>x.status==='Presented');
+    if(pd){ pd.award='2nd Place \u2014 Community Impact'; pd.feedback='Judges loved the partner letters; tighten the live demo to four minutes.'; }
+    migrate(S);
+  }, 'load sample lab');
+
+  setTab('dashboard');
+  toast('Sample lab loaded — 10 students, 7 projects, ready to explore');
+}
+
+/* ============================================================
+   INIT — handled by the async boot() inside the data engine.
+   ============================================================ */
+</script>
+</body>
+</html>

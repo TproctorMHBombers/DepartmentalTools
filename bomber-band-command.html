@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bomber Band Command — Music Program Operations</title>
+<style>
+:root{
+  --navy:#0D2A5C;--navy-deep:#071B3F;--blue:#1E4FA3;--blue-soft:#EAF0FB;
+  --gold:#FDB913;--gold-deep:#D99A00;--gold-soft:#FFF3D0;
+  --paper:#F5F7FB;--card:#FFFFFF;--line:#D9E0EE;
+  --ink:#16233B;--ink-soft:#5A6B8C;
+  --ok:#1E7B4D;--ok-soft:#E4F3EA;--warn:#A15C00;--warn-soft:#FFF0D6;
+  --bad:#B3261E;--bad-soft:#FBE9E7;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);font-size:14.5px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+textarea{resize:vertical;min-height:70px}
+header.mast{background:linear-gradient(180deg,var(--navy),var(--navy-deep));color:#fff}
+header.mast::after{content:"";display:block;height:0;border-bottom:1px solid var(--gold)}
+.mast-in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mast-t h1{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:24px;letter-spacing:.3px}
+.mast-t .sub{font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--gold);margin-top:2px}
+.mast-r{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav.tabs{background:var(--navy-deep);border-bottom:3px solid var(--gold)}
+.tabs-in{max-width:1200px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto}
+.tab{background:transparent;border:none;color:#B9C6DF;font-size:13.5px;font-weight:600;padding:11px 14px;border-radius:8px 8px 0 0;white-space:nowrap}
+.tab:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tab.active{background:var(--paper);color:var(--navy)}
+main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+.pt{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pt h2{font-family:Georgia,serif;font-size:22px;color:var(--navy)}
+.hint{font-size:12.5px;color:var(--ink-soft)}
+.grid{display:grid;gap:16px}
+.cols-2{grid-template-columns:1fr 1fr}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.cols-2,.cols-3{grid-template-columns:1fr}.mast-r{margin-left:0;width:100%}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(13,42,92,.06)}
+.card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-head h3{font-size:15px;color:var(--navy)}
+.card-body{padding:14px 16px}
+.card-body.tight{padding:6px 8px}
+.spacer{flex:1}
+.sp8{height:8px}.sp16{height:16px}
+.muted{color:var(--ink-soft);font-size:13px}
+.rule{border:none;border-top:1px solid var(--line);margin:12px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);padding:8px 10px;border-bottom:2px solid var(--line)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl th.right{text-align:right}
+.tbl .actions{text-align:right;white-space:nowrap}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.chip.neutral{background:var(--blue-soft);color:var(--blue)}
+.chip.gold{background:var(--gold-soft);color:var(--gold-deep)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.navy{background:var(--navy);color:#fff}
+.chip.blue{background:var(--blue-soft);color:var(--blue)}
+.chip.click{cursor:pointer;border:none}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:9px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-size:13.5px;font-weight:600;padding:8px 14px}
+.btn:hover{background:var(--blue);border-color:var(--blue)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy-deep)}
+.btn.gold:hover{background:var(--gold-deep);border-color:var(--gold-deep)}
+.btn.ghost{background:transparent;color:var(--navy);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--navy)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.danger:hover{background:var(--bad);color:#fff}
+.btn.sm{font-size:12.5px;padding:6px 11px}
+.btn.xs{font-size:11.5px;padding:3px 9px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/-1}
+@media(max-width:640px){.fgrid{grid-template-columns:1fr}}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;max-height:150px;overflow-y:auto;padding:4px 0}
+.checks label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.checks input{width:auto}
+.stat{padding:14px 16px;text-align:center}
+.stat .n{display:block;font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat .l{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);margin-top:2px}
+.bar{background:var(--blue-soft);border-radius:999px;height:10px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--navy));border-radius:999px}
+.bar.goldbar span{background:linear-gradient(90deg,var(--gold),var(--gold-deep))}
+.empty{text-align:center;padding:44px 20px;color:var(--ink-soft)}
+.empty .big{font-family:Georgia,serif;font-size:19px;color:var(--navy);margin-bottom:6px}
+.onboard{max-width:640px;margin:6vh auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:34px 28px;box-shadow:0 2px 10px rgba(13,42,92,.08)}
+.onboard h2{font-family:Georgia,serif;font-size:24px;color:var(--navy);margin-bottom:10px}
+.onboard p{color:var(--ink-soft);margin-bottom:8px}
+/* set list piece rows */
+.srow{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:none}
+.srow .mv{min-width:26px;height:26px;border-radius:6px;background:var(--navy);color:#fff;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.srow .t{flex:1;min-width:0}
+.rating{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;border-radius:6px;background:var(--gold);color:var(--navy-deep);font-weight:800;font-size:13px;padding:0 8px}
+.overlay{position:fixed;inset:0;background:rgba(7,27,63,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:60;overflow-y:auto}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:14px;max-width:640px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,.4)}
+.m-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.m-head h3{font-family:Georgia,serif;font-size:18px;color:var(--navy)}
+.m-body{padding:16px 18px;max-height:62vh;overflow-y:auto}
+.m-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--navy-deep);color:#fff;font-size:13.5px;padding:10px 18px;border-radius:10px;border:1px solid var(--gold);box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.stalebar{position:fixed;top:0;left:0;right:0;z-index:120;background:var(--gold);color:var(--navy-deep);font-weight:700;font-size:13.5px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);flex-wrap:wrap;text-align:center}
+.stalebar[hidden]{display:none}
+.lockwrap{position:fixed;inset:0;z-index:150;background:linear-gradient(180deg,var(--navy),var(--navy-deep));display:flex;align-items:center;justify-content:center;padding:20px}
+.lockwrap[hidden]{display:none}
+.lockcard{background:#fff;border-radius:14px;max-width:400px;width:100%;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
+.lockmark{font-size:10px;text-transform:uppercase;letter-spacing:.24em;color:var(--gold-deep);margin-bottom:8px}
+.lockcard h2{font-family:Georgia,serif;font-size:22px;color:var(--navy);margin-bottom:6px}
+.lockcard p{margin-bottom:14px}
+.lockcard input{text-align:center;margin-bottom:10px;font-size:15px;padding:11px 12px}
+.lockerr{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.lockfoot{margin-top:14px;font-size:12px;color:var(--ink-soft);line-height:1.5}
+.lockfoot a{color:var(--bad)}
+.snaprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.snaprow:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-in">
+  <div class="mast-t">
+    <h1>Bomber Band Command</h1>
+    <div class="sub">Band · Mountain Home High School</div>
+  </div>
+  <div class="mast-r">
+    <span id="saveChip" style="font-size:12px;color:#C7D2E8" aria-live="polite"></span>
+  </div>
+</div></header>
+
+<nav class="tabs"><div class="tabs-in" id="tabBar"></div></nav>
+<main id="app"></main>
+
+<div class="overlay" id="overlay" hidden><div class="modal">
+  <div class="m-head"><h3 id="m-title"></h3><span class="spacer"></span><button class="btn xs ghost" onclick="closeModal()">✕</button></div>
+  <div class="m-body" id="m-body"></div>
+  <div class="m-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn gold" id="m-save"></button></div>
+</div></div>
+
+<div id="toast" role="status"></div>
+<div id="staleBar" class="stalebar" hidden>Another tab updated this data. To avoid overwriting anything, this tab is paused. <button class="btn sm gold" onclick="location.reload()">Reload &amp; sync</button></div>
+<div id="lockScreen" class="lockwrap" hidden><div class="lockcard">
+  <div class="lockmark">Bomber Band Command</div><h2>This data is locked.</h2>
+  <p class="muted">Enter the passphrase to open it. Everything stays on this device.</p>
+  <input type="password" id="lock_pass" autocomplete="current-password" placeholder="Passphrase" onkeydown="if(event.key==='Enter')unlockTry()">
+  <button class="btn gold" style="width:100%;justify-content:center" onclick="unlockTry()">Unlock</button>
+  <div id="lock_err" class="lockerr" aria-live="polite"></div>
+  <div class="lockfoot">Forgot it? There is no reset — restore from an exported backup file instead.<br>
+    <a href="#" onclick="lockEraseReveal();return false">Erase everything on this device and start over&hellip;</a>
+    <div id="lock_erase2" hidden style="margin-top:8px">This deletes all locked data, snapshots, and the live-backup connection. It cannot be undone.<br>
+      <button class="btn sm danger" style="margin-top:6px" onclick="lockEraseAll()">Yes — erase it all</button></div>
+  </div>
+</div></div>
+
+<script>
+const LS_KEY='bomberBand.v1';
+
+function defaultState(){
+  return {v:1,musicians:[],instruments:[],uniforms:[],library:[],setlists:[],events:[],
+    soloEnsemble:[],rehearsals:[],archivedHonors:[],
+    settings:{flags:{},autolockMin:0,schoolYear:'',bandName:'Bomber Band'}};
+}
+let S=defaultState(),tab='dashboard';
+
+const BB_VERSION = '1.0.0';
+
+function migrate(s){
+  if(!s.musicians) s.musicians = [];
+  if(!s.instruments) s.instruments = [];
+  if(!s.uniforms) s.uniforms = [];
+  if(!s.library) s.library = [];
+  if(!s.setlists) s.setlists = [];
+  if(!s.events) s.events = [];
+  if(!s.soloEnsemble) s.soloEnsemble = [];
+  if(!s.rehearsals) s.rehearsals = [];
+  if(!s.archivedHonors) s.archivedHonors = [];
+  if(!s.settings) s.settings = {};
+  if(!s.settings.flags) s.settings.flags = {};
+  if(s.settings.autolockMin == null) s.settings.autolockMin = 0;
+  if(s.settings.schoolYear == null) s.settings.schoolYear = '';
+  if(!s.settings.bandName) s.settings.bandName = 'Bomber Band';
+  s.instruments.forEach(i=>{ if(!i.condition) i.condition='Good'; if(!i.history) i.history=[]; });
+  s.uniforms.forEach(u=>{ if(!u.condition) u.condition='Good'; });
+  s.setlists.forEach(sl=>{ if(!sl.status) sl.status='Planning'; if(!sl.pieces) sl.pieces=[]; sl.pieces.forEach(p=>{ if(!p.status) p.status='Not started'; }); });
+  s.events.forEach(e=>{ if(!e.type) e.type='Concert'; });
+  s.v = 1;
+  return s;
+}
+
+/* ============================================================
+   DATA ENGINE v2 — IndexedDB primary + localStorage mirror,
+   revision-guarded multi-tab, daily snapshots, live backup file,
+   25-step undo, opt-in AES-GCM encryption. Same LS key: plain
+   v1 data adopts in place on first load.
+   ============================================================ */
+const ENGINE = {
+  mode:'mem', rev:0, stale:false,
+  enc:{ on:false, key:null, saltB64:null, iter:600000 },
+  pendingEnv:null, fsHandle:null, fsLastWrite:0, fsTimer:null,
+  lastSnapDay:null, lockTimer:null, idb:null
+};
+const UNDO = { stack:[], redo:[], MAX:25 };
+let SAVE_seq = 0;
+
+function djb2(str){ let h=5381; for(let i=0;i<str.length;i++){ h=((h<<5)+h+str.charCodeAt(i))>>>0; } return h; }
+function ab2b64(buf){ const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
+function b642ab(b64){ const s=atob(b64); const b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; }
+function subtleOK(){ try { return !!(window.crypto && crypto.subtle); } catch(e){ return false; } }
+
+function idbOpen(){
+  return new Promise((res)=>{
+    if(!window.indexedDB) return res(null);
+    let done=false;
+    const req=indexedDB.open('bomberBandDB',1);
+    req.onupgradeneeded=()=>{ const db=req.result;
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if(!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots',{keyPath:'ts'});
+      if(!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
+    };
+    req.onsuccess=()=>{ if(!done){done=true;res(req.result);} };
+    req.onerror=req.onblocked=()=>{ if(!done){done=true;res(null);} };
+    setTimeout(()=>{ if(!done){done=true;res(null);} },2500);
+  });
+}
+function idbGet(store,key){ return new Promise(res=>{ if(!ENGINE.idb)return res(null);
+  try{ const t=ENGINE.idb.transaction(store,'readonly').objectStore(store).get(key);
+    t.onsuccess=()=>res(t.result==null?null:t.result); t.onerror=()=>res(null);
+  }catch(e){res(null);} }); }
+function idbPut(store,key,val){ return new Promise(res=>{ if(!ENGINE.idb)return res(false);
+  try{ const os=ENGINE.idb.transaction(store,'readwrite').objectStore(store);
+    const t=os.keyPath?os.put(val):os.put(val,key);
+    t.onsuccess=()=>res(true); t.onerror=()=>res(false);
+  }catch(e){res(false);} }); }
+function idbDel(store,key){ return new Promise(res=>{ if(!ENGINE.idb)return res(false);
+  try{ const t=ENGINE.idb.transaction(store,'readwrite').objectStore(store).delete(key);
+    t.onsuccess=()=>res(true); t.onerror=()=>res(false);
+  }catch(e){res(false);} }); }
+function idbAll(store){ return new Promise(res=>{ if(!ENGINE.idb)return res([]);
+  try{ const t=ENGINE.idb.transaction(store,'readonly').objectStore(store).getAll();
+    t.onsuccess=()=>res(t.result||[]); t.onerror=()=>res([]);
+  }catch(e){res([]);} }); }
+
+async function deriveKey(pass,saltBuf,iter){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:saltBuf,iterations:iter,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encJSON(json){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ENGINE.enc.key,new TextEncoder().encode(json));
+  return { iv:ab2b64(iv.buffer), ct:ab2b64(ct) };
+}
+async function decEnv(env,key){
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b642ab(env.iv)},key,b642ab(env.ct));
+  return new TextDecoder().decode(pt);
+}
+
+async function buildEnvelope(json,rev){
+  const base={ fmt:1, app:'bomberBand', v:BB_VERSION, savedAt:new Date().toISOString(), rev };
+  if(ENGINE.enc.on && ENGINE.enc.key){
+    const e=await encJSON(json);
+    return Object.assign(base,{ enc:1, salt:ENGINE.enc.saltB64, iter:ENGINE.enc.iter, iv:e.iv, ct:e.ct });
+  }
+  return Object.assign(base,{ enc:0, sum:djb2(json), data:json });
+}
+function normalizeStored(raw){
+  try{
+    const p=JSON.parse(raw);
+    if(p && p.fmt===1 && p.app==='bomberBand') return p;
+    if(p && p.v===1 && Array.isArray(p.musicians))
+      return { fmt:1, app:'bomberBand', v:'1.0', savedAt:null, rev:0, enc:0, data:raw };
+  }catch(e){}
+  return null;
+}
+function adoptEnvelope(env,json){
+  const j = json!=null ? json : env.data;
+  if(!env.enc && env.sum!=null && djb2(j)!==env.sum)
+    setTimeout(()=>toast('Heads up: stored data failed its integrity check — export a backup and verify things look right.'),600);
+  S = migrate(JSON.parse(j));
+  ENGINE.rev = env.rev||0;
+}
+
+function save(){
+  if(ENGINE.stale){ toast('Another tab changed this data — reload this tab before making more changes.'); showStale(); return; }
+  ENGINE.rev++;
+  const json=JSON.stringify(S);
+  const seq=++SAVE_seq;
+  setChip('Saving…');
+  persist(json,ENGINE.rev,seq);
+}
+async function persist(json,rev,seq){
+  try{
+    const env=await buildEnvelope(json,rev);
+    if(seq!==SAVE_seq) return;
+    const envStr=JSON.stringify(env);
+    if(ENGINE.mode==='idb') await idbPut('kv','main',env);
+    try{ if(envStr.length<4800000) localStorage.setItem(LS_KEY,envStr); }catch(e){}
+    setChip('Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
+    maybeSnapshot(env,envStr);
+    scheduleFsWrite();
+  }catch(e){ setChip('Save issue — export a backup'); }
+}
+function setChip(txt){ const el=document.getElementById('saveChip'); if(el) el.textContent=txt; }
+
+async function maybeSnapshot(env,envStr){
+  const day=todayISO();
+  if(ENGINE.lastSnapDay===day || ENGINE.mode!=='idb') return;
+  ENGINE.lastSnapDay=day;
+  await idbPut('snapshots',null,{ts:Date.now(),day,label:'auto',size:envStr.length,env:envStr});
+  await idbPut('kv','meta',{lastSnapDay:day});
+  pruneSnapshots();
+}
+async function makeSnapshot(label){
+  if(ENGINE.mode!=='idb'){ toast("Snapshots aren't available in this browser."); return false; }
+  const env=await buildEnvelope(JSON.stringify(S),ENGINE.rev);
+  const envStr=JSON.stringify(env);
+  await idbPut('snapshots',null,{ts:Date.now(),day:todayISO(),label:label||'manual',size:envStr.length,env:envStr});
+  pruneSnapshots();
+  return true;
+}
+async function pruneSnapshots(){
+  const all=(await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  for(const s of all.slice(10)) await idbDel('snapshots',s.ts);
+}
+async function restoreSnapshot(ts){
+  const row=(await idbAll('snapshots')).find(s=>s.ts===ts);
+  if(!row){ toast('Snapshot not found'); return; }
+  let env; try{ env=JSON.parse(row.env); }catch(e){ toast('Snapshot unreadable'); return; }
+  let json;
+  if(env.enc){
+    if(!(ENGINE.enc.on&&ENGINE.enc.key)){ toast('That restore point is encrypted — unlock with its passphrase first.'); return; }
+    try{ json=await decEnv(env,ENGINE.enc.key); }
+    catch(e){ toast('That restore point was made under a different passphrase.'); return; }
+  } else json=env.data;
+  openModal('Restore this snapshot',
+    '<p>Replace everything currently here with the restore point from <b>'+esc(new Date(ts).toLocaleString())+'</b>? A snapshot of the current data is taken first, so you can come back.</p>',
+    async function(){
+      await makeSnapshot('pre-restore');
+      snapUndo('restore snapshot');
+      S=migrate(JSON.parse(json));
+      save(); render(); toast('Snapshot restored');
+    },'Restore');
+}
+async function fillSnapList(){
+  const el=document.getElementById('snaplist'); if(!el) return;
+  if(ENGINE.mode!=='idb'){ el.innerHTML='<span class="muted">Snapshots need IndexedDB — not available in this browser context.</span>'; return; }
+  const all=(await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  if(!all.length){ el.innerHTML='<span class="muted">No restore points yet — one is taken automatically each day you work.</span>'; return; }
+  el.innerHTML=all.map(s=>
+    '<div class="snaprow"><span><b>'+esc(new Date(s.ts).toLocaleString())+'</b> <span class="muted">'+esc(s.label)+' · '+Math.max(1,Math.round(s.size/1024))+' KB'+(JSON.parse(s.env).enc?' · encrypted':'')+'</span></span>'+
+    '<button class="btn xs ghost" onclick="restoreSnapshot('+s.ts+')">Restore</button></div>').join('');
+}
+
+function fsSupported(){ return 'showSaveFilePicker' in window; }
+async function fsConnect(){
+  try{
+    const h=await window.showSaveFilePicker({ suggestedName:'band-live-backup.json',
+      types:[{description:'JSON backup',accept:{'application/json':['.json']}}] });
+    ENGINE.fsHandle=h;
+    await idbPut('handles','live',h);
+    const ok=await fsWriteNow();
+    toast(ok?'Live backup connected — it rewrites itself as you work.':"Connected, but couldn't write yet.");
+    render();
+  }catch(e){}
+}
+async function fsWriteNow(){
+  const h=ENGINE.fsHandle; if(!h) return false;
+  try{
+    if((await h.queryPermission({mode:'readwrite'}))!=='granted'){
+      if((await h.requestPermission({mode:'readwrite'}))!=='granted') return false;
+    }
+    const env=await buildEnvelope(JSON.stringify(S),ENGINE.rev);
+    const w=await h.createWritable();
+    await w.write(JSON.stringify(env,null,2));
+    await w.close();
+    ENGINE.fsLastWrite=Date.now();
+    return true;
+  }catch(e){ return false; }
+}
+function scheduleFsWrite(){
+  if(!ENGINE.fsHandle) return;
+  clearTimeout(ENGINE.fsTimer);
+  ENGINE.fsTimer=setTimeout(async ()=>{
+    const ok=await fsWriteNow();
+    const st=document.getElementById('fsstate');
+    if(st){ st.textContent=ok?'connected':'reconnect needed'; st.className='chip '+(ok?'ok':'warn'); }
+  },900);
+}
+async function fsReauth(){ const ok=await fsWriteNow(); toast(ok?'Backup file reconnected.':"Couldn't get permission — try Connect again."); render(); }
+async function fsDisconnect(){ ENGINE.fsHandle=null; await idbDel('handles','live'); toast('Live backup disconnected — the file keeps its last copy.'); render(); }
+
+function showStale(){ const b=document.getElementById('staleBar'); if(b) b.hidden=false; }
+window.addEventListener('storage',e=>{
+  if(e.key!==LS_KEY||!e.newValue) return;
+  try{ const env=JSON.parse(e.newValue);
+    if((env.rev||0)>ENGINE.rev){ ENGINE.stale=true; showStale(); }
+  }catch(_){}
+});
+
+function snapUndo(label){
+  UNDO.stack.push({label:label||'change',data:JSON.stringify(S)});
+  if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+  UNDO.redo.length=0;
+}
+function mutate(fn,label){
+  const before=JSON.stringify(S);
+  fn();
+  const after=JSON.stringify(S);
+  if(before!==after){
+    UNDO.stack.push({label:label||'change',data:before});
+    if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+    UNDO.redo.length=0;
+    if(!(S.settings&&S.settings.flags&&S.settings.flags.undoHint)){
+      ((S.settings=S.settings||{}).flags=S.settings.flags||{}).undoHint=1;
+      setTimeout(()=>toast('Tip: Ctrl+Z (\u2318Z) undoes — up to 25 steps.'),500);
+    }
+  }
+  save(); render();
+}
+function undoLast(){
+  const u=UNDO.stack.pop();
+  if(!u){ toast('Nothing to undo'); return; }
+  UNDO.redo.push({label:u.label,data:JSON.stringify(S)});
+  S=migrate(JSON.parse(u.data));
+  save(); render();
+  toast('Undid: '+u.label+' — Ctrl+Shift+Z brings it back');
+}
+function redoLast(){
+  const r=UNDO.redo.pop();
+  if(!r){ toast('Nothing to redo'); return; }
+  UNDO.stack.push({label:r.label,data:JSON.stringify(S)});
+  if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+  S=migrate(JSON.parse(r.data));
+  save(); render();
+  toast('Redid: '+r.label);
+}
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey) return;
+  if(e.key.toLowerCase()!=='z') return;
+  const t=(e.target.tagName||'').toUpperCase();
+  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+  e.preventDefault();
+  if(e.shiftKey) redoLast(); else undoLast();
+});
+
+function showLock(){
+  const ls=document.getElementById('lockScreen'); if(!ls) return;
+  ls.hidden=false;
+  const inp=document.getElementById('lock_pass');
+  if(inp){ inp.value=''; setTimeout(()=>inp.focus(),60); }
+  const err=document.getElementById('lock_err'); if(err) err.textContent='';
+}
+function hideLock(){ const ls=document.getElementById('lockScreen'); if(ls) ls.hidden=true; }
+async function unlockTry(){
+  const env=ENGINE.pendingEnv; if(!env) return;
+  const pass=(document.getElementById('lock_pass')||{}).value||'';
+  const err=document.getElementById('lock_err');
+  if(!pass){ if(err) err.textContent='Enter the passphrase.'; return; }
+  if(err) err.textContent='Checking…';
+  try{
+    const key=await deriveKey(pass,b642ab(env.salt),env.iter||600000);
+    const json=await decEnv(env,key);
+    ENGINE.enc={on:true,key,saltB64:env.salt,iter:env.iter||600000};
+    adoptEnvelope(env,json);
+    ENGINE.pendingEnv=null;
+    hideLock();
+    finishBoot();
+  }catch(e){ if(err) err.textContent="That passphrase doesn't open this data."; }
+}
+function lockNow(){
+  if(!ENGINE.enc.on) return;
+  ENGINE.pendingEnv=null;
+  buildEnvelope(JSON.stringify(S),ENGINE.rev).then(env=>{ ENGINE.pendingEnv=env; });
+  ENGINE.enc.key=null;
+  showLock();
+}
+function startAutoLock(){
+  const arm=()=>{
+    clearTimeout(ENGINE.lockTimer);
+    const min=(S.settings&&S.settings.autolockMin)||0;
+    if(ENGINE.enc.on&&min>0) ENGINE.lockTimer=setTimeout(lockNow,min*60000);
+  };
+  if(!ENGINE._alArmed){
+    ENGINE._alArmed=true;
+    ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,arm,{passive:true}));
+  }
+  arm();
+}
+function lockEraseReveal(){ const z=document.getElementById('lock_erase2'); if(z) z.hidden=false; }
+async function lockEraseAll(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+  for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+  location.reload();
+}
+function openPassModal(mode){
+  if(!subtleOK()){ toast('Encryption is not available in this browser context.'); return; }
+  if(mode==='set'){
+    openModal('Set a passphrase',
+      '<p class="muted" style="margin-bottom:12px">Everything this tool keeps on this device — rosters, inventory serial numbers, the library, snapshots, the live backup file — gets scrambled with the same grade of encryption banks use. It asks for the passphrase every time it opens. <b>There is no reset if you forget it</b>; exported backup files stay readable and are your safety net.</p>'+
+      '<div class="field"><label>Passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>'+
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a=val('pp_1'),b=val('pp_2');
+        if(a.length<8){ toast('Use at least 8 characters'); return false; }
+        if(a!==b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(a,salt.buffer,600000);
+          ENGINE.enc={on:true,key,saltB64:ab2b64(salt.buffer),iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render();
+          toast('Locked. Earlier restore points were cleared so everything on this device is protected.');
+        })();
+      },'Lock it');
+  } else if(mode==='remove'){
+    openModal('Remove the lock',
+      '<p class="muted">Turn encryption off? Data on this device becomes readable again without a passphrase.</p>'+
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>',
+      function(){
+        (async ()=>{
+          const ok=await verifyPass(val('pp_cur'));
+          if(!ok){ toast("That passphrase isn't right"); return; }
+          ENGINE.enc={on:false,key:null,saltB64:null,iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render(); toast('Lock removed');
+        })();
+      },'Remove lock');
+  } else if(mode==='change'){
+    openModal('Change passphrase',
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>'+
+      '<div class="field"><label>New passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>'+
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a=val('pp_1'),b=val('pp_2');
+        if(a.length<8){ toast('Use at least 8 characters'); return false; }
+        if(a!==b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const ok=await verifyPass(val('pp_cur'));
+          if(!ok){ toast("Current passphrase isn't right"); return; }
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(a,salt.buffer,600000);
+          ENGINE.enc={on:true,key,saltB64:ab2b64(salt.buffer),iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render(); toast('Passphrase changed — old restore points were cleared.');
+        })();
+      },'Change it');
+  }
+}
+async function verifyPass(pass){
+  try{
+    const env=await buildEnvelope('{"probe":1}',0);
+    if(!env.enc) return false;
+    const key=await deriveKey(pass,b642ab(ENGINE.enc.saltB64),ENGINE.enc.iter);
+    await decEnv(env,key);
+    return true;
+  }catch(e){ return false; }
+}
+
+async function loadBest(){
+  const cands=[];
+  if(ENGINE.mode==='idb'){ const m=await idbGet('kv','main'); if(m) cands.push(m); }
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const n=normalizeStored(raw); if(n) cands.push(n); } }catch(e){}
+  if(!cands.length) return null;
+  cands.sort((a,b)=>(b.rev||0)-(a.rev||0)||String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  return cands[0];
+}
+function finishBoot(){
+  render();
+  startAutoLock();
+}
+(async function boot(){
+  ENGINE.idb=await idbOpen();
+  ENGINE.mode=ENGINE.idb?'idb':(function(){ try{ localStorage.setItem('__tst','1'); localStorage.removeItem('__tst'); return 'local'; }catch(e){ return 'mem'; } })();
+  const meta=await idbGet('kv','meta'); if(meta&&meta.lastSnapDay) ENGINE.lastSnapDay=meta.lastSnapDay;
+  try{ ENGINE.fsHandle=await idbGet('handles','live'); }catch(e){}
+  const src=await loadBest();
+  if(src&&src.enc){
+    if(!subtleOK()){ document.getElementById('app').innerHTML='<div class="empty"><div class="big">This data is encrypted.</div>Encryption isn\u2019t available in this browser context, so it can\u2019t be opened here. Open the file in Chrome or Edge.</div>'; return; }
+    ENGINE.pendingEnv=src; ENGINE.rev=src.rev||0;
+    showLock();
+    return;
+  }
+  if(src) adoptEnvelope(src);
+  setChip(src&&src.savedAt?'Saved '+new Date(src.savedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Ready');
+  finishBoot();
+})();
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function pd(iso){const b=(iso||todayISO()).split('-').map(Number);return new Date(b[0],b[1]-1,b[2],12);}
+function fmtDate(iso){if(!iso)return '—';return pd(iso).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}
+function daysUntil(iso){return Math.round((pd(iso)-pd(todayISO()))/86400000);}
+function val(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function num(id){const v=parseFloat(val(id));return isNaN(v)?0:v;}
+function checkedVals(name){return Array.from(document.querySelectorAll('input[name="'+name+'"]:checked')).map(x=>x.value);}
+
+let modalSave=null;
+function openModal(title,bodyHTML,onSave,saveLabel){
+  $('#m-title').textContent=title;
+  $('#m-body').innerHTML=bodyHTML;
+  const btn=$('#m-save');
+  btn.textContent=saveLabel||'Save';
+  modalSave=onSave||null;
+  btn.style.display=onSave?'':'none';
+  btn.onclick=function(){ if(modalSave){ const r=modalSave(); if(r===false)return; } closeModal(); };
+  $('#overlay').hidden=false;
+  const first=$('#m-body').querySelector('input,select,textarea');
+  if(first)setTimeout(()=>first.focus(),60);
+}
+function closeModal(){$('#overlay').hidden=true;modalSave=null;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#overlay').hidden)closeModal();});
+
+let toastT=null;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);
+}
+function downloadFile(name,content,mime){
+  const blob=new Blob([content],{type:mime||'application/octet-stream'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);
+  a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},400);
+}
+
+/* ============================================================
+   CONSTANTS + LOOKUPS
+   ============================================================ */
+const SECTIONS=['Woodwinds','Brass','Percussion','Color Guard'];
+const INSTRUMENT_TYPES=['Flute','Clarinet','Bass Clarinet','Oboe','Bassoon','Alto Sax','Tenor Sax','Bari Sax','Trumpet','French Horn','Mellophone','Trombone','Baritone','Euphonium','Tuba','Sousaphone','Percussion','Other'];
+const CONDITIONS=['Excellent','Good','Fair','Poor','In repair'];
+const UNIFORM_TYPES=['Jacket','Bibbers/Pants','Shako','Plume','Gauntlets','Garment bag','Raincoat','Guard costume','Other'];
+const LIB_TYPES=['Marching','Concert','Jazz','Pep','Solo & Ensemble','Other'];
+const SETLIST_STATUSES=['Planning','Rehearsing','Ready','Performed','Archived'];
+const PIECE_STATUSES=['Not started','Learning','Polishing','Ready'];
+const EVENT_TYPES=['Football game','Parade','Pep rally','Concert','Marching assessment','Concert assessment','Solo & Ensemble','Jazz festival','Other'];
+const CONTEST_TYPES=['Marching assessment','Concert assessment','Solo & Ensemble','Jazz festival'];
+const RATINGS=['I','II','III','IV','V'];
+const REHEARSAL_TYPES=['Full ensemble','Sectional — Brass','Sectional — Woodwinds','Sectional — Percussion','Guard','Music rehearsal','Visual rehearsal'];
+
+function musicianById(id){return S.musicians.find(x=>x.id===id);}
+function musicianName(id){const m=musicianById(id);return m?m.name:'(removed)';}
+function instById(id){return S.instruments.find(x=>x.id===id);}
+function uniById(id){return S.uniforms.find(x=>x.id===id);}
+function libById(id){return S.library.find(x=>x.id===id);}
+function setlistById(id){return S.setlists.find(x=>x.id===id);}
+function evtById(id){return S.events.find(x=>x.id===id);}
+function sectionCounts(){
+  const c={};SECTIONS.forEach(s=>c[s]=0);
+  S.musicians.forEach(m=>{ if(c[m.section]!=null)c[m.section]++; });
+  return c;
+}
+function checkedOutInstruments(){return S.instruments.filter(i=>i.holderId);}
+function inRepair(){return S.instruments.filter(i=>i.condition==='In repair');}
+function checkedOutUniforms(){return S.uniforms.filter(u=>u.holderId);}
+function upcomingEvents(){const t=todayISO();return S.events.filter(e=>e.date>=t).sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
+function pastEvents(){const t=todayISO();return S.events.filter(e=>e.date<t).sort((a,b)=>(b.date||'').localeCompare(a.date||''));}
+function nextPerformance(){return upcomingEvents()[0]||null;}
+function activeSetlists(){return S.setlists.filter(sl=>sl.status!=='Archived');}
+function readiness(sl){
+  const total=(sl.pieces||[]).length;
+  const ready=(sl.pieces||[]).filter(p=>p.status==='Ready').length;
+  return {ready,total,pct:total?Math.round(ready/total*100):0};
+}
+function pieceTitle(p){
+  if(p.musicId){const m=libById(p.musicId);if(m)return m.title;}
+  return p.title||'(untitled)';
+}
+function lastPerformed(musicId){
+  let best='';
+  S.setlists.forEach(sl=>{
+    if(sl.status!=='Performed'&&sl.status!=='Archived')return;
+    if(!(sl.pieces||[]).some(p=>p.musicId===musicId))return;
+    const e=sl.eventId?evtById(sl.eventId):null;
+    const d=e?e.date:'';
+    if(d&&d>best)best=d;
+  });
+  return best;
+}
+function ratingsThisYear(){
+  return S.events.filter(e=>CONTEST_TYPES.includes(e.type)&&e.rating).map(e=>({name:e.name,date:e.date,rating:e.rating,captions:e.captions||''}));
+}
+function sneMedals(){return S.soloEnsemble.filter(x=>x.rating==='I');}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+const TABS=[['dashboard','Dashboard'],['musicians','Musicians'],['instruments','Instruments'],['uniforms','Uniforms'],['library','Library'],['setlists','Set lists'],['events','Events'],['data','Data']];
+function setTab(t){tab=t;render();window.scrollTo(0,0);}
+function render(){
+  $('#tabBar').innerHTML=TABS.map(([id,label])=>
+    '<button class="tab'+(tab===id?' active':'')+'" onclick="setTab(\''+id+'\')">'+label+'</button>').join('');
+  const app=$('#app');
+  if(!S.musicians.length&&!S.instruments.length&&!S.library.length&&tab!=='data'&&tab!=='musicians'){
+    app.innerHTML=renderOnboarding();return;
+  }
+  switch(tab){
+    case 'dashboard':app.innerHTML=renderDashboard();break;
+    case 'musicians':app.innerHTML=renderMusicians();break;
+    case 'instruments':app.innerHTML=renderInstruments();break;
+    case 'uniforms':app.innerHTML=renderUniforms();break;
+    case 'library':app.innerHTML=renderLibrary();break;
+    case 'setlists':app.innerHTML=renderSetlists();break;
+    case 'events':app.innerHTML=renderEvents();break;
+    case 'data':app.innerHTML=renderData();break;
+  }
+}
+function renderOnboarding(){
+  return '<div class="onboard">'
+    +'<h2>The whole program, one file.</h2>'
+    +'<p>Roster, instrument checkout, uniforms, the music library, concert programs, contest ratings \u2014 no login, no internet, nothing to install.</p>'
+    +'<p>Start with your musicians, or load the sample program to see it working with real-looking data.</p>'
+    +'<div class="btn-row" style="justify-content:center;margin-top:14px">'
+    +'<button class="btn gold" onclick="setTab(\'musicians\')">Add your musicians</button>'
+    +'<button class="btn ghost" onclick="loadSample()">Load sample program</button>'
+    +'</div></div>';
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function statCard(n,label,t){
+  return '<div class="card"'+(t?' style="cursor:pointer" onclick="setTab(\''+t+'\')"':'')+'><div class="stat"><span class="n">'+n+'</span><span class="l">'+label+'</span></div></div>';
+}
+function renderDashboard(){
+  const out=checkedOutInstruments(),rep=inRepair(),uout=checkedOutUniforms();
+  const up=upcomingEvents();
+  let html='<div class="pt"><h2>'+esc(S.settings.bandName)+'</h2>'
+    +'<span class="hint">'+(S.settings.schoolYear?esc(S.settings.schoolYear)+' \u00b7 ':'')+'Mountain Home Bombers</span></div>';
+
+  html+='<div class="grid cols-3">'
+    +statCard(S.musicians.length,'Musicians','musicians')
+    +statCard(out.length+' / '+S.instruments.length,'Instruments out','instruments')
+    +statCard(rep.length,'In repair','instruments')
+    +statCard(uout.length+' / '+S.uniforms.length,'Uniform pieces out','uniforms')
+    +statCard(S.library.length,'Library titles','library')
+    +statCard(up.length,'Upcoming events','events')
+    +'</div><div class="sp16"></div>';
+
+  /* next performance */
+  const nx=nextPerformance();
+  if(nx){
+    const d=daysUntil(nx.date);
+    html+='<div class="card"><div class="card-head"><h3>Next up: '+esc(nx.name)+'</h3>'
+      +'<span class="chip '+(d<=7?'warn':'neutral')+'">'+fmtDate(nx.date)+' \u00b7 '+d+' day'+(d===1?'':'s')+'</span>'
+      +'<span class="chip blue">'+esc(nx.type)+'</span>'
+      +(nx.location?'<span class="muted">'+esc(nx.location)+'</span>':'')
+      +'<span class="spacer"></span><button class="btn xs ghost" onclick="setTab(\'events\')">All events \u2192</button></div>'
+      +(nx.notes?'<div class="card-body"><span class="muted">'+esc(nx.notes)+'</span></div>':'')
+      +'</div><div class="sp16"></div>';
+  }
+
+  html+='<div class="grid cols-2">';
+
+  /* program readiness — the future set list, front and center */
+  const planning=activeSetlists().filter(sl=>sl.status!=='Performed')
+    .sort((a,b)=>{const da=a.eventId&&evtById(a.eventId)?evtById(a.eventId).date:'9999';const db=b.eventId&&evtById(b.eventId)?evtById(b.eventId).date:'9999';return da.localeCompare(db);});
+  html+='<div class="card"><div class="card-head"><h3>Program readiness</h3>'
+    +'<span class="hint">where the next performance actually stands</span></div><div class="card-body">';
+  if(!planning.length){
+    html+='<p class="muted">No programs in the works. Build the next concert or show in <b>Set lists</b> and every piece\u2019s readiness rolls up here.</p>';
+  } else {
+    planning.slice(0,2).forEach(sl=>{
+      const r=readiness(sl);
+      const e=sl.eventId?evtById(sl.eventId):null;
+      html+='<div style="margin-bottom:12px"><div class="btn-row" style="justify-content:space-between"><b>'+esc(sl.name)+'</b>'
+        +'<span class="muted">'+r.ready+' of '+r.total+' ready'+(e?' \u00b7 '+fmtDate(e.date):'')+'</span></div>'
+        +'<div class="bar goldbar" style="margin-top:4px"><span style="width:'+r.pct+'%"></span></div>'
+        +'<div style="margin-top:6px">'+(sl.pieces||[]).map(p=>'<span class="chip '+({'Not started':'bad','Learning':'warn','Polishing':'gold','Ready':'ok'}[p.status]||'neutral')+'" style="margin:0 4px 4px 0">'+esc(pieceTitle(p))+'</span>').join('')+'</div></div>';
+    });
+    html+='<button class="btn xs ghost" onclick="setTab(\'setlists\')">Open set lists \u2192</button>';
+  }
+  html+='</div></div>';
+
+  /* section balance */
+  const sc=sectionCounts();
+  html+='<div class="card"><div class="card-head"><h3>Instrumentation</h3>'
+    +'<span class="hint">section balance at a glance</span></div><div class="card-body">';
+  if(!S.musicians.length){ html+='<p class="muted">Add musicians and the balance shows here.</p>'; }
+  else{
+    const max=Math.max.apply(null,SECTIONS.map(s=>sc[s]||0))||1;
+    SECTIONS.forEach(s=>{
+      const n=sc[s]||0;
+      html+='<div style="margin-bottom:8px"><div class="btn-row" style="justify-content:space-between"><b>'+s+'</b><span class="muted">'+n+'</span></div>'
+        +'<div class="bar"><span style="width:'+Math.round(n/max*100)+'%"></span></div></div>';
+    });
+  }
+  html+='</div></div>';
+  html+='</div><div class="sp16"></div>';
+
+  /* repair alert + honors */
+  html+='<div class="grid cols-2">';
+  html+='<div class="card"'+(rep.length?' style="border-color:var(--bad)"':'')+'><div class="card-head"><h3'+(rep.length?' style="color:var(--bad)"':'')+'>Repair shop</h3></div><div class="card-body">';
+  if(!rep.length){ html+='<p class="muted">Nothing in repair. Enjoy it while it lasts.</p>'; }
+  else{
+    rep.forEach(i=>{
+      html+='<div class="btn-row" style="justify-content:space-between;margin-bottom:6px"><span><b>'+esc(i.type)+'</b> <span class="muted">'+esc(i.brand||'')+' \u00b7 s/n '+esc(i.serial||'?')+'</span></span>'
+        +'<button class="btn xs ghost" onclick="editInstrument(\''+i.id+'\')">Details</button></div>';
+    });
+  }
+  html+='</div></div>';
+
+  /* trophy case: archived honors + this year's ratings + medals */
+  const rt=ratingsThisYear(),medals=sneMedals();
+  html+='<div class="card"><div class="card-head"><h3>Trophy case</h3>'
+    +'<span class="hint">ratings and medals, kept forever</span></div><div class="card-body">';
+  if(!rt.length&&!medals.length&&!S.archivedHonors.length){
+    html+='<p class="muted">Contest ratings and Solo &amp; Ensemble medals collect here as they\u2019re earned.</p>';
+  } else {
+    rt.forEach(r=>{
+      html+='<div class="btn-row" style="margin-bottom:6px"><span class="rating">'+esc(r.rating)+'</span><span><b>'+esc(r.name)+'</b>'
+        +(r.captions?'<div class="muted">'+esc(r.captions)+'</div>':'')+'</span></div>';
+    });
+    if(medals.length)html+='<div style="margin-top:4px"><span class="chip gold">\ud83c\udfc5 '+medals.length+' Division I \u2014 Solo &amp; Ensemble</span></div>';
+    if(S.archivedHonors.length){
+      html+='<hr class="rule">'+S.archivedHonors.slice().sort((a,b)=>(b.year||'').localeCompare(a.year||'')).map(h=>
+        '<div class="muted" style="margin-bottom:4px"><b>'+esc(h.year)+'</b> \u00b7 '+esc(h.label)+'</div>').join('');
+    }
+  }
+  html+='</div></div>';
+  html+='</div><div class="sp16"></div>';
+
+  html+='<div class="btn-row"><button class="btn ghost" onclick="copyReport()">Copy program report</button></div>';
+  return html;
+}
+function copyReport(){
+  const out=checkedOutInstruments(),rep=inRepair();
+  const rt=ratingsThisYear(),medals=sneMedals();
+  const nx=nextPerformance();
+  let txt='BAND PROGRAM REPORT \u2014 '+String(S.settings.bandName||'')+(S.settings.schoolYear?' \u00b7 '+S.settings.schoolYear:'')+'\n'
+    +'Generated '+fmtDate(todayISO())+' \u00b7 Bomber Band Command v'+BB_VERSION+'\n\n'
+    +'Musicians: '+S.musicians.length+' ('+SECTIONS.map(s=>s+' '+(sectionCounts()[s]||0)).join(', ')+')\n'
+    +'Instruments: '+S.instruments.length+' owned \u00b7 '+out.length+' checked out \u00b7 '+rep.length+' in repair\n'
+    +'Uniforms: '+S.uniforms.length+' pieces \u00b7 '+checkedOutUniforms().length+' out\n'
+    +'Music library: '+S.library.length+' titles\n'
+    +(nx?'Next performance: '+nx.name+' \u2014 '+fmtDate(nx.date)+' ('+daysUntil(nx.date)+' days)\n':'')
+    +(rt.length?'\nRATINGS THIS YEAR:\n'+rt.map(r=>'  Division '+r.rating+' \u2014 '+r.name+(r.captions?' ('+r.captions+')':'')).join('\n')+'\n':'')
+    +(medals.length?'Solo & Ensemble: '+medals.length+' Division I medal'+(medals.length===1?'':'s')+'\n':'')
+    +(S.archivedHonors.length?'\nPROGRAM HISTORY:\n'+S.archivedHonors.map(h=>'  '+h.year+' \u00b7 '+h.label).join('\n')+'\n':'');
+  try{ navigator.clipboard.writeText(txt).then(()=>toast('Program report copied')); }
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');toast('Program report copied');}catch(_){toast('Copy failed');}
+    document.body.removeChild(ta);
+  }
+}
+
+/* ============================================================
+   MUSICIANS
+   ============================================================ */
+function renderMusicians(){
+  let html='<div class="pt"><h2>Musicians</h2>'
+    +'<span class="hint">The roster \u2014 every player, every section, every chair.</span>'
+    +'<span style="flex:1"></span>'
+    +'<button class="btn ghost" onclick="bulkMusicians()">Paste a roster</button> '
+    +'<button class="btn gold" onclick="addMusician()">+ Musician</button></div>';
+
+  if(!S.musicians.length){
+    return html+'<div class="empty"><div class="big">No musicians yet.</div>'
+      +'Add them one at a time or paste the whole roster from your gradebook.'
+      +'<br><button class="btn gold" onclick="addMusician()">Add the first musician</button></div>';
+  }
+
+  SECTIONS.forEach(sec=>{
+    const list=S.musicians.filter(m=>m.section===sec).sort((a,b)=>a.name.localeCompare(b.name));
+    if(!list.length)return;
+    html+='<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>'+sec+'</h3><span class="muted">'+list.length+'</span></div><div class="card-body tight">'
+      +'<table class="tbl"><thead><tr><th>Name</th><th>Instrument / part</th><th>Gear out</th><th></th></tr></thead><tbody>';
+    list.forEach(m=>{
+      const gear=S.instruments.filter(i=>i.holderId===m.id);
+      const unis=S.uniforms.filter(u=>u.holderId===m.id);
+      html+='<tr><td><b>'+esc(m.name)+'</b>'+(m.grade?' <span class="muted">'+esc(m.grade)+'</span>':'')
+        +(m.notes?'<div class="muted">'+esc(m.notes)+'</div>':'')+'</td>'
+        +'<td>'+esc(m.instrument||'')+(m.chair?' <span class="chip gold">'+esc(m.chair)+'</span>':'')+'</td>'
+        +'<td>'+(gear.length||unis.length
+          ?gear.map(i=>'<span class="chip neutral" style="margin-right:4px">'+esc(i.type)+'</span>').join('')
+            +unis.map(u=>'<span class="chip blue" style="margin-right:4px">'+esc(u.type)+' '+esc(u.number||'')+'</span>').join('')
+          :'<span class="muted">\u2014</span>')+'</td>'
+        +'<td class="actions"><button class="btn xs ghost" onclick="editMusician(\''+m.id+'\')">Edit</button> '
+        +'<button class="btn xs danger" onclick="delMusician(\''+m.id+'\')">\u2715</button></td></tr>';
+    });
+    html+='</tbody></table></div></div>';
+  });
+  const unsec=S.musicians.filter(m=>!SECTIONS.includes(m.section));
+  if(unsec.length){
+    html+='<div class="card"><div class="card-head"><h3>No section</h3></div><div class="card-body">'
+      +unsec.map(m=>'<button class="chip click warn" style="margin:0 6px 6px 0" onclick="editMusician(\''+m.id+'\')">'+esc(m.name)+'</button>').join('')
+      +'</div></div>';
+  }
+  return html;
+}
+function musicianForm(m){
+  m=m||{section:SECTIONS[0]};
+  const secOpts=SECTIONS.map(s=>'<option'+(m.section===s?' selected':'')+'>'+s+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Name</label><input id="f_mname" value="'+esc(m.name)+'"></div>'
+    +'<div class="field"><label>Grade</label><input id="f_mgrade" value="'+esc(m.grade||'')+'" placeholder="10"></div>'
+    +'<div class="field"><label>Section</label><select id="f_msec">'+secOpts+'</select></div>'
+    +'<div class="field"><label>Instrument</label><input id="f_minst" value="'+esc(m.instrument||'')+'" placeholder="Trumpet"></div>'
+    +'<div class="field"><label>Chair / part</label><input id="f_mchair" value="'+esc(m.chair||'')+'" placeholder="1st"></div>'
+    +'<div class="field full"><label>Notes</label><textarea id="f_mnotes">'+esc(m.notes)+'</textarea></div>'
+    +'</div>';
+}
+function addMusician(){
+  openModal('New musician',musicianForm(),function(){
+    const n=val('f_mname');if(!n){toast('Name required');return false;}
+    mutate(()=>S.musicians.push({id:uid(),name:n,grade:val('f_mgrade'),section:val('f_msec'),
+      instrument:val('f_minst'),chair:val('f_mchair'),notes:val('f_mnotes')}),'add musician');
+    toast(n+' joins the band');
+  },'Add');
+}
+function editMusician(id){
+  const m=musicianById(id);if(!m)return;
+  openModal('Edit musician',musicianForm(m),function(){
+    const n=val('f_mname');if(!n){toast('Name required');return false;}
+    mutate(()=>{m.name=n;m.grade=val('f_mgrade');m.section=val('f_msec');
+      m.instrument=val('f_minst');m.chair=val('f_mchair');m.notes=val('f_mnotes');},'edit musician');
+    toast('Updated');
+  });
+}
+function delMusician(id){
+  const m=musicianById(id);if(!m)return;
+  const gear=S.instruments.filter(i=>i.holderId===id).length+S.uniforms.filter(u=>u.holderId===id).length;
+  openModal('Remove musician','<p>Remove <b>'+esc(m.name)+'</b>?'
+    +(gear?' They have <b>'+gear+'</b> item'+(gear===1?'':'s')+' checked out \u2014 those will be checked back in automatically.':'')+'</p>',function(){
+    mutate(()=>{
+      S.instruments.forEach(i=>{ if(i.holderId===id){ i.history.push({studentId:id,out:i.checkoutDate||'',back:todayISO()}); i.holderId='';i.checkoutDate=''; } });
+      S.uniforms.forEach(u=>{ if(u.holderId===id){ u.holderId='';u.checkoutDate=''; } });
+      S.soloEnsemble.forEach(x=>{ x.musicianIds=(x.musicianIds||[]).filter(mid=>mid!==id); });
+      S.musicians=S.musicians.filter(x=>x.id!==id);
+    },'remove musician');
+    toast('Removed \u2014 gear checked in');
+  },'Remove');
+}
+function bulkMusicians(){
+  openModal('Paste a roster',
+    '<div class="field full"><label>One per line \u2014 name, then optionally comma + grade</label>'
+    +'<textarea id="f_mbulk" rows="10" placeholder="Jordan Lee, 11&#10;Sam Whitfield, 10"></textarea></div>'
+    +'<p class="muted" style="margin-top:6px">Everyone lands in Woodwinds \u2014 fastest path is paste, then re-section as you go. Duplicates are skipped.</p>',
+    function(){
+      let added=0;
+      snapUndo('roster paste');
+      val('f_mbulk').split(/\n+/).forEach(line=>{
+        const bits=line.split(/[,\t]/).map(x=>x.trim()).filter(Boolean);
+        if(!bits.length)return;
+        const name=bits[0];
+        if(S.musicians.some(x=>x.name.toLowerCase()===name.toLowerCase()))return;
+        let grade=(bits[1]||'').replace(/[^0-9]/g,'');
+        if(!['9','10','11','12'].includes(grade))grade='';
+        S.musicians.push({id:uid(),name,grade,section:SECTIONS[0],instrument:'',chair:'',notes:''});
+        added++;
+      });
+      if(!added){UNDO.stack.pop();toast('Nothing new to add');return false;}
+      save();render();
+      toast(added+' musicians added');
+    },'Add all');
+}
+
+/* ============================================================
+   INSTRUMENTS — the checkout ledger
+   ============================================================ */
+function musicianOpts(sel){
+  return '<option value="">\u2014</option>'+S.musicians.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(m=>'<option value="'+m.id+'"'+(m.id===sel?' selected':'')+'>'+esc(m.name)+(m.grade?' ('+esc(m.grade)+')':'')+'</option>').join('');
+}
+function renderInstruments(){
+  let html='<div class="pt"><h2>Instruments</h2>'
+    +'<span class="hint">Serial numbers, condition, and exactly who has what.</span>'
+    +'<span style="flex:1"></span>'
+    +'<button class="btn sm ghost" onclick="instrumentsCSV()">Export CSV</button> '
+    +'<button class="btn gold" onclick="addInstrument()">+ Instrument</button></div>';
+
+  if(!S.instruments.length){
+    return html+'<div class="empty"><div class="big">No school instruments logged.</div>'
+      +'Every horn the school owns, with its serial number and condition \u2014 the clipboard in the office can finally retire.'
+      +'<br><button class="btn gold" onclick="addInstrument()">Log the first instrument</button></div>';
+  }
+
+  const rep=inRepair();
+  if(rep.length){
+    html+='<div class="card" style="margin-bottom:16px;border-color:var(--bad)"><div class="card-head"><h3 style="color:var(--bad)">In repair</h3></div><div class="card-body">'
+      +rep.map(i=>'<span class="chip bad" style="margin:0 6px 6px 0">'+esc(i.type)+' \u00b7 s/n '+esc(i.serial||'?')+'</span>').join('')
+      +'</div></div>';
+  }
+
+  const sorted=S.instruments.slice().sort((a,b)=>(a.type||'').localeCompare(b.type||'')||(a.serial||'').localeCompare(b.serial||''));
+  html+='<div class="card"><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Instrument</th><th>Serial</th><th>Condition</th><th>Checked out to</th><th></th></tr></thead><tbody>';
+  sorted.forEach(i=>{
+    const condCls={'Excellent':'ok','Good':'ok','Fair':'warn','Poor':'bad','In repair':'bad'}[i.condition]||'neutral';
+    html+='<tr><td><b>'+esc(i.type)+'</b>'+(i.brand?'<div class="muted">'+esc(i.brand)+'</div>':'')
+      +(i.notes?'<div class="muted">'+esc(i.notes)+'</div>':'')+'</td>'
+      +'<td class="muted">'+esc(i.serial||'\u2014')+'</td>'
+      +'<td><span class="chip '+condCls+'">'+esc(i.condition)+'</span></td>'
+      +'<td>'+(i.holderId
+        ?'<span class="chip gold">'+esc(musicianName(i.holderId))+'</span><div class="muted">since '+fmtDate(i.checkoutDate)+'</div>'
+        :'<span class="muted">in the band room</span>')+'</td>'
+      +'<td class="actions">'
+      +(i.holderId
+        ?'<button class="btn xs" onclick="checkInInstrument(\''+i.id+'\')">Check in</button> '
+        :'<button class="btn xs" onclick="checkOutInstrument(\''+i.id+'\')">Check out\u2026</button> ')
+      +'<button class="btn xs ghost" onclick="editInstrument(\''+i.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delInstrument(\''+i.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function instrumentForm(i){
+  i=i||{condition:'Good'};
+  const typeOpts=INSTRUMENT_TYPES.map(t=>'<option'+(i.type===t?' selected':'')+'>'+t+'</option>').join('');
+  const condOpts=CONDITIONS.map(c=>'<option'+(i.condition===c?' selected':'')+'>'+c+'</option>').join('');
+  const hist=(i.history||[]).slice(-3).reverse().map(h=>
+    '<div class="muted">'+esc(musicianName(h.studentId))+' \u00b7 '+fmtDate(h.out)+' \u2192 '+fmtDate(h.back)+'</div>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Type</label><select id="f_itype">'+typeOpts+'</select></div>'
+    +'<div class="field"><label>Brand / model</label><input id="f_ibrand" value="'+esc(i.brand||'')+'" placeholder="Yamaha YBH-301"></div>'
+    +'<div class="field"><label>Serial number</label><input id="f_iserial" value="'+esc(i.serial||'')+'"></div>'
+    +'<div class="field"><label>Condition</label><select id="f_icond">'+condOpts+'</select></div>'
+    +'<div class="field full"><label>Notes / repair history</label><textarea id="f_inotes">'+esc(i.notes)+'</textarea></div>'
+    +'</div>'+(hist?'<hr class="rule"><div class="muted" style="font-weight:700;margin-bottom:4px">Recent checkouts</div>'+hist:'');
+}
+function addInstrument(){
+  openModal('New instrument',instrumentForm(),function(){
+    mutate(()=>S.instruments.push({id:uid(),type:val('f_itype'),brand:val('f_ibrand'),serial:val('f_iserial'),
+      condition:val('f_icond'),notes:val('f_inotes'),holderId:'',checkoutDate:'',history:[]}),'add instrument');
+    toast('Instrument logged');
+  },'Add');
+}
+function editInstrument(id){
+  const i=instById(id);if(!i)return;
+  openModal('Edit instrument',instrumentForm(i),function(){
+    mutate(()=>{i.type=val('f_itype');i.brand=val('f_ibrand');i.serial=val('f_iserial');
+      i.condition=val('f_icond');i.notes=val('f_inotes');},'edit instrument');
+    toast('Updated');
+  });
+}
+function checkOutInstrument(id){
+  const i=instById(id);if(!i)return;
+  if(!S.musicians.length){toast('Add musicians first');return;}
+  openModal('Check out: '+i.type,
+    '<div class="fgrid">'
+    +'<div class="field full"><label>To</label><select id="f_coholder">'+musicianOpts()+'</select></div>'
+    +'<div class="field"><label>Date</label><input id="f_codate" type="date" value="'+todayISO()+'"></div>'
+    +'</div>'+(i.serial?'<p class="muted" style="margin-top:8px">s/n '+esc(i.serial)+'</p>':''),
+    function(){
+      const who=val('f_coholder');if(!who){toast('Check out to whom?');return false;}
+      mutate(()=>{i.holderId=who;i.checkoutDate=val('f_codate')||todayISO();},'check out instrument');
+      toast(i.type+' \u2192 '+musicianName(who));
+    },'Check out');
+}
+function checkInInstrument(id){
+  const i=instById(id);if(!i)return;
+  const who=i.holderId;
+  mutate(()=>{
+    i.history.push({studentId:i.holderId,out:i.checkoutDate||'',back:todayISO()});
+    i.holderId='';i.checkoutDate='';
+  },'check in instrument');
+  toast(i.type+' back from '+musicianName(who));
+}
+function delInstrument(id){
+  const i=instById(id);if(!i)return;
+  openModal('Remove instrument','<p>Remove this <b>'+esc(i.type)+'</b>'+(i.serial?' (s/n '+esc(i.serial)+')':'')+' from inventory?</p>',function(){
+    mutate(()=>S.instruments=S.instruments.filter(x=>x.id!==id),'delete instrument');
+    toast('Removed');
+  },'Remove');
+}
+function instrumentsCSV(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  let csv='Type,Brand,Serial,Condition,Checked out to,Since,Notes\n';
+  S.instruments.forEach(i=>{
+    csv+=[q(i.type),q(i.brand),q(i.serial),q(i.condition),q(i.holderId?musicianName(i.holderId):''),q(i.checkoutDate),q(i.notes)].join(',')+'\n';
+  });
+  downloadFile('band-instruments-'+todayISO()+'.csv',csv,'text/csv');
+  toast('Inventory exported');
+}
+
+/* ============================================================
+   UNIFORMS
+   ============================================================ */
+function renderUniforms(){
+  let html='<div class="pt"><h2>Uniforms</h2>'
+    +'<span class="hint">Numbered pieces, sizes, and who marched off with them.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addUniform()">+ Piece</button></div>';
+
+  if(!S.uniforms.length){
+    return html+'<div class="empty"><div class="big">No uniform pieces logged.</div>'
+      +'Jackets, bibbers, shakos, plumes \u2014 numbered and assigned, so May doesn\u2019t become a scavenger hunt.'
+      +'<br><button class="btn gold" onclick="addUniform()">Log the first piece</button></div>';
+  }
+
+  const sorted=S.uniforms.slice().sort((a,b)=>(a.type||'').localeCompare(b.type||'')||String(a.number||'').localeCompare(String(b.number||''),undefined,{numeric:true}));
+  html+='<div class="card"><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Piece</th><th>#</th><th>Size</th><th>Condition</th><th>With</th><th></th></tr></thead><tbody>';
+  sorted.forEach(u=>{
+    const condCls={'Excellent':'ok','Good':'ok','Fair':'warn','Poor':'bad'}[u.condition]||'neutral';
+    html+='<tr><td><b>'+esc(u.type)+'</b>'+(u.notes?'<div class="muted">'+esc(u.notes)+'</div>':'')+'</td>'
+      +'<td>'+esc(u.number||'\u2014')+'</td>'
+      +'<td>'+esc(u.size||'\u2014')+'</td>'
+      +'<td><span class="chip '+condCls+'">'+esc(u.condition)+'</span></td>'
+      +'<td>'+(u.holderId?'<span class="chip gold">'+esc(musicianName(u.holderId))+'</span>':'<span class="muted">in storage</span>')+'</td>'
+      +'<td class="actions">'
+      +(u.holderId
+        ?'<button class="btn xs" onclick="checkInUniform(\''+u.id+'\')">Check in</button> '
+        :'<button class="btn xs" onclick="checkOutUniform(\''+u.id+'\')">Assign\u2026</button> ')
+      +'<button class="btn xs ghost" onclick="editUniform(\''+u.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delUniform(\''+u.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function uniformForm(u){
+  u=u||{condition:'Good'};
+  const typeOpts=UNIFORM_TYPES.map(t=>'<option'+(u.type===t?' selected':'')+'>'+t+'</option>').join('');
+  const condOpts=['Excellent','Good','Fair','Poor'].map(c=>'<option'+(u.condition===c?' selected':'')+'>'+c+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Piece</label><select id="f_utype">'+typeOpts+'</select></div>'
+    +'<div class="field"><label>Number</label><input id="f_unumber" value="'+esc(u.number||'')+'" placeholder="42"></div>'
+    +'<div class="field"><label>Size</label><input id="f_usize" value="'+esc(u.size||'')+'" placeholder="38R"></div>'
+    +'<div class="field"><label>Condition</label><select id="f_ucond">'+condOpts+'</select></div>'
+    +'<div class="field full"><label>Notes</label><input id="f_unotes" value="'+esc(u.notes)+'"></div>'
+    +'</div>';
+}
+function addUniform(){
+  openModal('New uniform piece',uniformForm(),function(){
+    mutate(()=>S.uniforms.push({id:uid(),type:val('f_utype'),number:val('f_unumber'),size:val('f_usize'),
+      condition:val('f_ucond'),notes:val('f_unotes'),holderId:'',checkoutDate:''}),'add uniform piece');
+    toast('Piece logged');
+  },'Add');
+}
+function editUniform(id){
+  const u=uniById(id);if(!u)return;
+  openModal('Edit piece',uniformForm(u),function(){
+    mutate(()=>{u.type=val('f_utype');u.number=val('f_unumber');u.size=val('f_usize');
+      u.condition=val('f_ucond');u.notes=val('f_unotes');},'edit uniform piece');
+    toast('Updated');
+  });
+}
+function checkOutUniform(id){
+  const u=uniById(id);if(!u)return;
+  if(!S.musicians.length){toast('Add musicians first');return;}
+  openModal('Assign: '+u.type+(u.number?' #'+u.number:''),
+    '<div class="field full"><label>To</label><select id="f_uoholder">'+musicianOpts()+'</select></div>',
+    function(){
+      const who=val('f_uoholder');if(!who){toast('Assign to whom?');return false;}
+      mutate(()=>{u.holderId=who;u.checkoutDate=todayISO();},'assign uniform');
+      toast(u.type+' \u2192 '+musicianName(who));
+    },'Assign');
+}
+function checkInUniform(id){
+  const u=uniById(id);if(!u)return;
+  const who=u.holderId;
+  mutate(()=>{u.holderId='';u.checkoutDate='';},'check in uniform');
+  toast(u.type+' back from '+musicianName(who));
+}
+function delUniform(id){
+  const u=uniById(id);if(!u)return;
+  openModal('Remove piece','<p>Remove <b>'+esc(u.type)+(u.number?' #'+esc(u.number):'')+'</b> from inventory?</p>',function(){
+    mutate(()=>S.uniforms=S.uniforms.filter(x=>x.id!==id),'delete uniform piece');
+    toast('Removed');
+  },'Remove');
+}
+
+/* ============================================================
+   MUSIC LIBRARY
+   ============================================================ */
+let libSearch='';
+function renderLibrary(){
+  let html='<div class="pt"><h2>Music library</h2>'
+    +'<span class="hint">Every title, every arranger, and the last time you played it.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addLib()">+ Title</button></div>';
+
+  if(!S.library.length){
+    return html+'<div class="empty"><div class="big">The library is empty.</div>'
+      +'Log the filing cabinet once and never wonder \u201cdo we own that?\u201d again.'
+      +'<br><button class="btn gold" onclick="addLib()">Add the first title</button></div>';
+  }
+
+  html+='<div class="card" style="margin-bottom:16px"><div class="card-body">'
+    +'<input id="libq" placeholder="Search title, composer, arranger\u2026" value="'+esc(libSearch)+'" oninput="libSearch=this.value;renderLibList()">'
+    +'</div></div>';
+
+  html+='<div id="liblist"></div>';
+  setTimeout(renderLibList,0);
+  return html;
+}
+function renderLibList(){
+  const el=document.getElementById('liblist');if(!el)return;
+  const q=libSearch.toLowerCase();
+  const list=S.library.filter(x=>!q||(x.title+' '+(x.composer||'')+' '+(x.arranger||'')).toLowerCase().includes(q))
+    .sort((a,b)=>a.title.localeCompare(b.title));
+  if(!list.length){el.innerHTML='<div class="empty">Nothing matches.</div>';return;}
+  let html='<div class="card"><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Title</th><th>Type</th><th class="num">Grade</th><th>Location</th><th>Last performed</th><th></th></tr></thead><tbody>';
+  list.forEach(x=>{
+    const lp=lastPerformed(x.id);
+    html+='<tr><td><b>'+esc(x.title)+'</b>'
+      +((x.composer||x.arranger)?'<div class="muted">'+esc(x.composer||'')+(x.arranger?' / arr. '+esc(x.arranger):'')+'</div>':'')
+      +(x.notes?'<div class="muted">'+esc(x.notes)+'</div>':'')+'</td>'
+      +'<td><span class="chip neutral">'+esc(x.type)+'</span></td>'
+      +'<td class="num">'+(x.grade||'\u2014')+'</td>'
+      +'<td class="muted">'+esc(x.location||'\u2014')+'</td>'
+      +'<td>'+(lp?fmtDate(lp):'<span class="muted">never</span>')+'</td>'
+      +'<td class="actions"><button class="btn xs ghost" onclick="editLib(\''+x.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delLib(\''+x.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  el.innerHTML=html;
+}
+function libForm(x){
+  x=x||{type:'Concert'};
+  const typeOpts=LIB_TYPES.map(t=>'<option'+(x.type===t?' selected':'')+'>'+t+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Title</label><input id="f_ltitle" value="'+esc(x.title)+'"></div>'
+    +'<div class="field"><label>Composer</label><input id="f_lcomposer" value="'+esc(x.composer||'')+'"></div>'
+    +'<div class="field"><label>Arranger</label><input id="f_larranger" value="'+esc(x.arranger||'')+'"></div>'
+    +'<div class="field"><label>Type</label><select id="f_ltype">'+typeOpts+'</select></div>'
+    +'<div class="field"><label>Grade (1\u20136)</label><input id="f_lgrade" type="number" min="1" max="6" step="0.5" value="'+(x.grade||'')+'"></div>'
+    +'<div class="field"><label>Location</label><input id="f_lloc" value="'+esc(x.location||'')+'" placeholder="Cabinet 2, drawer C"></div>'
+    +'<div class="field"><label>Copies</label><input id="f_lcopies" type="number" min="0" value="'+(x.copies||'')+'"></div>'
+    +'<div class="field full"><label>Notes</label><input id="f_lnotes" value="'+esc(x.notes)+'"></div>'
+    +'</div>';
+}
+function addLib(){
+  openModal('New title',libForm(),function(){
+    const t=val('f_ltitle');if(!t){toast('Title required');return false;}
+    mutate(()=>S.library.push({id:uid(),title:t,composer:val('f_lcomposer'),arranger:val('f_larranger'),
+      type:val('f_ltype'),grade:num('f_lgrade')||'',location:val('f_lloc'),copies:num('f_lcopies')||'',
+      notes:val('f_lnotes')}),'add library title');
+    toast('\u201c'+t+'\u201d shelved');
+  },'Add');
+}
+function editLib(id){
+  const x=libById(id);if(!x)return;
+  openModal('Edit title',libForm(x),function(){
+    const t=val('f_ltitle');if(!t){toast('Title required');return false;}
+    mutate(()=>{x.title=t;x.composer=val('f_lcomposer');x.arranger=val('f_larranger');
+      x.type=val('f_ltype');x.grade=num('f_lgrade')||'';x.location=val('f_lloc');
+      x.copies=num('f_lcopies')||'';x.notes=val('f_lnotes');},'edit library title');
+    toast('Updated');
+  });
+}
+function delLib(id){
+  const x=libById(id);if(!x)return;
+  const used=S.setlists.filter(sl=>(sl.pieces||[]).some(p=>p.musicId===id)).length;
+  openModal('Remove title','<p>Remove <b>'+esc(x.title)+'</b> from the library?'
+    +(used?' It appears in <b>'+used+'</b> set list'+(used===1?'':'s')+' \u2014 those entries keep the title as plain text.':'')+'</p>',function(){
+    mutate(()=>{
+      S.setlists.forEach(sl=>(sl.pieces||[]).forEach(p=>{ if(p.musicId===id){p.title=x.title;p.musicId='';} }));
+      S.library=S.library.filter(y=>y.id!==id);
+    },'delete library title');
+    toast('Removed');
+  },'Remove');
+}
+
+/* ============================================================
+   SET LISTS — future programs, planned and tracked
+   ============================================================ */
+function renderSetlists(){
+  let html='<div class="pt"><h2>Set lists</h2>'
+    +'<span class="hint">The next show, the next concert \u2014 planned piece by piece, readiness tracked.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addSetlist()">+ Program</button></div>';
+
+  if(!S.setlists.length){
+    return html+'<div class="empty"><div class="big">Nothing programmed yet.</div>'
+      +'Build the fall show or the winter concert as a set list. Tap each piece as it moves from learning to ready, and the dashboard shows exactly where the program stands.'
+      +'<br><button class="btn gold" onclick="addSetlist()">Plan the first program</button></div>';
+  }
+
+  const order={'Planning':0,'Rehearsing':1,'Ready':2,'Performed':3,'Archived':4};
+  const sorted=S.setlists.slice().sort((a,b)=>(order[a.status]||0)-(order[b.status]||0));
+  sorted.forEach(sl=>{
+    const r=readiness(sl);
+    const e=sl.eventId?evtById(sl.eventId):null;
+    const stCls={'Planning':'neutral','Rehearsing':'gold','Ready':'ok','Performed':'navy','Archived':'neutral'}[sl.status]||'neutral';
+    html+='<div class="card" style="margin-bottom:16px"><div class="card-head">'
+      +'<h3>'+esc(sl.name)+'</h3>'
+      +'<span class="chip '+stCls+'">'+esc(sl.status)+'</span>'
+      +(e?'<span class="muted">'+esc(e.name)+' \u00b7 '+fmtDate(e.date)+'</span>':'')
+      +'<span class="spacer"></span>'
+      +'<span class="muted">'+r.ready+' / '+r.total+' ready</span>'
+      +'<button class="btn xs ghost" onclick="editSetlist(\''+sl.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delSetlist(\''+sl.id+'\')">\u2715</button>'
+      +'</div><div class="card-body">'
+      +'<div class="bar goldbar" style="margin-bottom:10px"><span style="width:'+r.pct+'%"></span></div>';
+    if(!(sl.pieces||[]).length){
+      html+='<p class="muted">No pieces yet \u2014 add the program below.</p>';
+    } else {
+      (sl.pieces||[]).forEach((p,idx)=>{
+        const stC={'Not started':'bad','Learning':'warn','Polishing':'gold','Ready':'ok'}[p.status]||'neutral';
+        const lib=p.musicId?libById(p.musicId):null;
+        html+='<div class="srow">'
+          +'<span class="mv">'+(idx+1)+'</span>'
+          +'<span class="t"><b>'+esc(pieceTitle(p))+'</b>'
+          +(lib&&(lib.composer||lib.arranger)?'<div class="muted">'+esc(lib.composer||'')+(lib.arranger?' / arr. '+esc(lib.arranger):'')+'</div>':'')
+          +(p.notes?'<div class="muted">'+esc(p.notes)+'</div>':'')+'</span>'
+          +'<button class="chip click '+stC+'" title="Tap to advance" onclick="advancePiece(\''+sl.id+'\','+idx+')">'+esc(p.status)+'</button>'
+          +'<span class="btn-row">'
+          +(idx>0?'<button class="btn xs ghost" onclick="movePiece(\''+sl.id+'\','+idx+',-1)">\u2191</button>':'')
+          +(idx<(sl.pieces.length-1)?'<button class="btn xs ghost" onclick="movePiece(\''+sl.id+'\','+idx+',1)">\u2193</button>':'')
+          +'<button class="btn xs ghost" onclick="editPiece(\''+sl.id+'\','+idx+')">Edit</button>'
+          +'<button class="btn xs danger" onclick="delPiece(\''+sl.id+'\','+idx+')">\u2715</button>'
+          +'</span></div>';
+      });
+    }
+    html+='<div class="sp8"></div><button class="btn sm ghost" onclick="addPiece(\''+sl.id+'\')">+ Add piece</button>'
+      +'</div></div>';
+  });
+  return html;
+}
+function evtOpts(sel){
+  return '<option value="">\u2014 none yet \u2014</option>'+S.events.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''))
+    .map(e=>'<option value="'+e.id+'"'+(e.id===sel?' selected':'')+'>'+esc(e.name)+' ('+fmtDate(e.date)+')</option>').join('');
+}
+function setlistForm(sl){
+  sl=sl||{status:'Planning'};
+  const stOpts=SETLIST_STATUSES.map(s=>'<option'+(sl.status===s?' selected':'')+'>'+s+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Program name</label><input id="f_slname" value="'+esc(sl.name)+'" placeholder="Winter Concert 2026"></div>'
+    +'<div class="field"><label>Status</label><select id="f_slstatus">'+stOpts+'</select></div>'
+    +'<div class="field"><label>Performance</label><select id="f_slevent">'+evtOpts(sl.eventId)+'</select></div>'
+    +'<div class="field full"><label>Notes</label><input id="f_slnotes" value="'+esc(sl.notes)+'"></div>'
+    +'</div>';
+}
+function addSetlist(){
+  openModal('New program',setlistForm(),function(){
+    const n=val('f_slname');if(!n){toast('Name the program');return false;}
+    mutate(()=>S.setlists.push({id:uid(),name:n,status:val('f_slstatus'),eventId:val('f_slevent'),
+      notes:val('f_slnotes'),pieces:[]}),'add program');
+    toast('\u201c'+n+'\u201d on the stand');
+  },'Create');
+}
+function editSetlist(id){
+  const sl=setlistById(id);if(!sl)return;
+  openModal('Edit program',setlistForm(sl),function(){
+    const n=val('f_slname');if(!n){toast('Name the program');return false;}
+    mutate(()=>{sl.name=n;sl.status=val('f_slstatus');sl.eventId=val('f_slevent');sl.notes=val('f_slnotes');},'edit program');
+    toast('Updated');
+  });
+}
+function delSetlist(id){
+  const sl=setlistById(id);if(!sl)return;
+  openModal('Delete program','<p>Delete <b>'+esc(sl.name)+'</b> and its set list?</p>',function(){
+    mutate(()=>S.setlists=S.setlists.filter(x=>x.id!==id),'delete program');
+    toast('Deleted');
+  },'Delete');
+}
+function pieceForm(p){
+  p=p||{status:'Not started'};
+  const libOpts='<option value="">\u2014 not in library \u2014</option>'+S.library.slice().sort((a,b)=>a.title.localeCompare(b.title))
+    .map(m=>'<option value="'+m.id+'"'+(m.id===p.musicId?' selected':'')+'>'+esc(m.title)+'</option>').join('');
+  const stOpts=PIECE_STATUSES.map(s=>'<option'+(p.status===s?' selected':'')+'>'+s+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>From the library</label><select id="f_pmusic">'+libOpts+'</select></div>'
+    +'<div class="field full"><label>\u2026or a title not in the library</label><input id="f_ptitle" value="'+esc(p.musicId?'':(p.title||''))+'" placeholder="Gravity \u2014 Mvt. 1"></div>'
+    +'<div class="field"><label>Status</label><select id="f_pstatus">'+stOpts+'</select></div>'
+    +'<div class="field full"><label>Notes</label><input id="f_pnotes" value="'+esc(p.notes||'')+'" placeholder="Solo still shaky at m. 42"></div>'
+    +'</div>';
+}
+function addPiece(slId){
+  const sl=setlistById(slId);if(!sl)return;
+  openModal('Add a piece to '+sl.name,pieceForm(),function(){
+    const mid=val('f_pmusic'),t=val('f_ptitle');
+    if(!mid&&!t){toast('Pick from the library or type a title');return false;}
+    mutate(()=>sl.pieces.push({musicId:mid,title:mid?'':t,status:val('f_pstatus'),notes:val('f_pnotes')}),'add piece');
+    toast('Added to the program');
+  },'Add');
+}
+function editPiece(slId,idx){
+  const sl=setlistById(slId);if(!sl||!sl.pieces[idx])return;
+  const p=sl.pieces[idx];
+  openModal('Edit piece',pieceForm(p),function(){
+    const mid=val('f_pmusic'),t=val('f_ptitle');
+    if(!mid&&!t){toast('Pick from the library or type a title');return false;}
+    mutate(()=>{p.musicId=mid;p.title=mid?'':t;p.status=val('f_pstatus');p.notes=val('f_pnotes');},'edit piece');
+    toast('Updated');
+  });
+}
+function advancePiece(slId,idx){
+  const sl=setlistById(slId);if(!sl||!sl.pieces[idx])return;
+  const p=sl.pieces[idx];
+  const i=PIECE_STATUSES.indexOf(p.status);
+  const nxt=PIECE_STATUSES[(i+1)%PIECE_STATUSES.length];
+  mutate(()=>{p.status=nxt;},'piece \u2192 '+nxt.toLowerCase());
+  toast(pieceTitle(p)+' \u2192 '+nxt);
+}
+function movePiece(slId,idx,d){
+  const sl=setlistById(slId);if(!sl)return;
+  const j=idx+d;if(j<0||j>=sl.pieces.length)return;
+  mutate(()=>{const t=sl.pieces[idx];sl.pieces[idx]=sl.pieces[j];sl.pieces[j]=t;},'reorder program');
+}
+function delPiece(slId,idx){
+  const sl=setlistById(slId);if(!sl||!sl.pieces[idx])return;
+  mutate(()=>sl.pieces.splice(idx,1),'remove piece');
+  toast('Removed from the program');
+}
+
+/* ============================================================
+   EVENTS — performances, contests, ratings, S&E, rehearsals
+   ============================================================ */
+function renderEvents(){
+  let html='<div class="pt"><h2>Events</h2>'
+    +'<span class="hint">Games, parades, concerts, assessments \u2014 and the ratings they earn.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addEvent()">+ Event</button></div>';
+
+  const up=upcomingEvents(),past=pastEvents();
+  if(!S.events.length){
+    html+='<div class="empty"><div class="big">Nothing on the calendar.</div>'
+      +'Friday night games, the winter concert, region assessment \u2014 the season lives here.'
+      +'<br><button class="btn gold" onclick="addEvent()">Add the first event</button></div>';
+  } else {
+    html+='<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Upcoming</h3></div><div class="card-body tight">';
+    if(!up.length){ html+='<div class="card-body"><div class="muted">Nothing ahead on the calendar.</div></div>'; }
+    else{
+      html+='<table class="tbl"><tbody>';
+      up.forEach(e=>{
+        const d=daysUntil(e.date);
+        html+='<tr><td><b>'+esc(e.name)+'</b>'
+          +'<div class="muted">'+esc(e.type)+(e.location?' \u00b7 '+esc(e.location):'')+(e.callTime?' \u00b7 call '+esc(e.callTime):'')+'</div>'
+          +(e.notes?'<div class="muted">'+esc(e.notes)+'</div>':'')+'</td>'
+          +'<td class="num">'+fmtDate(e.date)+' <span class="chip '+(d<=7?'warn':'blue')+'">'+d+'d</span></td>'
+          +'<td class="actions"><button class="btn xs ghost" onclick="editEvent(\''+e.id+'\')">Edit</button> '
+          +'<button class="btn xs danger" onclick="delEvent(\''+e.id+'\')">\u2715</button></td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+    html+='</div></div>';
+
+    html+='<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Past</h3></div><div class="card-body tight">';
+    if(!past.length){ html+='<div class="card-body"><div class="muted">Season hasn\u2019t started yet.</div></div>'; }
+    else{
+      html+='<table class="tbl"><tbody>';
+      past.forEach(e=>{
+        const isContest=CONTEST_TYPES.includes(e.type);
+        html+='<tr><td><b>'+esc(e.name)+'</b>'
+          +'<div class="muted">'+esc(e.type)+(e.location?' \u00b7 '+esc(e.location):'')+'</div>'
+          +(e.captions?'<div class="muted">'+esc(e.captions)+'</div>':'')+'</td>'
+          +'<td>'+(isContest?(e.rating?'<span class="rating">'+esc(e.rating)+'</span>':'<button class="btn xs gold" onclick="rateEvent(\''+e.id+'\')">Enter rating\u2026</button>'):'<span class="muted">'+fmtDate(e.date)+'</span>')+'</td>'
+          +'<td class="actions"><button class="btn xs ghost" onclick="editEvent(\''+e.id+'\')">Edit</button> '
+          +'<button class="btn xs danger" onclick="delEvent(\''+e.id+'\')">\u2715</button></td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+    html+='</div></div>';
+  }
+
+  /* solo & ensemble */
+  html+='<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Solo &amp; Ensemble</h3>'
+    +'<span class="hint">entries, ratings, medals</span>'
+    +'<span class="spacer"></span><button class="btn sm gold" onclick="addSNE()">+ Entry</button></div><div class="card-body tight">';
+  if(!S.soloEnsemble.length){
+    html+='<div class="card-body"><div class="muted">Log each solo or small ensemble with its rating \u2014 Division I medals stack up in the trophy case.</div></div>';
+  } else {
+    html+='<table class="tbl"><thead><tr><th>Performers</th><th>Piece</th><th>Rating</th><th></th></tr></thead><tbody>';
+    S.soloEnsemble.slice().sort((a,b)=>(a.rating||'Z').localeCompare(b.rating||'Z')).forEach(x=>{
+      html+='<tr><td>'+(x.musicianIds||[]).map(mid=>'<span class="chip blue" style="margin-right:4px">'+esc(musicianName(mid))+'</span>').join('')+'</td>'
+        +'<td><b>'+esc(x.piece)+'</b>'+(x.notes?'<div class="muted">'+esc(x.notes)+'</div>':'')+'</td>'
+        +'<td>'+(x.rating?'<span class="rating">'+esc(x.rating)+'</span>':'<span class="muted">\u2014</span>')+'</td>'
+        +'<td class="actions"><button class="btn xs ghost" onclick="editSNE(\''+x.id+'\')">Edit</button> '
+        +'<button class="btn xs danger" onclick="delSNE(\''+x.id+'\')">\u2715</button></td></tr>';
+    });
+    html+='</tbody></table>';
+  }
+  html+='</div></div>';
+
+  /* rehearsal log */
+  const rh=S.rehearsals.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  html+='<div class="card"><div class="card-head"><h3>Rehearsal log</h3>'
+    +'<span class="hint">sectionals, full ensemble, visual blocks</span>'
+    +'<span class="spacer"></span><button class="btn sm gold" onclick="addRehearsal()">+ Log rehearsal</button></div><div class="card-body tight">';
+  if(!rh.length){
+    html+='<div class="card-body"><div class="muted">A running record of the work \u2014 useful when someone asks what the band actually does all week.</div></div>';
+  } else {
+    html+='<table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Focus</th><th class="num">Hours</th><th></th></tr></thead><tbody>';
+    rh.slice(0,12).forEach(r=>{
+      html+='<tr><td>'+fmtDate(r.date)+'</td>'
+        +'<td><span class="chip blue">'+esc(r.type)+'</span></td>'
+        +'<td>'+(r.notes?esc(r.notes):'<span class="muted">\u2014</span>')+'</td>'
+        +'<td class="num">'+(r.hours||'\u2014')+'</td>'
+        +'<td class="actions"><button class="btn xs ghost" onclick="editRehearsal(\''+r.id+'\')">Edit</button> '
+        +'<button class="btn xs danger" onclick="delRehearsal(\''+r.id+'\')">\u2715</button></td></tr>';
+    });
+    html+='</tbody></table>';
+    if(rh.length>12)html+='<div class="card-body"><div class="muted">'+(rh.length-12)+' older sessions in the log.</div></div>';
+  }
+  html+='</div></div>';
+  return html;
+}
+function eventForm(e){
+  e=e||{type:'Football game'};
+  const typeOpts=EVENT_TYPES.map(t=>'<option'+(e.type===t?' selected':'')+'>'+t+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Event name</label><input id="f_ename" value="'+esc(e.name)+'" placeholder="Region Marching Assessment"></div>'
+    +'<div class="field"><label>Date</label><input id="f_edate" type="date" value="'+esc(e.date||'')+'"></div>'
+    +'<div class="field"><label>Type</label><select id="f_etype">'+typeOpts+'</select></div>'
+    +'<div class="field"><label>Location</label><input id="f_eloc" value="'+esc(e.location||'')+'"></div>'
+    +'<div class="field"><label>Call time</label><input id="f_ecall" value="'+esc(e.callTime||'')+'" placeholder="4:30 PM"></div>'
+    +'<div class="field full"><label>Notes / itinerary</label><textarea id="f_enotes">'+esc(e.notes)+'</textarea></div>'
+    +'</div>';
+}
+function addEvent(){
+  openModal('New event',eventForm(),function(){
+    const n=val('f_ename');if(!n){toast('Name it');return false;}
+    mutate(()=>S.events.push({id:uid(),name:n,date:val('f_edate'),type:val('f_etype'),
+      location:val('f_eloc'),callTime:val('f_ecall'),notes:val('f_enotes'),rating:'',captions:''}),'add event');
+    toast('On the calendar: '+n);
+  },'Add');
+}
+function editEvent(id){
+  const e=evtById(id);if(!e)return;
+  openModal('Edit event',eventForm(e),function(){
+    const n=val('f_ename');if(!n){toast('Name it');return false;}
+    mutate(()=>{e.name=n;e.date=val('f_edate');e.type=val('f_etype');
+      e.location=val('f_eloc');e.callTime=val('f_ecall');e.notes=val('f_enotes');},'edit event');
+    toast('Updated');
+  });
+}
+function rateEvent(id){
+  const e=evtById(id);if(!e)return;
+  const rOpts=RATINGS.map(r=>'<option'+(e.rating===r?' selected':'')+'>'+r+'</option>').join('');
+  openModal('Rating \u2014 '+e.name,
+    '<div class="fgrid">'
+    +'<div class="field"><label>Overall rating</label><select id="f_erating"><option value="">\u2014</option>'+rOpts+'</select></div>'
+    +'<div class="field full"><label>Captions / judge notes</label><input id="f_ecaptions" value="'+esc(e.captions||'')+'" placeholder="Outstanding Music \u00b7 Outstanding Percussion"></div>'
+    +'</div>',
+    function(){
+      mutate(()=>{e.rating=val('f_erating');e.captions=val('f_ecaptions');},'enter rating');
+      toast(e.rating?'Division '+e.rating+' \u2014 in the trophy case':'Rating saved');
+    },'Save rating');
+}
+function delEvent(id){
+  const e=evtById(id);if(!e)return;
+  openModal('Delete event','<p>Delete <b>'+esc(e.name)+'</b>?'+(S.setlists.some(sl=>sl.eventId===id)?' Programs pointed at it will lose the link.':'')+'</p>',function(){
+    mutate(()=>{
+      S.events=S.events.filter(x=>x.id!==id);
+      S.setlists.forEach(sl=>{ if(sl.eventId===id)sl.eventId=''; });
+      S.soloEnsemble.forEach(x=>{ if(x.eventId===id)x.eventId=''; });
+    },'delete event');
+    toast('Deleted');
+  },'Delete');
+}
+function sneForm(x){
+  x=x||{};
+  const checks=S.musicians.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(m=>'<label><input type="checkbox" name="sneWho" value="'+m.id+'"'+((x.musicianIds||[]).includes(m.id)?' checked':'')+'> '+esc(m.name)+'</label>').join('')
+    ||'<span class="muted">Add musicians first.</span>';
+  const rOpts='<option value="">\u2014</option>'+RATINGS.map(r=>'<option'+(x.rating===r?' selected':'')+'>'+r+'</option>').join('');
+  const evOpts='<option value="">\u2014</option>'+S.events.filter(e=>e.type==='Solo & Ensemble').map(e=>'<option value="'+e.id+'"'+(e.id===x.eventId?' selected':'')+'>'+esc(e.name)+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Piece</label><input id="f_snpiece" value="'+esc(x.piece)+'"></div>'
+    +'<div class="field"><label>Rating</label><select id="f_snrating">'+rOpts+'</select></div>'
+    +'<div class="field"><label>Festival</label><select id="f_snevent">'+evOpts+'</select></div>'
+    +'<div class="field full"><label>Performers</label><div class="checks">'+checks+'</div></div>'
+    +'<div class="field full"><label>Notes</label><input id="f_snnotes" value="'+esc(x.notes)+'"></div>'
+    +'</div>';
+}
+function addSNE(){
+  openModal('Solo &amp; Ensemble entry',sneForm(),function(){
+    const p=val('f_snpiece');if(!p){toast('What are they playing?');return false;}
+    const who=checkedVals('sneWho');
+    if(!who.length){toast('Who is performing?');return false;}
+    mutate(()=>S.soloEnsemble.push({id:uid(),piece:p,musicianIds:who,rating:val('f_snrating'),
+      eventId:val('f_snevent'),notes:val('f_snnotes')}),'add S&E entry');
+    toast('Entry logged');
+  },'Add');
+}
+function editSNE(id){
+  const x=S.soloEnsemble.find(s=>s.id===id);if(!x)return;
+  openModal('Edit entry',sneForm(x),function(){
+    const p=val('f_snpiece');if(!p){toast('What are they playing?');return false;}
+    const who=checkedVals('sneWho');
+    if(!who.length){toast('Who is performing?');return false;}
+    mutate(()=>{x.piece=p;x.musicianIds=who;x.rating=val('f_snrating');
+      x.eventId=val('f_snevent');x.notes=val('f_snnotes');},'edit S&E entry');
+    toast('Updated');
+  });
+}
+function delSNE(id){
+  mutate(()=>S.soloEnsemble=S.soloEnsemble.filter(x=>x.id!==id),'delete S&E entry');
+  toast('Entry removed');
+}
+function rehearsalForm(r){
+  r=r||{type:REHEARSAL_TYPES[0]};
+  const typeOpts=REHEARSAL_TYPES.map(t=>'<option'+(r.type===t?' selected':'')+'>'+t+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Date</label><input id="f_rdate" type="date" value="'+esc(r.date||todayISO())+'"></div>'
+    +'<div class="field"><label>Type</label><select id="f_rtype">'+typeOpts+'</select></div>'
+    +'<div class="field"><label>Hours</label><input id="f_rhours" type="number" step="0.5" min="0" value="'+(r.hours||'')+'"></div>'
+    +'<div class="field full"><label>Focus / notes</label><input id="f_rnotes" value="'+esc(r.notes)+'" placeholder="Closer drill sets 24\u201331; ballad balance"></div>'
+    +'</div>';
+}
+function addRehearsal(){
+  openModal('Log a rehearsal',rehearsalForm(),function(){
+    mutate(()=>S.rehearsals.push({id:uid(),date:val('f_rdate'),type:val('f_rtype'),
+      hours:num('f_rhours')||'',notes:val('f_rnotes')}),'log rehearsal');
+    toast('Rehearsal logged');
+  },'Log it');
+}
+function editRehearsal(id){
+  const r=S.rehearsals.find(x=>x.id===id);if(!r)return;
+  openModal('Edit rehearsal',rehearsalForm(r),function(){
+    mutate(()=>{r.date=val('f_rdate');r.type=val('f_rtype');r.hours=num('f_rhours')||'';r.notes=val('f_rnotes');},'edit rehearsal');
+    toast('Updated');
+  });
+}
+function delRehearsal(id){
+  mutate(()=>S.rehearsals=S.rehearsals.filter(x=>x.id!==id),'delete rehearsal');
+  toast('Removed');
+}
+
+/* ============================================================
+   DATA — engine surface, rollover, staff sync
+   ============================================================ */
+function renderData(){
+  const modeTxt = ENGINE.mode==='idb' ? 'Saving on this device, with a built-in second safety copy'
+    : ENGINE.mode==='local' ? 'Saving on this device (limited mode \u2014 download backups often)'
+    : 'Preview only \u2014 nothing is being saved in this window';
+  let html='<div class="pt"><h2>Data</h2>'
+    +'<span class="hint">Bomber Band Command v'+BB_VERSION+' \u2014 single file, offline, everything stays on this device.</span></div>';
+
+  html+='<div class="grid cols-2" style="align-items:start">';
+  html+='<div>';
+  html+='<div class="card"><div class="card-head"><h3>Backup &amp; transfer</h3></div><div class="card-body">'
+    +'<p class="muted" style="margin-bottom:6px">'+modeTxt+'.</p>'
+    +'<p class="muted" style="margin-bottom:10px">One exported file brings <b>everything</b> back \u2014 this machine or any other. Exports stay readable even when the lock is on.</p>'
+    +'<div class="btn-row">'
+    +'<button class="btn gold" onclick="exportJSON()">Export backup (.json)</button>'
+    +'<button class="btn ghost" onclick="document.getElementById(\'importFile\').click()">Import backup</button>'
+    +'<input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">'
+    +'</div><hr class="rule"><div class="btn-row">'
+    +'<button class="btn ghost" onclick="loadSample()">Load sample program</button>'
+    +'<button class="btn danger" onclick="wipeAll()">Erase everything</button></div>'
+    +'<hr class="rule"><div class="btn-row">'
+    +'<button class="btn sm ghost" onclick="undoLast()">\u21b6 Undo last change</button>'
+    +'<span class="muted">Ctrl+Z / \u2318Z \u2014 25 steps, Shift adds redo.</span></div></div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Program</h3></div><div class="card-body">'
+    +'<div class="fgrid">'
+    +'<div class="field"><label>Band name</label><input id="f_bandname" value="'+esc(S.settings.bandName)+'"></div>'
+    +'<div class="field"><label>School year</label><input id="f_schoolyear" value="'+esc(S.settings.schoolYear)+'" placeholder="2026\u201327"></div>'
+    +'</div><div class="sp8"></div>'
+    +'<button class="btn sm" onclick="saveBandSettings()">Save</button>'
+    +'</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Year-end rollover</h3>'
+    +'<span class="hint">seniors graduate, the music stays</span></div><div class="card-body">'
+    +'<p class="muted" style="margin-bottom:10px">One guided step: snapshot everything, bank this year\u2019s ratings and medals into the trophy case forever, graduate seniors (their instruments and uniforms check themselves back in), advance grades, archive performed programs, and clear the calendar for the new year. The library and inventory carry on untouched.</p>'
+    +'<button class="btn" onclick="openRollover()">Start the new year\u2026</button>'
+    +'</div></div>';
+  html+='</div>';
+
+  /* right */
+  html+='<div>';
+  html+='<div class="card"><div class="card-head"><h3>Security</h3>'
+    +(ENGINE.enc.on?'<span class="chip ok">locked</span>':'<span class="hint">rosters and serial numbers deserve a lock</span>')+'</div><div class="card-body">';
+  if(!subtleOK()){
+    html+='<p class="muted">Encryption isn\u2019t available in this browser context.</p>';
+  } else if(!ENGINE.enc.on){
+    html+='<p class="muted" style="margin-bottom:10px">Optional: add a passphrase and everything this tool keeps on this device \u2014 rosters, inventory serial numbers, the library, snapshots, the live backup file \u2014 gets scrambled with the same grade of encryption banks use. <b>There is no reset if you forget it</b>; exported backups stay readable and are your safety net.</p>'
+      +'<button class="btn" onclick="openPassModal(\'set\')">Set a passphrase\u2026</button>';
+  } else {
+    html+='<p class="muted" style="margin-bottom:10px"><b style="color:var(--ok)">Locked.</b> Data on this device opens only with your passphrase.</p>'
+      +'<div class="btn-row"><button class="btn sm ghost" onclick="openPassModal(\'change\')">Change passphrase</button>'
+      +'<button class="btn sm ghost" onclick="openPassModal(\'remove\')">Remove the lock</button>'
+      +'<button class="btn sm" onclick="lockNow()">Lock now</button></div>'
+      +'<div class="field" style="margin-top:12px;max-width:240px"><label>Auto-lock after inactivity</label>'
+      +'<select onchange="S.settings.autolockMin=parseInt(this.value)||0;save();startAutoLock()">'
+      +[[0,'Never'],[5,'5 minutes'],[15,'15 minutes'],[45,'45 minutes']].map(([v,l])=>'<option value="'+v+'" '+(((S.settings&&S.settings.autolockMin)||0)===v?'selected':'')+'>'+l+'</option>').join('')
+      +'</select></div>';
+  }
+  html+='</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Live backup file</h3>'
+    +(ENGINE.fsHandle?'<span class="chip ok" id="fsstate">connected</span>':'<span class="hint">Chrome / Edge</span>')+'</div><div class="card-body">';
+  if(!fsSupported()){
+    html+='<p class="muted">This browser can\u2019t connect a live file \u2014 use Export backup instead.</p>';
+  } else {
+    html+='<p class="muted" style="margin-bottom:10px">Connect a file and the program rewrites it automatically as you work \u2014 a real-time backup that survives anything that happens to this browser.</p>'
+      +'<div class="btn-row">'
+      +(ENGINE.fsHandle
+        ? '<button class="btn sm" onclick="fsWriteNow().then(function(ok){toast(ok?\'Backup file updated.\':\'Couldn\u2019t write \u2014 tap Reconnect.\');render()})">Update it now</button>'
+          +'<button class="btn sm ghost" onclick="fsReauth()">Reconnect</button>'
+          +'<button class="btn sm ghost" onclick="fsDisconnect()">Disconnect</button>'
+        : '<button class="btn" onclick="fsConnect()">Connect a backup file\u2026</button>')
+      +'</div>'
+      +(ENGINE.fsLastWrite?'<p class="muted" style="margin-top:8px">Last written '+esc(new Date(ENGINE.fsLastWrite).toLocaleTimeString())+'</p>':'');
+  }
+  html+='</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Directors &amp; assistants sync</h3>'
+    +'<span class="hint">one shared file, whole staff</span></div><div class="card-body">'
+    +'<p class="muted" style="margin-bottom:10px">Put the live backup file on a shared drive. The head director connects it and every change writes there automatically. An assistant opens their own copy of this tool, connects the <b>same file</b>, and pulls the latest before working.</p>'
+    +'<div class="btn-row">'
+    +(fsSupported()
+      ?(ENGINE.fsHandle
+        ?'<button class="btn gold" onclick="syncFromShared()">Pull latest from the shared file</button>'
+        :'<span class="muted">Connect the shared file above first.</span>')
+      :'<span class="muted">This browser can\u2019t connect files \u2014 trade exports instead.</span>')
+    +'</div>'
+    +'<p class="muted" style="margin-top:8px">Not simultaneous editing \u2014 a relay: pull latest, work, changes write back automatically. The stale-tab guard prevents silent overwrites.</p>'
+    +'</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Snapshots</h3><span class="hint">automatic daily restore points</span>'
+    +'<span class="spacer"></span><button class="btn sm ghost" onclick="makeSnapshot(\'manual\').then(function(ok){if(ok)toast(\'Snapshot saved.\');fillSnapList()})">Snapshot now</button></div>'
+    +'<div class="card-body"><div id="snaplist" class="muted">Loading restore points\u2026</div></div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>At a glance</h3></div><div class="card-body">'
+    +'<div class="muted">'+S.musicians.length+' musicians \u00b7 '+S.instruments.length+' instruments \u00b7 '+S.uniforms.length+' uniform pieces \u00b7 '
+    +S.library.length+' titles \u00b7 '+S.setlists.length+' programs \u00b7 '+S.events.length+' events \u00b7 '
+    +S.soloEnsemble.length+' S&amp;E entries \u00b7 '+S.rehearsals.length+' rehearsals</div></div></div>';
+  html+='</div>';
+
+  html+='</div>';
+  setTimeout(fillSnapList,30);
+  return html;
+}
+function saveBandSettings(){
+  mutate(()=>{
+    S.settings.bandName=val('f_bandname')||'Bomber Band';
+    S.settings.schoolYear=val('f_schoolyear');
+  },'program settings');
+  toast('Program settings saved');
+}
+function openRollover(){
+  const seniors=S.musicians.filter(m=>String(m.grade)==='12');
+  const rt=ratingsThisYear(),medals=sneMedals();
+  openModal('Start the new year',
+    '<div class="fgrid">'
+    +'<div class="field full"><label>New school year</label><input id="f_ronew" value="" placeholder="2027\u201328"></div>'
+    +'</div><hr class="rule">'
+    +'<p class="muted" style="margin-bottom:10px">This will: bank <b>'+rt.length+'</b> contest rating'+(rt.length===1?'':'s')+' and <b>'+medals.length+'</b> Division I medal'+(medals.length===1?'':'s')+' into the trophy case \u00b7 graduate <b>'+seniors.length+'</b> senior'+(seniors.length===1?'':'s')+' and auto-check-in their gear \u00b7 advance every grade \u00b7 archive performed programs \u00b7 clear events, S&amp;E entries, and the rehearsal log. The library, instruments, and uniforms carry forward.</p>'
+    +'<p class="muted">A full snapshot is taken first, and one Ctrl+Z brings the whole year back.</p>',
+    function(){
+      const ny=val('f_ronew');if(!ny){toast('Name the new year');return false;}
+      (async()=>{await makeSnapshot('pre-rollover');})();
+      snapUndo('start new year');
+      const yr=S.settings.schoolYear||'This year';
+      ratingsThisYear().forEach(r=>{
+        S.archivedHonors.push({id:uid(),year:yr,label:'Division '+r.rating+' \u2014 '+r.name+(r.captions?' ('+r.captions+')':'')});
+      });
+      const md=sneMedals().length;
+      if(md)S.archivedHonors.push({id:uid(),year:yr,label:md+' Division I medal'+(md===1?'':'s')+' \u2014 Solo & Ensemble'});
+      const seniorIds=S.musicians.filter(m=>String(m.grade)==='12').map(m=>m.id);
+      S.instruments.forEach(i=>{ if(seniorIds.includes(i.holderId)){ i.history.push({studentId:i.holderId,out:i.checkoutDate||'',back:todayISO()}); i.holderId='';i.checkoutDate=''; } });
+      S.uniforms.forEach(u=>{ if(seniorIds.includes(u.holderId)){ u.holderId='';u.checkoutDate=''; } });
+      S.musicians=S.musicians.filter(m=>!seniorIds.includes(m.id));
+      S.musicians.forEach(m=>{ const g=parseInt(m.grade); if(g>=9&&g<12)m.grade=String(g+1); });
+      S.soloEnsemble=[];
+      S.events=[];
+      S.rehearsals=[];
+      S.setlists.forEach(sl=>{ if(sl.status==='Performed')sl.status='Archived'; sl.eventId=''; });
+      S.settings.schoolYear=ny;
+      save();render();
+      toast(ny+' begins. '+(seniorIds.length?seniorIds.length+' seniors graduated, gear checked in. ':'')+'The trophy case remembers.');
+    },'Start the year');
+}
+async function syncFromShared(){
+  if(!ENGINE.fsHandle){toast('Connect the shared file first.');return;}
+  let text;
+  try{
+    const file=await ENGINE.fsHandle.getFile();
+    text=await file.text();
+  }catch(e){toast('Couldn\u2019t read the shared file \u2014 tap Reconnect under Live backup.');return;}
+  if(!text||!text.trim()){toast('The shared file is empty \u2014 nothing to pull yet.');return;}
+  handleImportText(text);
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='bomber-band-backup-'+todayISO()+'.json';a.click();URL.revokeObjectURL(a.href);
+  toast(ENGINE.enc.on?'Backup exported \u2014 this file is readable, store it safely.':'Backup exported');
+}
+function importJSON(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(){ handleImportText(String(reader.result)); input.value=''; };
+  reader.readAsText(file);
+}
+function handleImportText(text){
+  let p; try{ p=JSON.parse(text); }catch(e){ toast("That file isn't a band backup"); return; }
+  if(p && p.fmt===1 && p.app==='bomberBand'){
+    if(p.enc){
+      if(!subtleOK()){ toast('That backup is encrypted and this browser can\u2019t decrypt it.'); return; }
+      openModal('Encrypted backup',
+        '<p class="muted" style="margin-bottom:12px">This backup is locked. Enter the passphrase it was made with.</p>'
+        +'<div class="field"><label>Passphrase</label><input type="password" id="imp_pass" autocomplete="current-password"></div>',
+        function(){
+          (async ()=>{
+            try{
+              const key=await deriveKey(val('imp_pass'),b642ab(p.salt),p.iter||600000);
+              const json=await decEnv(p,key);
+              closeModal(); confirmRestore(json);
+            }catch(e){ toast("That passphrase doesn't open this backup."); }
+          })();
+          return false;
+        },'Unlock');
+      return;
+    }
+    confirmRestore(p.data);
+    return;
+  }
+  if(p && p.v===1 && Array.isArray(p.musicians)){ confirmRestore(text); return; }
+  toast("That file isn't a band backup");
+}
+function confirmRestore(json){
+  openModal('Restore backup','<p>Replace everything currently here with this backup? A snapshot of the current data is taken first.</p>',function(){
+    (async ()=>{ await makeSnapshot('pre-import'); })();
+    snapUndo('restore backup');
+    S=migrate(JSON.parse(json));
+    save();render();toast('Backup restored');
+  },'Restore');
+}
+function wipeAll(){
+  openModal('Erase everything','<p>Delete everything \u2014 the roster, inventory, the library, programs, events, honors, snapshots, the live-backup connection? This cannot be undone unless you exported a backup.</p>',function(){
+    (async ()=>{
+      S=defaultState();
+      UNDO.stack.length=0; UNDO.redo.length=0;
+      ENGINE.enc={on:false,key:null,saltB64:null,iter:600000};
+      ENGINE.fsHandle=null; ENGINE.lastSnapDay=null; ENGINE.rev=0;
+      try{ localStorage.removeItem(LS_KEY); }catch(e){}
+      await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+      for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+      save();render();toast('Everything erased');
+    })();
+  },'Erase it all');
+}
+
+/* ============================================================
+   SAMPLE PROGRAM
+   ============================================================ */
+function loadSample(){
+  if(S.musicians.length||S.library.length){
+    openModal('Load sample data','<p>This adds a sample program alongside your existing data. Continue?</p>',function(){
+      _loadSampleData();
+    },'Load sample');
+    return;
+  }
+  _loadSampleData();
+}
+function _loadSampleData(){
+  const mk=k=>'smp_'+k;
+  mutate(()=>{
+    const ms=[
+      [mk('ava'),'Ava Richmond','12','Woodwinds','Flute','1st'],
+      [mk('ben'),'Ben Fisher','11','Woodwinds','Clarinet','1st'],
+      [mk('cara'),'Cara Diaz','10','Woodwinds','Alto Sax','2nd'],
+      [mk('dre'),'Dre Wilson','9','Woodwinds','Clarinet','3rd'],
+      [mk('emma'),'Emma Stone','12','Brass','Trumpet','1st'],
+      [mk('finn'),'Finn Ortega','11','Brass','Trumpet','2nd'],
+      [mk('gus'),'Gus Palmer','10','Brass','Trombone','1st'],
+      [mk('hana'),'Hana Cho','11','Brass','French Horn','1st'],
+      [mk('ivan'),'Ivan Petrov','12','Brass','Sousaphone',''],
+      [mk('jill'),'Jill Marsh','10','Percussion','Snare',''],
+      [mk('kai'),'Kai Nguyen','9','Percussion','Bass Drum',''],
+      [mk('lena'),'Lena Ford','11','Percussion','Marimba',''],
+      [mk('mia'),'Mia Torres','12','Color Guard','Rifle','Captain'],
+      [mk('nia'),'Nia Brooks','10','Color Guard','Flag','']
+    ];
+    ms.forEach(([id,name,grade,section,instrument,chair])=>{
+      if(!S.musicians.some(m=>m.id===id))S.musicians.push({id,name,grade,section,instrument,chair,notes:''});
+    });
+
+    const inst=[
+      ['Sousaphone','King 2350','K2350-8841','Fair',mk('ivan'),'2026-08-05','Dent in bell from 2024 \u2014 plays fine'],
+      ['Bass Clarinet','Yamaha YCL-221','Y221-0392','Good',mk('dre'),'2026-08-10',''],
+      ['French Horn','Conn 8D','C8D-5517','In repair','','','Stuck rotor \u2014 at Melhart\u2019s since 8/12'],
+      ['Marimba','Musser M300','M300-2201','Good','','','Band room, stage left'],
+      ['Trumpet','Bach TR300','B300-7742','Excellent','','','Loaner pool'],
+      ['Trombone','King 606','K606-1180','Good','','','Loaner pool'],
+      ['Flute','Gemeinhardt 2SP','G2SP-9923','Poor','','','Pads worn \u2014 retire or overhaul?'],
+      ['Tuba','Yamaha YBB-105','Y105-4408','Good','','','Concert only \u2014 stays in the room']
+    ];
+    inst.forEach(([type,brand,serial,condition,holderId,checkoutDate,notes])=>{
+      if(!S.instruments.some(i=>i.serial===serial))
+        S.instruments.push({id:uid(),type,brand,serial,condition,holderId,checkoutDate,notes,history:[]});
+    });
+
+    const unis=[
+      ['Jacket','12','40R','Good',mk('emma')],
+      ['Bibbers/Pants','12','34','Good',mk('emma')],
+      ['Shako','12','M','Good',mk('emma')],
+      ['Jacket','27','38R','Fair',mk('gus')],
+      ['Jacket','31','42L','Excellent',''],
+      ['Guard costume','G4','M','Good',mk('mia')]
+    ];
+    unis.forEach(([type,number,size,condition,holderId])=>{
+      if(!S.uniforms.some(u=>u.type===type&&u.number===number))
+        S.uniforms.push({id:uid(),type,number,size,condition,holderId,checkoutDate:holderId?'2026-08-05':'',notes:''});
+    });
+
+    const lib=[
+      [mk('l1'),'First Suite in E-flat','Gustav Holst','','Concert',4,'Cabinet 1, drawer A',24],
+      [mk('l2'),'The Stars and Stripes Forever','John Philip Sousa','','Concert',4,'Cabinet 1, drawer B',30],
+      [mk('l3'),'Sleigh Ride','Leroy Anderson','','Concert',3,'Cabinet 2, drawer A',28],
+      [mk('l4'),'Gravity \u2014 Mvt. 1: Falling','','B. Keel','Marching',3.5,'Show box 2026',40],
+      [mk('l5'),'Gravity \u2014 Mvt. 2: Weightless','','B. Keel','Marching',3.5,'Show box 2026',40],
+      [mk('l6'),'Gravity \u2014 Mvt. 3: Impact','','B. Keel','Marching',4,'Show box 2026',40],
+      [mk('l7'),'Bomber Fight Song','','Trad.','Pep',2,'Flip folders',60],
+      [mk('l8'),'Land of a Thousand Dances','','Pep arr.','Pep',2.5,'Flip folders',55]
+    ];
+    lib.forEach(([id,title,composer,arranger,type,grade,location,copies])=>{
+      if(!S.library.some(x=>x.id===id))
+        S.library.push({id,title,composer,arranger,type,grade,location,copies,notes:''});
+    });
+
+    const evs=[
+      [mk('e1'),'Home opener vs. Harrison','2026-08-28','Football game','Bomber Stadium','5:45 PM',''],
+      [mk('e2'),'Away @ Jonesboro','2026-09-11','Football game','Jonesboro','3:30 PM','Buses at 3:15 sharp'],
+      [mk('e3'),'Region Marching Assessment','2026-10-13','Marching assessment','Batesville','TBA','Prelim time posted in Oct'],
+      [mk('e4'),'Veterans Day Parade','2026-11-11','Parade','Downtown','9:00 AM',''],
+      [mk('e5'),'Winter Concert','2026-12-15','Concert','MHHS Auditorium','6:00 PM','']
+    ];
+    evs.forEach(([id,name,date,type,location,callTime,notes])=>{
+      if(!S.events.some(e=>e.id===id))
+        S.events.push({id,name,date,type,location,callTime,notes,rating:'',captions:''});
+    });
+
+    const sls=[
+      [mk('s1'),'Fall Show 2026: \u201cGravity\u201d','Rehearsing',mk('e3'),[
+        [mk('l4'),'Ready','Opener sets clean through 24'],
+        [mk('l5'),'Polishing','Ballad balance \u2014 horns over-blowing'],
+        [mk('l6'),'Learning','Closer drill installed, music at half tempo']
+      ]],
+      [mk('s2'),'Winter Concert 2026','Planning',mk('e5'),[
+        [mk('l1'),'Learning',''],
+        [mk('l3'),'Not started','Pull after Thanksgiving'],
+        [mk('l2'),'Polishing','Piccolo solo assigned to Ava']
+      ]]
+    ];
+    sls.forEach(([id,name,status,eventId,pieces])=>{
+      if(!S.setlists.some(x=>x.id===id))
+        S.setlists.push({id,name,status,eventId,notes:'',pieces:pieces.map(([musicId,pstatus,pnotes])=>({musicId,title:'',status:pstatus,notes:pnotes}))});
+    });
+
+    if(!S.archivedHonors.length){
+      S.archivedHonors.push({id:uid(),year:'2025\u201326',label:'Division I \u2014 Region Marching Assessment'});
+      S.archivedHonors.push({id:uid(),year:'2025\u201326',label:'Division II \u2014 Concert Assessment'});
+      S.archivedHonors.push({id:uid(),year:'2024\u201325',label:'Division I \u2014 Region Marching Assessment (Outstanding Percussion)'});
+    }
+
+    const rhs=[
+      ['2026-08-11','Full ensemble',2,'Camp block \u2014 Mvt. 1 sets 1\u201312'],
+      ['2026-08-13','Sectional \u2014 Brass',1,'Ballad chorales'],
+      ['2026-08-14','Visual rehearsal',1.5,'Opener reset, dress the forms']
+    ];
+    rhs.forEach(([date,type,hours,notes])=>{
+      if(!S.rehearsals.some(r=>r.date===date&&r.type===type))
+        S.rehearsals.push({id:uid(),date,type,hours,notes});
+    });
+
+    if(!S.settings.schoolYear)S.settings.schoolYear='2026\u201327';
+    migrate(S);
+  },'load sample program');
+
+  setTab('dashboard');
+  toast('Sample program loaded \u2014 14 musicians, a real fall show, ready to explore');
+}
+</script>
+</body>
+</html>

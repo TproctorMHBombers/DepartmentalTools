@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bomber Command — MHHS Robotics Competition Suite</title>
+<style>
+:root{
+  --navy:#0D2A5C;--navy-deep:#071B3F;--blue:#1E4FA3;--blue-soft:#EAF0FB;
+  --gold:#FDB913;--gold-deep:#D99A00;--gold-soft:#FFF3D0;
+  --paper:#F5F7FB;--card:#FFFFFF;--line:#D9E0EE;
+  --ink:#17233B;--ink-soft:#5A6780;
+  --ok:#2E7D32;--warn:#B26A00;--bad:#C62828;
+  --radius:10px;--shadow:0 1px 3px rgba(13,42,92,.10),0 4px 14px rgba(13,42,92,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--paper);color:var(--ink);font-size:15px;line-height:1.45}
+
+header.mast{background:linear-gradient(180deg,var(--navy),var(--navy-deep));color:#fff;
+  border-top:3px solid var(--gold);position:relative}
+header.mast::after{content:"";display:block;height:0;border-bottom:1px solid var(--gold);
+  box-shadow:0 3px 0 var(--navy-deep),0 4px 0 var(--gold)}
+.mast-in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mast-logo{height:52px;width:auto;flex:0 0 auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.mast-t h1{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:24px}
+.mast-t .sub{font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--gold);margin-top:2px}
+.mast-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mast-r select{background:var(--navy-deep);color:#fff;border:1px solid rgba(253,185,19,.55);
+  border-radius:8px;padding:8px 10px;font-size:14px;max-width:230px}
+
+nav.tabs{background:var(--navy-deep);border-bottom:1px solid rgba(253,185,19,.35)}
+.tabs-in{max-width:1200px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:thin}
+.tab{appearance:none;background:none;border:none;color:#C7D2E8;cursor:pointer;
+  padding:12px 16px;font-size:13.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap;
+  border-bottom:3px solid transparent;transition:color .15s,border-color .15s}
+.tab:hover{color:#fff}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+main#app{max-width:1200px;margin:0 auto;padding:22px 20px 80px}
+.pt{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.pt h2{font-family:Georgia,serif;font-size:22px;color:var(--navy)}
+.pt .hint{font-size:13px;color:var(--ink-soft)}
+.grid{display:grid;gap:16px}
+.cols-2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.cols-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.cols-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.card-head h3{font-size:15px;color:var(--navy);font-weight:700}
+.card-head .spacer{flex:1}
+.card-body{padding:14px 16px}
+.card-body.tight{padding:0}
+
+.btn{appearance:none;border:none;cursor:pointer;border-radius:8px;background:var(--navy);color:#fff;
+  font-weight:600;font-size:13.5px;padding:9px 14px;transition:background .15s,transform .05s;
+  display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--blue)}.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.gold{background:var(--gold);color:var(--navy-deep)}.btn.gold:hover{background:var(--gold-deep);color:#fff}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}.btn.ghost:hover{background:var(--blue-soft)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid #F1C1C1}.btn.danger:hover{background:#FDECEC}
+.btn.sm{padding:5px 9px;font-size:12.5px;border-radius:7px}
+.btn.xs{padding:2px 7px;font-size:11.5px;border-radius:6px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ink-soft);padding:10px 12px;border-bottom:2px solid var(--line);background:#FAFBFE}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--blue-soft)}
+.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .actions{white-space:nowrap;text-align:right}
+
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;
+  letter-spacing:.02em;border:1px solid transparent}
+.chip.blue{background:var(--blue-soft);color:var(--blue);border-color:#C4D4F2}
+.chip.gold{background:var(--gold-soft);color:var(--gold-deep);border-color:#F2DBA0}
+.chip.ok{background:#E7F3E8;color:var(--ok);border-color:#C7E2C9}
+.chip.warn{background:#FCF1DF;color:var(--warn);border-color:#F0D9B0}
+.chip.bad{background:#FDECEC;color:var(--bad);border-color:#F1C1C1}
+.chip.neutral{background:#EEF1F7;color:var(--ink-soft);border-color:var(--line)}
+.chip.navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy)}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:9px 10px;
+  font-size:14px;font-family:inherit;background:#fff;color:var(--ink);width:100%}
+.field textarea{min-height:70px;resize:vertical}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{
+  outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold-deep)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;
+  border:1px solid var(--line);border-radius:8px;padding:10px;max-height:220px;overflow:auto;background:#fff}
+.checks label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;
+  text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}
+.checks input[type=checkbox]{width:auto}
+
+.overlay{position:fixed;inset:0;background:rgba(7,27,63,.55);display:none;
+  align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:50;overflow:auto}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:680px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.modal-head{background:var(--navy);color:#fff;padding:13px 18px;display:flex;align-items:center}
+.modal-head h3{font-family:Georgia,serif;font-size:17px;font-weight:700}
+.modal-head button{margin-left:auto;background:none;border:none;color:var(--gold);font-size:20px;cursor:pointer;line-height:1}
+.modal-body{padding:18px}
+.modal-foot{padding:13px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FAFBFE}
+
+#toast{position:fixed;bottom:18px;right:18px;background:var(--navy-deep);color:#fff;
+  border-left:4px solid var(--gold);border-radius:8px;padding:11px 16px;font-size:13.5px;
+  box-shadow:var(--shadow);opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:90;max-width:320px}
+#toast.show{opacity:1;transform:none}
+
+.empty{border:2px dashed var(--line);border-radius:var(--radius);padding:30px 20px;text-align:center;color:var(--ink-soft)}
+.empty .big{font-family:Georgia,serif;font-style:italic;font-size:17px;color:var(--navy);margin-bottom:6px}
+.stat{display:flex;flex-direction:column;gap:2px;padding:14px 16px}
+.stat .n{font-family:Georgia,serif;font-size:30px;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat .l{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
+.onboard{max-width:640px;margin:8vh auto;text-align:center}
+.onboard h2{font-family:Georgia,serif;font-style:italic;font-size:30px;color:var(--navy);margin-bottom:10px}
+.onboard p{color:var(--ink-soft);margin-bottom:8px}
+
+.bar{height:9px;background:#E8ECF5;border-radius:999px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:999px}
+
+.pb{font-family:Georgia,serif;font-size:28px;color:var(--navy);font-weight:700;padding:6px 0}
+.muted{color:var(--ink-soft);font-size:13px}
+.sp8{height:8px}.sp16{height:16px}
+hr.rule{border:none;border-top:1px solid var(--line);margin:12px 0}
+
+@media(max-width:640px){
+  .mast-in{padding:10px 14px}.mast-t h1{font-size:19px}
+  .mast-r{margin-left:0;width:100%}
+  main#app{padding:16px 12px 80px}
+  .tbl{font-size:13px}.tbl th,.tbl td{padding:7px 8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.stalebar{position:fixed;top:0;left:0;right:0;z-index:120;background:var(--gold);color:var(--navy-deep);font-weight:700;font-size:13.5px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);flex-wrap:wrap}
+.stalebar[hidden]{display:none}
+.lockwrap{position:fixed;inset:0;z-index:150;background:linear-gradient(180deg,var(--navy),var(--navy-deep));display:flex;align-items:center;justify-content:center;padding:20px}
+.lockwrap[hidden]{display:none}
+.lockcard{background:#fff;border-radius:14px;max-width:400px;width:100%;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
+.lockmark{font-size:10px;text-transform:uppercase;letter-spacing:.24em;color:var(--gold-deep);margin-bottom:8px}
+.lockcard h2{font-family:Georgia,serif;font-size:22px;color:var(--navy);margin-bottom:6px}
+.lockcard p{margin-bottom:14px}
+.lockcard input{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font-size:15px;margin-bottom:10px;text-align:center}
+.lockcard input:focus-visible{outline:2px solid var(--gold)}
+.lockerr{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.lockfoot{margin-top:14px;font-size:12px;color:var(--ink-soft);line-height:1.5}
+.lockfoot a{color:var(--bad)}
+.snaprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.snaprow:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+
+<header class="mast"><div class="mast-in">
+  <img class="mast-logo" src="https://5starassets.blob.core.windows.net/athleticsites/502/993/images/5e8dc64f-2582-454e-83ca-8a76ef63168f.png" alt="MHHS Bombers" onerror="this.style.display='none'">
+  <div class="mast-t"><h1>Bomber Command</h1><div class="sub">Mountain Home Robotics · Competition Suite</div></div>
+  <div class="mast-r">
+    <span id="saveChip" style="font-size:12px;color:#C7D2E8" aria-live="polite"></span>
+    <select id="seasonSel" aria-label="Season" onchange="switchSeason(this.value)"></select>
+    <button class="btn gold sm" onclick="addSeason()">+ Season</button>
+  </div>
+</div></header>
+
+<nav class="tabs"><div class="tabs-in" id="tabBar"></div></nav>
+<main id="app"></main>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-head"><h3 id="modalTitle">Edit</h3><button onclick="closeModal()" aria-label="Close">&times;</button></div>
+  <div class="modal-body" id="modalBody"></div>
+  <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn gold" id="modalSaveBtn" onclick="_ms()">Save</button></div>
+</div></div>
+<div id="toast" role="status"></div>
+<div id="staleBar" class="stalebar" hidden>Another tab updated this data. <button class="btn sm gold" onclick="location.reload()">Reload &amp; sync</button></div>
+<div id="lockScreen" class="lockwrap" hidden><div class="lockcard">
+<div class="lockmark">Bomber Robotics Command</div><h2>This data is locked.</h2>
+<p class="muted">Enter the passphrase to open it.</p>
+<input type="password" id="lock_pass" autocomplete="current-password" placeholder="Passphrase" onkeydown="if(event.key==='Enter')unlockTry()">
+<button class="btn gold" style="width:100%;justify-content:center" onclick="unlockTry()">Unlock</button>
+<div id="lock_err" class="lockerr" aria-live="polite"></div>
+<div class="lockfoot">Forgot it? There is no reset.<br><a href="#" onclick="lockEraseReveal();return false">Erase everything&hellip;</a>
+<div id="lock_erase2" hidden style="margin-top:8px"><button class="btn sm danger" style="margin-top:6px" onclick="lockEraseAll()">Yes — erase it all</button></div></div>
+</div></div>
+
+<script>
+'use strict';
+const LS_KEY='bomberRobotics.v1';
+
+function defaultState(){
+  return {v:1,activeSeasonId:null,seasons:[],students:[],teams:[],events:[],results:[],skills:[],buildLog:[],scouting:[],inventory:[],practices:[]};
+}
+let S=defaultState(),tab='dashboard';
+
+const RC_VERSION = '2.2.0';
+
+function migrate(s){
+  if(!s.seasons) s.seasons = [];
+  if(!s.scouting) s.scouting = [];
+  if(!s.inventory) s.inventory = [];
+  if(!s.practices) s.practices = [];
+  (s.buildLog||[]).forEach(e=>{ if(!e.contributors) e.contributors=[]; });
+  if(!s.students) s.students = [];
+  if(!s.teams) s.teams = [];
+  if(!s.events) s.events = [];
+  if(!s.results) s.results = [];
+  if(!s.skills) s.skills = [];
+  if(!s.buildLog) s.buildLog = [];
+  if(!s.settings) s.settings = {};
+  if(!s.settings.flags) s.settings.flags = {};
+  if(s.settings.autolockMin == null) s.settings.autolockMin = 0;
+  s.v = 1;
+  return s;
+}
+
+/* ============================================================
+   DATA ENGINE v2 — IndexedDB primary + localStorage mirror,
+   revision-guarded multi-tab, daily snapshots, live backup file,
+   25-step undo, opt-in AES-GCM encryption. Same LS key: plain
+   v1 data adopts in place on first load.
+   ============================================================ */
+const ENGINE = {
+  mode:'mem', rev:0, stale:false,
+  enc:{ on:false, key:null, saltB64:null, iter:600000 },
+  pendingEnv:null, fsHandle:null, fsLastWrite:0, fsTimer:null,
+  lastSnapDay:null, lockTimer:null, idb:null
+};
+const UNDO = { stack:[], redo:[], MAX:25 };
+let SAVE_seq = 0;
+
+function djb2(str){ let h=5381; for(let i=0;i<str.length;i++){ h=((h<<5)+h+str.charCodeAt(i))>>>0; } return h; }
+function ab2b64(buf){ const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
+function b642ab(b64){ const s=atob(b64); const b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; }
+function subtleOK(){ try { return !!(window.crypto && crypto.subtle); } catch(e){ return false; } }
+
+function idbOpen(){
+  return new Promise((res)=>{
+    if(!window.indexedDB) return res(null);
+    let done=false;
+    const req=indexedDB.open('bomberRoboticsCommand',1);
+    req.onupgradeneeded=()=>{ const db=req.result;
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if(!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots',{keyPath:'ts'});
+      if(!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
+    };
+    req.onsuccess=()=>{ if(!done){done=true;res(req.result);} };
+    req.onerror=req.onblocked=()=>{ if(!done){done=true;res(null);} };
+    setTimeout(()=>{ if(!done){done=true;res(null);} },2500);
+  });
+}
+function idbGet(store,key){ return new Promise(res=>{ if(!ENGINE.idb)return res(null);
+  try{ const t=ENGINE.idb.transaction(store,'readonly').objectStore(store).get(key);
+    t.onsuccess=()=>res(t.result==null?null:t.result); t.onerror=()=>res(null);
+  }catch(e){res(null);} }); }
+function idbPut(store,key,val){ return new Promise(res=>{ if(!ENGINE.idb)return res(false);
+  try{ const os=ENGINE.idb.transaction(store,'readwrite').objectStore(store);
+    const t=os.keyPath?os.put(val):os.put(val,key);
+    t.onsuccess=()=>res(true); t.onerror=()=>res(false);
+  }catch(e){res(false);} }); }
+function idbDel(store,key){ return new Promise(res=>{ if(!ENGINE.idb)return res(false);
+  try{ const t=ENGINE.idb.transaction(store,'readwrite').objectStore(store).delete(key);
+    t.onsuccess=()=>res(true); t.onerror=()=>res(false);
+  }catch(e){res(false);} }); }
+function idbAll(store){ return new Promise(res=>{ if(!ENGINE.idb)return res([]);
+  try{ const t=ENGINE.idb.transaction(store,'readonly').objectStore(store).getAll();
+    t.onsuccess=()=>res(t.result||[]); t.onerror=()=>res([]);
+  }catch(e){res([]);} }); }
+
+async function deriveKey(pass,saltBuf,iter){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:saltBuf,iterations:iter,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encJSON(json){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ENGINE.enc.key,new TextEncoder().encode(json));
+  return { iv:ab2b64(iv.buffer), ct:ab2b64(ct) };
+}
+async function decEnv(env,key){
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b642ab(env.iv)},key,b642ab(env.ct));
+  return new TextDecoder().decode(pt);
+}
+
+async function buildEnvelope(json,rev){
+  const base={ fmt:1, app:'bomberRobotics', v:RC_VERSION, savedAt:new Date().toISOString(), rev };
+  if(ENGINE.enc.on && ENGINE.enc.key){
+    const e=await encJSON(json);
+    return Object.assign(base,{ enc:1, salt:ENGINE.enc.saltB64, iter:ENGINE.enc.iter, iv:e.iv, ct:e.ct });
+  }
+  return Object.assign(base,{ enc:0, sum:djb2(json), data:json });
+}
+function normalizeStored(raw){
+  try{
+    const p=JSON.parse(raw);
+    if(p && p.fmt===1 && p.app==='bomberEast') return p;
+    if(p && p.v===1 && Array.isArray(p.students))
+      return { fmt:1, app:'bomberRobotics', v:'1.0', savedAt:null, rev:0, enc:0, data:raw };
+  }catch(e){}
+  return null;
+}
+function adoptEnvelope(env,json){
+  const j = json!=null ? json : env.data;
+  if(!env.enc && env.sum!=null && djb2(j)!==env.sum)
+    setTimeout(()=>toast('Heads up: stored data failed its integrity check — export a backup and verify things look right.'),600);
+  S = migrate(JSON.parse(j));
+  ENGINE.rev = env.rev||0;
+}
+
+function save(){
+  if(ENGINE.stale){ toast('Another tab changed this data — reload this tab before making more changes.'); showStale(); return; }
+  ENGINE.rev++;
+  const json=JSON.stringify(S);
+  const seq=++SAVE_seq;
+  setChip('Saving…');
+  persist(json,ENGINE.rev,seq);
+}
+async function persist(json,rev,seq){
+  try{
+    const env=await buildEnvelope(json,rev);
+    if(seq!==SAVE_seq) return;
+    const envStr=JSON.stringify(env);
+    if(ENGINE.mode==='idb') await idbPut('kv','main',env);
+    try{ if(envStr.length<4800000) localStorage.setItem(LS_KEY,envStr); }catch(e){}
+    setChip('Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
+    maybeSnapshot(env,envStr);
+    scheduleFsWrite();
+  }catch(e){ setChip('Save issue — export a backup'); }
+}
+function setChip(txt){ const el=document.getElementById('saveChip'); if(el) el.textContent=txt; }
+
+async function maybeSnapshot(env,envStr){
+  const day=todayISO();
+  if(ENGINE.lastSnapDay===day || ENGINE.mode!=='idb') return;
+  ENGINE.lastSnapDay=day;
+  await idbPut('snapshots',null,{ts:Date.now(),day,label:'auto',size:envStr.length,env:envStr});
+  await idbPut('kv','meta',{lastSnapDay:day});
+  pruneSnapshots();
+}
+async function makeSnapshot(label){
+  if(ENGINE.mode!=='idb'){ toast("Snapshots aren't available in this browser."); return false; }
+  const env=await buildEnvelope(JSON.stringify(S),ENGINE.rev);
+  const envStr=JSON.stringify(env);
+  await idbPut('snapshots',null,{ts:Date.now(),day:todayISO(),label:label||'manual',size:envStr.length,env:envStr});
+  pruneSnapshots();
+  return true;
+}
+async function pruneSnapshots(){
+  const all=(await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  for(const s of all.slice(10)) await idbDel('snapshots',s.ts);
+}
+async function restoreSnapshot(ts){
+  const row=(await idbAll('snapshots')).find(s=>s.ts===ts);
+  if(!row){ toast('Snapshot not found'); return; }
+  let env; try{ env=JSON.parse(row.env); }catch(e){ toast('Snapshot unreadable'); return; }
+  let json;
+  if(env.enc){
+    if(!(ENGINE.enc.on&&ENGINE.enc.key)){ toast('That restore point is encrypted — unlock with its passphrase first.'); return; }
+    try{ json=await decEnv(env,ENGINE.enc.key); }
+    catch(e){ toast('That restore point was made under a different passphrase.'); return; }
+  } else json=env.data;
+  openModal('Restore this snapshot',
+    '<p>Replace everything currently here with the restore point from <b>'+esc(new Date(ts).toLocaleString())+'</b>? A snapshot of the current data is taken first, so you can come back.</p>',
+    async function(){
+      await makeSnapshot('pre-restore');
+      snapUndo('restore snapshot');
+      S=migrate(JSON.parse(json));
+      save(); render(); toast('Snapshot restored');
+    },'Restore');
+}
+async function fillSnapList(){
+  const el=document.getElementById('snaplist'); if(!el) return;
+  if(ENGINE.mode!=='idb'){ el.innerHTML='<span class="muted">Snapshots need IndexedDB — not available in this browser context.</span>'; return; }
+  const all=(await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  if(!all.length){ el.innerHTML='<span class="muted">No restore points yet — one is taken automatically each day you work.</span>'; return; }
+  el.innerHTML=all.map(s=>
+    '<div class="snaprow"><span><b>'+esc(new Date(s.ts).toLocaleString())+'</b> <span class="muted">'+esc(s.label)+' · '+Math.max(1,Math.round(s.size/1024))+' KB'+(JSON.parse(s.env).enc?' · encrypted':'')+'</span></span>'+
+    '<button class="btn xs ghost" onclick="restoreSnapshot('+s.ts+')">Restore</button></div>').join('');
+}
+
+function fsSupported(){ return 'showSaveFilePicker' in window; }
+async function fsConnect(){
+  try{
+    const h=await window.showSaveFilePicker({ suggestedName:'robotics-live-backup.json',
+      types:[{description:'JSON backup',accept:{'application/json':['.json']}}] });
+    ENGINE.fsHandle=h;
+    await idbPut('handles','live',h);
+    const ok=await fsWriteNow();
+    toast(ok?'Live backup connected — it rewrites itself as you work.':"Connected, but couldn't write yet.");
+    render();
+  }catch(e){}
+}
+async function fsWriteNow(){
+  const h=ENGINE.fsHandle; if(!h) return false;
+  try{
+    if((await h.queryPermission({mode:'readwrite'}))!=='granted'){
+      if((await h.requestPermission({mode:'readwrite'}))!=='granted') return false;
+    }
+    const env=await buildEnvelope(JSON.stringify(S),ENGINE.rev);
+    const w=await h.createWritable();
+    await w.write(JSON.stringify(env,null,2));
+    await w.close();
+    ENGINE.fsLastWrite=Date.now();
+    return true;
+  }catch(e){ return false; }
+}
+function scheduleFsWrite(){
+  if(!ENGINE.fsHandle) return;
+  clearTimeout(ENGINE.fsTimer);
+  ENGINE.fsTimer=setTimeout(async ()=>{
+    const ok=await fsWriteNow();
+    const st=document.getElementById('fsstate');
+    if(st){ st.textContent=ok?'connected':'reconnect needed'; st.className='chip '+(ok?'ok':'warn'); }
+  },900);
+}
+async function fsReauth(){ const ok=await fsWriteNow(); toast(ok?'Backup file reconnected.':"Couldn't get permission — try Connect again."); render(); }
+async function fsDisconnect(){ ENGINE.fsHandle=null; await idbDel('handles','live'); toast('Live backup disconnected — the file keeps its last copy.'); render(); }
+
+function showStale(){ const b=document.getElementById('staleBar'); if(b) b.hidden=false; }
+window.addEventListener('storage',e=>{
+  if(e.key!==LS_KEY||!e.newValue) return;
+  try{ const env=JSON.parse(e.newValue);
+    if((env.rev||0)>ENGINE.rev){ ENGINE.stale=true; showStale(); }
+  }catch(_){}
+});
+
+function snapUndo(label){
+  UNDO.stack.push({label:label||'change',data:JSON.stringify(S)});
+  if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+  UNDO.redo.length=0;
+}
+function mutate(fn,label){
+  const before=JSON.stringify(S);
+  fn();
+  const after=JSON.stringify(S);
+  if(before!==after){
+    UNDO.stack.push({label:label||'change',data:before});
+    if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+    UNDO.redo.length=0;
+    if(!(S.settings&&S.settings.flags&&S.settings.flags.undoHint)){
+      ((S.settings=S.settings||{}).flags=S.settings.flags||{}).undoHint=1;
+      setTimeout(()=>toast('Tip: Ctrl+Z (\u2318Z) undoes — up to 25 steps.'),500);
+    }
+  }
+  save(); render();
+}
+function undoLast(){
+  const u=UNDO.stack.pop();
+  if(!u){ toast('Nothing to undo'); return; }
+  UNDO.redo.push({label:u.label,data:JSON.stringify(S)});
+  S=migrate(JSON.parse(u.data));
+  save(); render();
+  toast('Undid: '+u.label+' — Ctrl+Shift+Z brings it back');
+}
+function redoLast(){
+  const r=UNDO.redo.pop();
+  if(!r){ toast('Nothing to redo'); return; }
+  UNDO.stack.push({label:r.label,data:JSON.stringify(S)});
+  if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+  S=migrate(JSON.parse(r.data));
+  save(); render();
+  toast('Redid: '+r.label);
+}
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey) return;
+  if(e.key.toLowerCase()!=='z') return;
+  const t=(e.target.tagName||'').toUpperCase();
+  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+  e.preventDefault();
+  if(e.shiftKey) redoLast(); else undoLast();
+});
+
+function showLock(){
+  const ls=document.getElementById('lockScreen'); if(!ls) return;
+  ls.hidden=false;
+  const inp=document.getElementById('lock_pass');
+  if(inp){ inp.value=''; setTimeout(()=>inp.focus(),60); }
+  const err=document.getElementById('lock_err'); if(err) err.textContent='';
+}
+function hideLock(){ const ls=document.getElementById('lockScreen'); if(ls) ls.hidden=true; }
+async function unlockTry(){
+  const env=ENGINE.pendingEnv; if(!env) return;
+  const pass=(document.getElementById('lock_pass')||{}).value||'';
+  const err=document.getElementById('lock_err');
+  if(!pass){ if(err) err.textContent='Enter the passphrase.'; return; }
+  if(err) err.textContent='Checking…';
+  try{
+    const key=await deriveKey(pass,b642ab(env.salt),env.iter||600000);
+    const json=await decEnv(env,key);
+    ENGINE.enc={on:true,key,saltB64:env.salt,iter:env.iter||600000};
+    adoptEnvelope(env,json);
+    ENGINE.pendingEnv=null;
+    hideLock();
+    finishBoot();
+  }catch(e){ if(err) err.textContent="That passphrase doesn't open this data."; }
+}
+function lockNow(){
+  if(!ENGINE.enc.on) return;
+  ENGINE.pendingEnv=null;
+  buildEnvelope(JSON.stringify(S),ENGINE.rev).then(env=>{ ENGINE.pendingEnv=env; });
+  ENGINE.enc.key=null;
+  showLock();
+}
+function startAutoLock(){
+  const arm=()=>{
+    clearTimeout(ENGINE.lockTimer);
+    const min=(S.settings&&S.settings.autolockMin)||0;
+    if(ENGINE.enc.on&&min>0) ENGINE.lockTimer=setTimeout(lockNow,min*60000);
+  };
+  if(!ENGINE._alArmed){
+    ENGINE._alArmed=true;
+    ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,arm,{passive:true}));
+  }
+  arm();
+}
+function lockEraseReveal(){ const z=document.getElementById('lock_erase2'); if(z) z.hidden=false; }
+async function lockEraseAll(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+  for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+  location.reload();
+}
+function openPassModal(mode){
+  if(!subtleOK()){ toast('Encryption is not available in this browser context.'); return; }
+  if(mode==='set'){
+    openModal('Set a passphrase',
+      '<p class="muted" style="margin-bottom:12px">Everything this tool keeps on this device — seasons, teams, skills runs, snapshots, the live backup file — gets scrambled with the same grade of encryption banks use. It asks for the passphrase every time it opens. <b>There is no reset if you forget it</b>; exported backup files stay readable and are your safety net.</p>'+
+      '<div class="field"><label>Passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>'+
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a=val('pp_1'),b=val('pp_2');
+        if(a.length<8){ toast('Use at least 8 characters'); return false; }
+        if(a!==b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(a,salt.buffer,600000);
+          ENGINE.enc={on:true,key,saltB64:ab2b64(salt.buffer),iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render();
+          toast('Locked. Earlier restore points were cleared so everything on this device is protected.');
+        })();
+      },'Lock it');
+  } else if(mode==='remove'){
+    openModal('Remove the lock',
+      '<p class="muted">Turn encryption off? Data on this device becomes readable again without a passphrase.</p>'+
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>',
+      function(){
+        (async ()=>{
+          const ok=await verifyPass(val('pp_cur'));
+          if(!ok){ toast("That passphrase isn't right"); return; }
+          ENGINE.enc={on:false,key:null,saltB64:null,iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render(); toast('Lock removed');
+        })();
+      },'Remove lock');
+  } else if(mode==='change'){
+    openModal('Change passphrase',
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>'+
+      '<div class="field"><label>New passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>'+
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a=val('pp_1'),b=val('pp_2');
+        if(a.length<8){ toast('Use at least 8 characters'); return false; }
+        if(a!==b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const ok=await verifyPass(val('pp_cur'));
+          if(!ok){ toast("Current passphrase isn't right"); return; }
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(a,salt.buffer,600000);
+          ENGINE.enc={on:true,key,saltB64:ab2b64(salt.buffer),iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render(); toast('Passphrase changed — old restore points were cleared.');
+        })();
+      },'Change it');
+  }
+}
+async function verifyPass(pass){
+  try{
+    const env=await buildEnvelope('{"probe":1}',0);
+    if(!env.enc) return false;
+    const key=await deriveKey(pass,b642ab(ENGINE.enc.saltB64),ENGINE.enc.iter);
+    await decEnv(env,key);
+    return true;
+  }catch(e){ return false; }
+}
+
+async function loadBest(){
+  const cands=[];
+  if(ENGINE.mode==='idb'){ const m=await idbGet('kv','main'); if(m) cands.push(m); }
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const n=normalizeStored(raw); if(n) cands.push(n); } }catch(e){}
+  if(!cands.length) return null;
+  cands.sort((a,b)=>(b.rev||0)-(a.rev||0)||String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  return cands[0];
+}
+function finishBoot(){
+  if(S.seasons.length&&!S.activeSeasonId) S.activeSeasonId=S.seasons[0].id;
+  render();
+  startAutoLock();
+}
+(async function boot(){
+  ENGINE.idb=await idbOpen();
+  ENGINE.mode=ENGINE.idb?'idb':(function(){ try{ localStorage.setItem('__tst','1'); localStorage.removeItem('__tst'); return 'local'; }catch(e){ return 'mem'; } })();
+  const meta=await idbGet('kv','meta'); if(meta&&meta.lastSnapDay) ENGINE.lastSnapDay=meta.lastSnapDay;
+  try{ ENGINE.fsHandle=await idbGet('handles','live'); }catch(e){}
+  const src=await loadBest();
+  if(src&&src.enc){
+    if(!subtleOK()){ document.getElementById('app').innerHTML='<div class="empty"><div class="big">This data is encrypted.</div>Encryption isn\u2019t available in this browser context, so it can\u2019t be opened here. Open the file in Chrome or Edge.</div>'; return; }
+    ENGINE.pendingEnv=src; ENGINE.rev=src.rev||0;
+    showLock();
+    return;
+  }
+  if(src) adoptEnvelope(src);
+  setChip(src&&src.savedAt?'Saved '+new Date(src.savedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Ready');
+  finishBoot();
+})();
+
+
+const $=s=>document.querySelector(s);
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(x){return String(x==null?'':x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');}
+function val(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function num(id){const v=parseFloat(val(id));return isNaN(v)?0:v;}
+function checkedVals(name){return Array.from(document.querySelectorAll('input[name="'+name+'"]:checked')).map(i=>i.value);}
+function fmtDate(iso){if(!iso)return '—';const d=new Date(iso+'T12:00:00');return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* lookups */
+function dUntil(iso){const p=d=>{const b=(d||todayISO()).split('-').map(Number);return new Date(b[0],b[1]-1,b[2],12);};return Math.round((p(iso)-p(todayISO()))/86400000);}
+function curSeason(){return S.seasons.find(s=>s.id===S.activeSeasonId)||null;}
+function scoutFor(sid){return S.scouting.filter(x=>x.seasonId===sid);}
+function practicesFor(sid){return S.practices.filter(x=>x.seasonId===sid).sort((a,b)=>(b.date||'').localeCompare(a.date||''));}
+function lowStock(){return S.inventory.filter(i=>i.minQty&&i.qty<=i.minQty);}
+function contributorCounts(sid){
+  const counts={};
+  S.buildLog.filter(e=>e.seasonId===sid).forEach(e=>(e.contributors||[]).forEach(cid=>{counts[cid]=(counts[cid]||0)+1;}));
+  return counts;
+}
+function student(id){return S.students.find(s=>s.id===id);}
+function studentName(id){const s=student(id);return s?s.name:'(removed)';}
+function team(id){return S.teams.find(t=>t.id===id);}
+function teamName(id){const t=team(id);return t?t.name:'(removed)';}
+function evt(id){return S.events.find(e=>e.id===id);}
+function teamsFor(sid){return S.teams.filter(t=>t.seasonId===sid);}
+function eventsFor(sid){return S.events.filter(e=>e.seasonId===sid).sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
+function resultsFor(eid){return S.results.filter(r=>r.eventId===eid);}
+function skillsFor(sid){return S.skills.filter(s=>s.seasonId===sid);}
+function buildLogFor(sid){return S.buildLog.filter(b=>b.seasonId===sid).sort((a,b)=>(b.date||'').localeCompare(a.date||''));}
+function bestSkill(teamId,type){
+  const runs=S.skills.filter(s=>s.teamId===teamId&&s.type===type);
+  if(!runs.length)return 0;
+  return Math.max(...runs.map(s=>s.score||0));
+}
+function combinedBest(teamId){return bestSkill(teamId,'driver')+bestSkill(teamId,'programming');}
+
+const AWARD_LIST=['Tournament Champion','Excellence','Design','Innovate','Judges','Think','Build','Create','Amaze','Skills Champion','Other'];
+const ROLES=['Driver 1','Driver 2','Programmer','Build Lead','Notebook Lead','Scout','Member'];
+
+/* modal */
+let _msFn=null;
+function openModal(title,body,onSave,saveLabel){
+  $('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;
+  $('#modalSaveBtn').textContent=saveLabel||'Save';_msFn=onSave;
+  $('#overlay').classList.add('open');
+  const f=$('#modalBody').querySelector('input,select,textarea');
+  if(f)setTimeout(()=>f.focus(),30);
+}
+function closeModal(){$('#overlay').classList.remove('open');_msFn=null;}
+function _ms(){if(_msFn&&_msFn()!==false)closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* router */
+const TABS=[['dashboard','Dashboard'],['teams','Teams'],['events','Events'],['skills','Skills'],['scouting','Scouting'],['buildlog','Notebook'],['inventory','Inventory'],['students','Students'],['data','Data']];
+function setTab(t){tab=t;render();window.scrollTo(0,0);}
+
+function render(){
+  const sel=$('#seasonSel');
+  sel.innerHTML=S.seasons.length
+    ?S.seasons.map(s=>'<option value="'+s.id+'"'+(s.id===S.activeSeasonId?' selected':'')+'>'+esc(s.name)+'</option>').join('')
+    :'<option value="">No seasons yet</option>';
+  $('#tabBar').innerHTML=TABS.map(([id,label])=>
+    '<button class="tab'+(tab===id?' active':'')+'" onclick="setTab(\''+id+'\')">'+label+'</button>').join('');
+  const app=$('#app');
+  if(!S.seasons.length&&tab!=='data'&&tab!=='students'){app.innerHTML=renderOnboarding();return;}
+  switch(tab){
+    case 'dashboard':app.innerHTML=renderDashboard();break;
+    case 'teams':app.innerHTML=renderTeams();break;
+    case 'events':app.innerHTML=renderEvents();break;
+    case 'skills':app.innerHTML=renderSkills();break;
+    case 'scouting':app.innerHTML=renderScouting();break;
+    case 'buildlog':app.innerHTML=renderBuildLog();break;
+    case 'inventory':app.innerHTML=renderInventory();break;
+    case 'students':app.innerHTML=renderStudents();break;
+    case 'data':app.innerHTML=renderData();break;
+  }
+}
+
+function renderOnboarding(){
+  return '<div class="onboard"><h2>Systems online.</h2>'
+    +'<p>Track teams, competitions, skills scores, and the build log — one file, built for a program that expects to win.</p>'
+    +'<div class="btn-row" style="justify-content:center;margin-top:14px">'
+    +'<button class="btn gold" onclick="addSeason()">Start a season</button>'
+    +'<button class="btn ghost" onclick="loadSample()">Load sample season</button></div></div>';
+}
+
+/* ============================================================
+   SEASONS
+   ============================================================ */
+function addSeason(){
+  openModal('New season','<div class="fgrid">'
+    +'<div class="field"><label>Season name</label><input id="f_sname" placeholder="2026–27 High Stakes"></div>'
+    +'<div class="field"><label>Game / challenge</label><input id="f_sgame" placeholder="VEX High Stakes"></div></div>',
+  function(){
+    const n=val('f_sname');if(!n){toast('Name the season');return false;}
+    mutate(()=>{const s={id:uid(),name:n,game:val('f_sgame')};S.seasons.push(s);S.activeSeasonId=s.id;});
+    toast('Season created');
+  },'Create season');
+}
+function switchSeason(id){if(!id)return;mutate(()=>{S.activeSeasonId=id;});}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard(){
+  const ss=curSeason();if(!ss)return renderOnboarding();
+  const teams=teamsFor(ss.id),events=eventsFor(ss.id),sk=skillsFor(ss.id);
+  const upcoming=events.filter(e=>e.date>=todayISO()).slice(0,3);
+  const totalWins=S.results.filter(r=>{const e=evt(r.eventId);return e&&e.seasonId===ss.id;})
+    .reduce((s,r)=>s+(r.wins||0),0);
+  const awards=S.results.filter(r=>{const e=evt(r.eventId);return e&&e.seasonId===ss.id;})
+    .reduce((s,r)=>s.concat(r.awards||[]),[]);
+
+  let html='<div class="pt"><h2>'+esc(ss.name)+'</h2>'
+    +'<span class="hint">'+(ss.game?esc(ss.game)+' · ':'')+'Mountain Home Bombers</span></div>';
+
+  html+='<div class="grid cols-4">'
+    +statCard(teams.length,'Teams','teams')
+    +statCard(events.length,'Events','events')
+    +statCard(totalWins,'Match wins','events')
+    +statCard(awards.length,'Awards','events')
+    +'</div><div class="sp16"></div>';
+
+  html+='<div class="grid cols-2">';
+
+  /* upcoming */
+  html+='<div class="card"><div class="card-head"><h3>Upcoming events</h3><span class="spacer"></span>'
+    +'<button class="btn sm gold" onclick="addEvent()">+ Event</button></div><div class="card-body tight">';
+  if(!upcoming.length){
+    html+='<div class="card-body"><div class="muted">No upcoming events. <a href="#" onclick="setTab(\'events\');return false">Add one →</a></div></div>';
+  } else {
+    html+='<table class="tbl"><tbody>';
+    upcoming.forEach(e=>{
+      const res=resultsFor(e.id);
+      const dd=dUntil(e.date);
+      html+='<tr onclick="setTab(\'events\')" style="cursor:pointer"><td><b>'+esc(e.name)+'</b>'
+        +' <span class="chip '+(dd<=7?'warn':'blue')+'">'+dd+'d</span>'
+        +'<div class="muted">'+fmtDate(e.date)+(e.location?' · '+esc(e.location):'')+'</div></td>'
+        +'<td class="num">'+res.length+' team'+(res.length!==1?'s':'')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  }
+  html+='</div></div>';
+
+  /* skills leaderboard */
+  html+='<div class="card"><div class="card-head"><h3>Skills leaderboard</h3><span class="spacer"></span>'
+    +'<button class="btn sm ghost" onclick="setTab(\'skills\')">Full tracker →</button></div><div class="card-body tight">';
+  if(!teams.length){
+    html+='<div class="card-body"><div class="muted">Add teams to start tracking skills scores.</div></div>';
+  } else {
+    const ranked=teams.map(t=>({t,best:combinedBest(t.id),driver:bestSkill(t.id,'driver'),prog:bestSkill(t.id,'programming')}))
+      .sort((a,b)=>b.best-a.best);
+    html+='<table class="tbl"><thead><tr><th>Team</th><th class="num">Driver</th><th class="num">Prog</th><th class="num">Combined</th></tr></thead><tbody>';
+    ranked.forEach(x=>{
+      html+='<tr><td><b>'+esc(x.t.name)+'</b>'+(x.t.number?' <span class="muted">'+esc(x.t.number)+'</span>':'')+'</td>'
+        +'<td class="num">'+x.driver+'</td><td class="num">'+x.prog+'</td>'
+        +'<td class="num"><b>'+x.best+'</b></td></tr>';
+    });
+    html+='</tbody></table>';
+  }
+  html+='</div></div>';
+
+  html+='</div>';
+
+  /* awards showcase */
+  if(awards.length){
+    html+='<div class="sp16"></div><div class="card"><div class="card-head"><h3>Awards this season</h3></div><div class="card-body">'
+      +'<div class="btn-row" style="gap:6px;flex-wrap:wrap">';
+    awards.forEach(a=>html+='<span class="chip navy">'+esc(a)+'</span>');
+    html+='</div></div></div>';
+  }
+
+  /* trophy case \u2014 every season */
+  const caseRows=S.seasons.map(sn=>{
+    const eids=S.events.filter(e=>e.seasonId===sn.id).map(e=>e.id);
+    const won=S.results.filter(r=>eids.includes(r.eventId)&&(r.awards||[]).length);
+    return {sn,won};
+  }).filter(x=>x.won.length);
+  if(caseRows.length){
+    html+='<div class="sp16"></div><div class="card"><div class="card-head"><h3>Trophy case</h3>'
+      +'<span class="hint">the whole program, every season</span></div><div class="card-body">';
+    caseRows.forEach(x=>{
+      html+='<div style="margin-bottom:8px"><b>'+esc(x.sn.name)+'</b><div style="margin-top:4px">';
+      x.won.forEach(r=>{
+        const e=evt(r.eventId);
+        (r.awards||[]).forEach(a=>{
+          html+='<span class="chip gold" style="margin:0 6px 6px 0" title="'+esc(e?e.name:'')+'">\ud83c\udfc6 '+esc(a)+' \u2014 '+esc(teamName(r.teamId))+'</span>';
+        });
+      });
+      html+='</div></div>';
+    });
+    html+='</div></div>';
+  }
+
+  /* low stock + notebook pulse */
+  const low=lowStock();
+  const cc=contributorCounts(ss.id);
+  const silent=S.students.filter(st=>!cc[st.id]).length;
+  const praxCount=practicesFor(ss.id).length;
+  if(low.length||S.buildLog.some(e=>e.seasonId===ss.id)||praxCount){
+    html+='<div class="sp16"></div><div class="grid cols-3">';
+    html+='<div class="card"'+(low.length?' style="border-color:var(--bad)"':'')+'><div class="card-body"'+(low.length?' onclick="setTab(\'inventory\')" style="cursor:pointer"':'')+'>'
+      +'<div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin-bottom:6px">Inventory</div>'
+      +(low.length?'<b style="color:var(--bad)">'+low.length+' item'+(low.length===1?'':'s')+' at reorder level</b>':'<span class="muted">Nothing running low.</span>')+'</div></div>';
+    const nbCount=S.buildLog.filter(e=>e.seasonId===ss.id).length;
+    html+='<div class="card"><div class="card-body" onclick="setTab(\'buildlog\')" style="cursor:pointer">'
+      +'<div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin-bottom:6px">Notebook</div>'
+      +'<b>'+nbCount+' entr'+(nbCount===1?'y':'ies')+'</b>'
+      +(silent?'<div class="muted" style="color:var(--bad)">'+silent+' student'+(silent===1?'':'s')+' not yet documenting</div>':'<div class="muted">Every student has contributed.</div>')+'</div></div>';
+    html+='<div class="card"><div class="card-body" onclick="setTab(\'events\')" style="cursor:pointer">'
+      +'<div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin-bottom:6px">Practice</div>'
+      +'<b>'+praxCount+' session'+(praxCount===1?'':'s')+' logged</b></div></div>';
+    html+='</div>';
+  }
+
+  html+='<div class="sp16"></div><div class="btn-row"><button class="btn ghost" onclick="copyReport()">Copy program report</button></div>';
+  return html;
+}
+function copyReport(){
+  const ss=curSeason();if(!ss)return;
+  const teams=teamsFor(ss.id),events=eventsFor(ss.id);
+  const eids=events.map(e=>e.id);
+  const res=S.results.filter(r=>eids.includes(r.eventId));
+  const W=res.reduce((s,r)=>s+(r.wins||0),0),L=res.reduce((s,r)=>s+(r.losses||0),0),Ti=res.reduce((s,r)=>s+(r.ties||0),0);
+  const awards=res.reduce((s,r)=>s.concat((r.awards||[]).map(a=>a+' ('+teamName(r.teamId)+')')),[]);
+  const bestC=teams.map(t=>({t,b:combinedBest(t.id)})).sort((a,b)=>b.b-a.b)[0];
+  const nb=S.buildLog.filter(e=>e.seasonId===ss.id);
+  const contributors=new Set();nb.forEach(e=>(e.contributors||[]).forEach(c=>contributors.add(c)));
+  let txt='ROBOTICS PROGRAM REPORT \u2014 '+ss.name+(ss.game?' \u00b7 '+ss.game:'')+'\n'
+    +'Generated '+fmtDate(todayISO())+' \u00b7 Bomber Robotics Command v'+RC_VERSION+'\n\n'
+    +'Teams: '+teams.length+' \u00b7 Students: '+S.students.length+'\n'
+    +'Events: '+events.length+' \u00b7 Match record: '+W+'-'+L+'-'+Ti+'\n'
+    +(bestC&&bestC.b?'Top skills: '+bestC.b+' combined ('+bestC.t.name+')\n':'')
+    +'Engineering notebook: '+nb.length+' entries by '+contributors.size+' students\n'
+    +'Practice sessions logged: '+practicesFor(ss.id).length+'\n'
+    +(awards.length?'\nAWARDS:\n'+awards.map(a=>'  \ud83c\udfc6 '+a).join('\n')+'\n':'');
+  try{ navigator.clipboard.writeText(txt).then(()=>toast('Program report copied')); }
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');toast('Program report copied');}catch(_){toast('Copy failed');}
+    document.body.removeChild(ta);
+  }
+}
+function statCard(n,label,t){
+  return '<div class="card" style="cursor:pointer" onclick="setTab(\''+t+'\')"><div class="stat"><span class="n">'+n+'</span><span class="l">'+label+'</span></div></div>';
+}
+
+/* ============================================================
+   TEAMS
+   ============================================================ */
+function renderTeams(){
+  const ss=curSeason();if(!ss)return renderOnboarding();
+  const teams=teamsFor(ss.id);
+  let html='<div class="pt"><h2>Teams</h2>'
+    +'<span class="hint">Each squad, their robot, and their roles.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addTeam()">+ New team</button></div>';
+
+  if(!teams.length){
+    return html+'<div class="empty"><div class="big">No teams this season yet.</div>'
+      +'Create a team, assign members and roles, and start competing.'
+      +'<br><button class="btn gold" onclick="addTeam()">Add the first team</button></div>';
+  }
+
+  teams.forEach(t=>{
+    const members=(t.members||[]);
+    html+='<div class="card"><div class="card-head"><h3>'+esc(t.name)+'</h3>'
+      +(t.number?'<span class="chip blue">'+esc(t.number)+'</span>':'')
+      +'<span class="spacer"></span>'
+      +'<span class="muted">Driver best: '+bestSkill(t.id,'driver')+' · Prog best: '+bestSkill(t.id,'programming')+' · Combined: '+combinedBest(t.id)+'</span> '
+      +'<button class="btn sm ghost" onclick="editTeam(\''+t.id+'\')">Edit</button> '
+      +'<button class="btn sm danger" onclick="delTeam(\''+t.id+'\')">✕</button>'
+      +'</div><div class="card-body">';
+    if(t.robotName) html+='<div class="muted" style="margin-bottom:8px">Robot: <b style="color:var(--navy)">'+esc(t.robotName)+'</b>'+(t.robotNotes?' — '+esc(t.robotNotes):'')+'</div>';
+    if(!members.length){
+      html+='<div class="muted">No members assigned yet.</div>';
+    } else {
+      html+='<table class="tbl"><thead><tr><th>Student</th><th>Role</th></tr></thead><tbody>';
+      members.forEach(m=>{
+        html+='<tr><td>'+esc(studentName(m.studentId))+'</td><td><span class="chip neutral">'+esc(m.role)+'</span></td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+    html+='</div></div><div class="sp16"></div>';
+  });
+  return html;
+}
+
+function teamForm(t){
+  t=t||{members:[]};
+  const memberRows=(t.members||[]).map((m,i)=>{
+    const stuOpts='<option value="">—</option>'+S.students.slice().sort((a,b)=>a.name.localeCompare(b.name))
+      .map(s=>'<option value="'+s.id+'"'+(s.id===m.studentId?' selected':'')+'>'+esc(s.name)+'</option>').join('');
+    const roleOpts=ROLES.map(r=>'<option'+(m.role===r?' selected':'')+'>'+r+'</option>').join('');
+    return '<div class="fgrid" style="margin-bottom:6px"><div class="field"><select id="f_tm_s'+i+'">'+stuOpts+'</select></div>'
+      +'<div class="field"><select id="f_tm_r'+i+'">'+roleOpts+'</select></div></div>';
+  }).join('');
+  const count=t.members.length;
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Team name</label><input id="f_tname" value="'+esc(t.name)+'" placeholder="Varsity A"></div>'
+    +'<div class="field"><label>Team number</label><input id="f_tnum" value="'+esc(t.number)+'" placeholder="98548A"></div>'
+    +'<div class="field"><label>Robot name</label><input id="f_trobot" value="'+esc(t.robotName)+'"></div>'
+    +'<div class="field"><label>Robot notes</label><input id="f_trobotnotes" value="'+esc(t.robotNotes)+'" placeholder="6-motor drive, pneumatic clamp"></div>'
+    +'</div><hr class="rule"><div class="field full"><label>Members ('+count+')</label></div>'
+    +memberRows
+    +'<div class="btn-row" style="margin-top:6px"><button class="btn xs ghost" type="button" onclick="addTeamMemberRow('+count+')">+ Add member slot</button></div>';
+}
+/* dynamic member slot add */
+window.addTeamMemberRow=function(idx){
+  const stuOpts='<option value="">—</option>'+S.students.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');
+  const roleOpts=ROLES.map(r=>'<option>'+r+'</option>').join('');
+  const row=document.createElement('div');row.className='fgrid';row.style.marginBottom='6px';
+  row.innerHTML='<div class="field"><select id="f_tm_s'+idx+'">'+stuOpts+'</select></div>'
+    +'<div class="field"><select id="f_tm_r'+idx+'">'+roleOpts+'</select></div>';
+  const btn=document.querySelector('#modalBody .btn-row');
+  btn.parentNode.insertBefore(row,btn);
+  btn.querySelector('button').setAttribute('onclick','addTeamMemberRow('+(idx+1)+')');
+};
+function readTeamMembers(){
+  const members=[];
+  for(let i=0;i<50;i++){
+    const sEl=document.getElementById('f_tm_s'+i),rEl=document.getElementById('f_tm_r'+i);
+    if(!sEl)break;
+    if(sEl.value) members.push({studentId:sEl.value,role:rEl.value});
+  }
+  return members;
+}
+
+function addTeam(){
+  const ss=curSeason();if(!ss)return;
+  openModal('New team',teamForm(),function(){
+    const n=val('f_tname');if(!n){toast('Name the team');return false;}
+    mutate(()=>S.teams.push({id:uid(),seasonId:ss.id,name:n,number:val('f_tnum'),
+      robotName:val('f_trobot'),robotNotes:val('f_trobotnotes'),members:readTeamMembers()}));
+    toast('Team created: '+n);
+  },'Create team');
+}
+function editTeam(id){
+  const t=team(id);if(!t)return;
+  openModal('Edit team',teamForm(t),function(){
+    const n=val('f_tname');if(!n){toast('Name the team');return false;}
+    mutate(()=>{t.name=n;t.number=val('f_tnum');t.robotName=val('f_trobot');
+      t.robotNotes=val('f_trobotnotes');t.members=readTeamMembers();});
+    toast('Team updated');
+  });
+}
+function delTeam(id){
+  openModal('Delete team','<p>Delete this team? Results and skills entries referencing it will show "(removed)."</p>',function(){
+    mutate(()=>{
+      S.teams=S.teams.filter(x=>x.id!==id);
+      S.inventory.forEach(i=>{if(i.checkedOutTo===id)i.checkedOutTo='';});
+      S.practices.forEach(p=>{p.teamIds=(p.teamIds||[]).filter(t=>t!==id);});
+      S.buildLog.forEach(e=>{if(e.teamId===id)e.teamId=null;});
+    },'delete team');
+    toast('Team deleted');
+  },'Delete');
+}
+
+/* ============================================================
+   EVENTS — competition calendar + results
+   ============================================================ */
+function renderEvents(){
+  const ss=curSeason();if(!ss)return renderOnboarding();
+  const events=eventsFor(ss.id);
+  let html='<div class="pt"><h2>Events</h2>'
+    +'<span class="hint">Every tournament — results, W-L-T, awards.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addEvent()">+ Add event</button></div>';
+
+  if(!events.length){
+    return html+'<div class="empty"><div class="big">No events on the calendar.</div>'
+      +'Add tournaments as they get scheduled.'
+      +'<br><button class="btn gold" onclick="addEvent()">Add the first event</button></div>';
+  }
+
+  events.forEach(e=>{
+    const res=resultsFor(e.id);
+    const past=e.date<todayISO();
+    html+='<div class="card'+(past?'" style="opacity:.7':'')+'" ><div class="card-head">'
+      +'<h3>'+esc(e.name)+'</h3>'
+      +'<span class="chip '+(e.type==='State'?'gold':e.type==='Worlds'?'navy':'blue')+'">'+esc(e.type||'Tournament')+'</span>'
+      +'<span class="spacer"></span>'
+      +'<button class="btn sm gold" onclick="addResult(\''+e.id+'\')">+ Result</button> '
+      +'<button class="btn sm ghost" onclick="editEvent(\''+e.id+'\')">Edit</button> '
+      +'<button class="btn sm danger" onclick="delEvent(\''+e.id+'\')">✕</button>'
+      +'</div><div class="card-body">';
+    html+='<div class="muted" style="margin-bottom:8px">'+fmtDate(e.date)+(e.location?' · '+esc(e.location):'')+'</div>';
+
+    if(!res.length){
+      html+='<div class="muted">No results recorded yet.</div>';
+    } else {
+      html+='<table class="tbl"><thead><tr><th>Team</th><th>Rank</th><th>W-L-T</th><th>Awards</th><th></th></tr></thead><tbody>';
+      res.forEach(r=>{
+        html+='<tr><td><b>'+esc(teamName(r.teamId))+'</b></td>'
+          +'<td class="num">'+(r.rank||'—')+'</td>'
+          +'<td class="num">'+(r.wins||0)+'-'+(r.losses||0)+'-'+(r.ties||0)+'</td>'
+          +'<td>'+((r.awards||[]).length?(r.awards||[]).map(a=>'<span class="chip navy">'+esc(a)+'</span> ').join(''):'<span class="muted">—</span>')+'</td>'
+          +'<td class="actions"><button class="btn xs ghost" onclick="editResult(\''+r.id+'\')">Edit</button> '
+          +'<button class="btn xs danger" onclick="delResult(\''+r.id+'\')">✕</button></td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+    if(e.notes) html+='<div class="sp8"></div><div class="muted">'+esc(e.notes)+'</div>';
+    html+='</div></div><div class="sp16"></div>';
+  });
+
+  /* practice log */
+  const prax=practicesFor(ss.id);
+  html+='<div class="sp16"></div><div class="card"><div class="card-head"><h3>Practice log</h3>'
+    +'<span class="hint">build sessions, driver practice, auton testing</span>'
+    +'<span class="spacer"></span><button class="btn sm gold" onclick="addPractice()">+ Log practice</button></div><div class="card-body tight">';
+  if(!prax.length){
+    html+='<div class="card-body"><div class="muted">Log practice sessions and the dashboard tracks which teams are putting in the time.</div></div>';
+  } else {
+    html+='<table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Teams</th><th class="num">Hours</th><th></th></tr></thead><tbody>';
+    prax.slice(0,10).forEach(p=>{
+      html+='<tr><td>'+fmtDate(p.date)+'</td>'
+        +'<td><span class="chip blue">'+esc(p.type)+'</span></td>'
+        +'<td>'+((p.teamIds||[]).length?(p.teamIds||[]).map(tid=>esc(teamName(tid))).join(', '):'<span class="muted">all</span>')
+        +(p.notes?'<div class="muted">'+esc(p.notes)+'</div>':'')+'</td>'
+        +'<td class="num">'+(p.hours||'\u2014')+'</td>'
+        +'<td class="actions"><button class="btn xs ghost" onclick="editPractice(\''+p.id+'\')">Edit</button> '
+        +'<button class="btn xs danger" onclick="delPractice(\''+p.id+'\')">\u2715</button></td></tr>';
+    });
+    html+='</tbody></table>';
+    if(prax.length>10)html+='<div class="card-body"><div class="muted">'+(prax.length-10)+' older sessions in the log.</div></div>';
+  }
+  html+='</div></div>';
+
+  return html;
+}
+
+function eventForm(e){
+  e=e||{type:'Tournament'};
+  const types=['Tournament','League','Scrimmage','State','Worlds'].map(t=>'<option'+(e.type===t?' selected':'')+'>'+t+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Event name</label><input id="f_ename" value="'+esc(e.name)+'" placeholder="Russellville Early Bird"></div>'
+    +'<div class="field"><label>Type</label><select id="f_etype">'+types+'</select></div>'
+    +'<div class="field"><label>Date</label><input id="f_edate" type="date" value="'+esc(e.date)+'"></div>'
+    +'<div class="field full"><label>Location</label><input id="f_eloc" value="'+esc(e.location)+'" placeholder="Russellville HS"></div>'
+    +'<div class="field full"><label>Notes</label><input id="f_enotes" value="'+esc(e.notes)+'"></div></div>';
+}
+function addEvent(){
+  const ss=curSeason();if(!ss)return;
+  openModal('Add event',eventForm(),function(){
+    const n=val('f_ename');if(!n){toast('Name the event');return false;}
+    mutate(()=>S.events.push({id:uid(),seasonId:ss.id,name:n,type:val('f_etype'),date:val('f_edate'),location:val('f_eloc'),notes:val('f_enotes')}));
+    toast('Event added');
+  },'Add event');
+}
+function editEvent(id){
+  const e=evt(id);if(!e)return;
+  openModal('Edit event',eventForm(e),function(){
+    const n=val('f_ename');if(!n){toast('Name the event');return false;}
+    mutate(()=>{e.name=n;e.type=val('f_etype');e.date=val('f_edate');e.location=val('f_eloc');e.notes=val('f_enotes');});
+    toast('Event updated');
+  });
+}
+function delEvent(id){
+  openModal('Delete event','<p>Delete this event and all its results?</p>',function(){
+    mutate(()=>{S.events=S.events.filter(x=>x.id!==id);S.results=S.results.filter(x=>x.eventId!==id);S.scouting.forEach(sc=>{if(sc.eventId===id)sc.eventId='';});},'delete event');
+    toast('Event deleted');
+  },'Delete');
+}
+
+function resultForm(r,eventId){
+  r=r||{awards:[]};
+  const ss=curSeason();
+  const teamOpts=teamsFor(ss.id).map(t=>'<option value="'+t.id+'"'+(t.id===r.teamId?' selected':'')+'>'+esc(t.name)+'</option>').join('');
+  const awardChecks=AWARD_LIST.map(a=>
+    '<label><input type="checkbox" name="resAwards" value="'+a+'"'+((r.awards||[]).includes(a)?' checked':'')+'> '+a+'</label>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Team</label><select id="f_rteam">'+teamOpts+'</select></div>'
+    +'<div class="field"><label>Rank (finish position)</label><input id="f_rrank" type="number" min="1" value="'+(r.rank||'')+'"></div>'
+    +'<div class="field"><label>Wins</label><input id="f_rwins" type="number" min="0" value="'+(r.wins||0)+'"></div>'
+    +'<div class="field"><label>Losses</label><input id="f_rlosses" type="number" min="0" value="'+(r.losses||0)+'"></div>'
+    +'<div class="field"><label>Ties</label><input id="f_rties" type="number" min="0" value="'+(r.ties||0)+'"></div>'
+    +'<div class="field full"><label>Awards</label><div class="checks">'+awardChecks+'</div></div>'
+    +'</div>';
+}
+function addResult(eventId){
+  const ss=curSeason();if(!teamsFor(ss.id).length){toast('Create teams first');return;}
+  openModal('Add result',resultForm(null,eventId),function(){
+    mutate(()=>S.results.push({id:uid(),eventId,teamId:val('f_rteam'),rank:num('f_rrank')||null,
+      wins:num('f_rwins'),losses:num('f_rlosses'),ties:num('f_rties'),awards:checkedVals('resAwards')}));
+    toast('Result recorded');
+  },'Save result');
+}
+function editResult(id){
+  const r=S.results.find(x=>x.id===id);if(!r)return;
+  openModal('Edit result',resultForm(r,r.eventId),function(){
+    mutate(()=>{r.teamId=val('f_rteam');r.rank=num('f_rrank')||null;r.wins=num('f_rwins');
+      r.losses=num('f_rlosses');r.ties=num('f_rties');r.awards=checkedVals('resAwards');});
+    toast('Result updated');
+  });
+}
+function delResult(id){mutate(()=>S.results=S.results.filter(x=>x.id!==id),'remove result');toast('Result removed');}
+
+/* ============================================================
+   SKILLS TRACKER
+   ============================================================ */
+function renderSkills(){
+  const ss=curSeason();if(!ss)return renderOnboarding();
+  const teams=teamsFor(ss.id);
+  let html='<div class="pt"><h2>Skills tracker</h2>'
+    +'<span class="hint">Driver + Programming scores. Personal bests decide who qualifies for state and worlds.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addSkillRun()">+ Log a run</button></div>';
+
+  if(!teams.length){
+    return html+'<div class="empty"><div class="big">No teams yet.</div>Create teams first, then track their skills runs here.</div>';
+  }
+
+  /* leaderboard */
+  const ranked=teams.map(t=>({t,driver:bestSkill(t.id,'driver'),prog:bestSkill(t.id,'programming'),combined:combinedBest(t.id)}))
+    .sort((a,b)=>b.combined-a.combined);
+  html+='<div class="card"><div class="card-head"><h3>Season bests — combined leaderboard</h3></div><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>#</th><th>Team</th><th class="num">Driver best</th><th class="num">Programming best</th><th class="num">Combined</th></tr></thead><tbody>';
+  ranked.forEach((x,i)=>{
+    html+='<tr><td><b>'+(i+1)+'</b></td><td><b>'+esc(x.t.name)+'</b>'
+      +(x.t.number?' <span class="muted">'+esc(x.t.number)+'</span>':'')+'</td>'
+      +'<td class="num">'+x.driver+'</td><td class="num">'+x.prog+'</td>'
+      +'<td class="num"><span class="pb">'+x.combined+'</span></td></tr>';
+  });
+  html+='</tbody></table></div></div><div class="sp16"></div>';
+
+  /* all runs */
+  const allRuns=skillsFor(ss.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(allRuns.length){
+    html+='<div class="card"><div class="card-head"><h3>All runs</h3></div><div class="card-body tight">'
+      +'<table class="tbl"><thead><tr><th>Date</th><th>Team</th><th>Type</th><th class="num">Score</th><th>Context</th><th></th></tr></thead><tbody>';
+    allRuns.forEach(r=>{
+      const isBest=r.score===bestSkill(r.teamId,r.type)&&r.score>0;
+      html+='<tr><td>'+fmtDate(r.date)+'</td><td>'+esc(teamName(r.teamId))+'</td>'
+        +'<td><span class="chip '+(r.type==='driver'?'blue':'gold')+'">'+esc(r.type)+'</span></td>'
+        +'<td class="num"><b>'+r.score+'</b>'+(isBest?' <span class="chip ok">PB</span>':'')+'</td>'
+        +'<td>'+(r.context?esc(r.context):'<span class="muted">—</span>')+'</td>'
+        +'<td class="actions"><button class="btn xs danger" onclick="delSkillRun(\''+r.id+'\')">✕</button></td></tr>';
+    });
+    html+='</tbody></table></div></div>';
+  }
+  return html;
+}
+
+function addSkillRun(){
+  const ss=curSeason();if(!ss)return;
+  const teams=teamsFor(ss.id);if(!teams.length){toast('Create teams first');return;}
+  const teamOpts=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');
+  openModal('Log skills run','<div class="fgrid">'
+    +'<div class="field"><label>Team</label><select id="f_skteam">'+teamOpts+'</select></div>'
+    +'<div class="field"><label>Type</label><select id="f_sktype"><option value="driver">Driver</option><option value="programming">Programming</option></select></div>'
+    +'<div class="field"><label>Score</label><input id="f_skscore" type="number" min="0"></div>'
+    +'<div class="field"><label>Date</label><input id="f_skdate" type="date" value="'+todayISO()+'"></div>'
+    +'<div class="field full"><label>Context</label><input id="f_skctx" placeholder="Practice · Russellville tournament · etc."></div></div>',
+  function(){
+    const score=num('f_skscore');
+    mutate(()=>S.skills.push({id:uid(),seasonId:ss.id,teamId:val('f_skteam'),type:val('f_sktype'),
+      score,date:val('f_skdate'),context:val('f_skctx')}));
+    toast('Skills run logged: '+score);
+  },'Log run');
+}
+function delSkillRun(id){mutate(()=>S.skills=S.skills.filter(x=>x.id!==id),'delete skills run');toast('Run deleted');}
+
+/* ============================================================
+   BUILD LOG
+   ============================================================ */
+function renderBuildLog(){
+  const ss=curSeason();if(!ss)return renderOnboarding();
+  const entries=buildLogFor(ss.id);
+  let html='<div class="pt"><h2>Engineering notebook</h2>'
+    +'<span class="hint">Identify, brainstorm, design, build, test, reflect \u2014 what the judges score.</span>'
+    +'<span style="flex:1"></span>'
+    +'<button class="btn sm ghost" onclick="notebookCSV()">Export CSV</button> '
+    +'<button class="btn gold" onclick="addLogEntry()">+ New entry</button></div>';
+
+  /* who is documenting \u2014 the equity card */
+  if(S.students.length&&entries.length){
+    const cc=contributorCounts(ss.id);
+    const rows=S.students.map(st=>({st,n:cc[st.id]||0})).sort((a,b)=>a.n-b.n||a.st.name.localeCompare(b.st.name));
+    const silent=rows.filter(x=>!x.n);
+    html+='<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Who is documenting</h3>'
+      +'<span class="hint">notebook judges look for every member\u2019s hand in it</span></div><div class="card-body">'
+      +rows.map(x=>'<span class="chip '+(x.n?'blue':'bad')+'" style="margin:0 6px 6px 0">'+esc(x.st.name)+' \u00b7 '+x.n+'</span>').join('')
+      +(silent.length?'<div class="muted" style="margin-top:6px">'+silent.length+' student'+(silent.length===1?' has':'s have')+' no entries \u2014 tag them as contributors when they work.</div>':'')
+      +'</div></div>';
+  }
+
+  if(!entries.length){
+    return html+'<div class="empty"><div class="big">No build log entries yet.</div>'
+      +'Log design decisions, test results, and iterations as they happen — the notebook judges will thank you.'
+      +'<br><button class="btn gold" onclick="addLogEntry()">Add the first entry</button></div>';
+  }
+
+  entries.forEach(e=>{
+    html+='<div class="card"><div class="card-head">'
+      +'<h3>'+fmtDate(e.date)+'</h3>'
+      +'<span class="chip '+(e.tag==='Design'?'blue':e.tag==='Test'?'gold':e.tag==='Fix'?'warn':'neutral')+'">'+esc(e.tag)+'</span>'
+      +(e.teamId?'<span class="muted">'+esc(teamName(e.teamId))+'</span>':'')
+      +'<span class="spacer"></span>'
+      +'<button class="btn xs ghost" onclick="editLogEntry(\''+e.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delLogEntry(\''+e.id+'\')">✕</button>'
+      +'</div><div class="card-body">'
+      +'<div style="font-weight:700;margin-bottom:4px">'+esc(e.title)+'</div>'
+      +'<div style="white-space:pre-wrap">'+esc(e.body)+'</div>'
+      +((e.contributors||[]).length?'<div style="margin-top:8px">'+(e.contributors||[]).map(cid=>'<span class="chip blue" style="margin-right:4px">'+esc(studentName(cid))+'</span>').join('')+'</div>':'')
+      +'</div></div><div class="sp8"></div>';
+  });
+  return html;
+}
+
+function logEntryForm(e){
+  e=e||{tag:'Design'};
+  const ss=curSeason();
+  const teamOpts='<option value="">All / general</option>'+teamsFor(ss.id).map(t=>
+    '<option value="'+t.id+'"'+(t.id===e.teamId?' selected':'')+'>'+esc(t.name)+'</option>').join('');
+  const tags=['Identify','Brainstorm','Design','Build','Program','Test','Fix','Strategy','Reflect','Other'].map(t=>'<option'+(e.tag===t?' selected':'')+'>'+t+'</option>').join('');
+  const contribChecks=S.students.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(st=>'<label><input type="checkbox" name="logContrib" value="'+st.id+'"'+((e.contributors||[]).includes(st.id)?' checked':'')+'> '+esc(st.name)+'</label>').join('')
+    ||'<span class="muted">Add students first.</span>';
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Date</label><input id="f_ldate" type="date" value="'+esc(e.date||todayISO())+'"></div>'
+    +'<div class="field"><label>Tag</label><select id="f_ltag">'+tags+'</select></div>'
+    +'<div class="field"><label>Team</label><select id="f_lteam">'+teamOpts+'</select></div>'
+    +'<div class="field full"><label>Title</label><input id="f_ltitle" value="'+esc(e.title)+'" placeholder="Redesigned intake roller spacing"></div>'
+    +'<div class="field full"><label>Details</label><textarea id="f_lbody" style="min-height:120px">'+esc(e.body)+'</textarea></div>'
+    +'<div class="field full"><label>Contributors \u2014 who worked on this</label><div class="checks">'+contribChecks+'</div></div></div>';
+}
+function addLogEntry(){
+  const ss=curSeason();if(!ss)return;
+  openModal('New build log entry',logEntryForm(),function(){
+    const t=val('f_ltitle');if(!t){toast('Give it a title');return false;}
+    mutate(()=>S.buildLog.push({id:uid(),seasonId:ss.id,date:val('f_ldate'),tag:val('f_ltag'),
+      teamId:val('f_lteam')||null,title:t,body:val('f_lbody'),contributors:checkedVals('logContrib')}),'add notebook entry');
+    toast('Entry logged');
+  },'Add entry');
+}
+function editLogEntry(id){
+  const e=S.buildLog.find(x=>x.id===id);if(!e)return;
+  openModal('Edit entry',logEntryForm(e),function(){
+    const t=val('f_ltitle');if(!t){toast('Give it a title');return false;}
+    mutate(()=>{e.date=val('f_ldate');e.tag=val('f_ltag');e.teamId=val('f_lteam')||null;e.title=t;e.body=val('f_lbody');e.contributors=checkedVals('logContrib');},'edit notebook entry');
+    toast('Entry updated');
+  });
+}
+function delLogEntry(id){mutate(()=>S.buildLog=S.buildLog.filter(x=>x.id!==id),'delete build log entry');toast('Entry deleted');}
+
+const PRACTICE_TYPES=['Build session','Driver practice','Programming','Auton testing','Scrimmage','Team meeting'];
+function practiceForm(p){
+  p=p||{type:PRACTICE_TYPES[0]};
+  const ss=curSeason();
+  const typeOpts=PRACTICE_TYPES.map(t=>'<option'+(p.type===t?' selected':'')+'>'+t+'</option>').join('');
+  const teamChecks=(ss?teamsFor(ss.id):[]).map(t=>'<label><input type="checkbox" name="praxTeams" value="'+t.id+'"'+((p.teamIds||[]).includes(t.id)?' checked':'')+'> '+esc(t.name)+'</label>').join('')||'<span class="muted">No teams yet.</span>';
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Date</label><input id="f_prdate" type="date" value="'+esc(p.date||todayISO())+'"></div>'
+    +'<div class="field"><label>Type</label><select id="f_prtype">'+typeOpts+'</select></div>'
+    +'<div class="field"><label>Hours</label><input id="f_prhours" type="number" step="0.5" min="0" value="'+(p.hours||'')+'"></div>'
+    +'<div class="field full"><label>Teams (blank = whole program)</label><div class="checks">'+teamChecks+'</div></div>'
+    +'<div class="field full"><label>Notes</label><input id="f_prnotes" value="'+esc(p.notes)+'" placeholder="Auton runs 60% consistent; ladder touch still failing"></div>'
+    +'</div>';
+}
+function addPractice(){
+  const ss=curSeason();if(!ss)return;
+  openModal('Log a practice session',practiceForm(),function(){
+    mutate(()=>S.practices.push({id:uid(),seasonId:ss.id,date:val('f_prdate'),type:val('f_prtype'),
+      hours:num('f_prhours')||'',teamIds:checkedVals('praxTeams'),notes:val('f_prnotes')}),'log practice');
+    toast('Practice logged');
+  },'Log it');
+}
+function editPractice(id){
+  const p=S.practices.find(x=>x.id===id);if(!p)return;
+  openModal('Edit practice',practiceForm(p),function(){
+    mutate(()=>{p.date=val('f_prdate');p.type=val('f_prtype');p.hours=num('f_prhours')||'';
+      p.teamIds=checkedVals('praxTeams');p.notes=val('f_prnotes');},'edit practice');
+    toast('Updated');
+  });
+}
+function delPractice(id){
+  mutate(()=>S.practices=S.practices.filter(x=>x.id!==id),'delete practice');
+  toast('Session removed');
+}
+
+/* ============================================================
+   SCOUTING \u2014 intelligence on other teams
+   ============================================================ */
+function rateDots(n){
+  let out='';
+  for(let i=1;i<=5;i++) out+=i<=n?'\u25cf':'\u25cb';
+  return '<span style="letter-spacing:2px;color:var(--navy)">'+out+'</span>';
+}
+function renderScouting(){
+  const ss=curSeason();if(!ss)return renderOnboarding();
+  const entries=scoutFor(ss.id);
+  let html='<div class="pt"><h2>Scouting</h2>'
+    +'<span class="hint">What you know about everyone else \u2014 alliance selection starts here.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addScout()">+ Scout a team</button></div>';
+
+  if(!entries.length){
+    return html+'<div class="empty"><div class="big">No scouting reports yet.</div>'
+      +'Every match you watch is intelligence. Log the team number, what their robot does, and how they drive \u2014 when alliance selection comes, you pick from data instead of memory.'
+      +'<br><button class="btn gold" onclick="addScout()">File the first report</button></div>';
+  }
+
+  const ranked=entries.slice().sort((a,b)=>((b.autonRating||0)+(b.driverRating||0))-((a.autonRating||0)+(a.driverRating||0)));
+  const top=ranked.filter(x=>((x.autonRating||0)+(x.driverRating||0))>=7).slice(0,6);
+  if(top.length){
+    html+='<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Alliance shortlist</h3>'
+      +'<span class="hint">highest combined ratings on file</span></div><div class="card-body">'
+      +top.map(x=>'<span class="chip gold" style="margin:0 6px 6px 0">'+esc(x.teamNumber)+' \u00b7 '+((x.autonRating||0)+(x.driverRating||0))+'/10</span>').join('')
+      +'</div></div>';
+  }
+
+  html+='<div class="card"><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Team</th><th>Robot</th><th>Auton</th><th>Driver</th><th class="num">High</th><th></th></tr></thead><tbody>';
+  ranked.forEach(x=>{
+    const ev=x.eventId?evt(x.eventId):null;
+    html+='<tr><td><b>'+esc(x.teamNumber)+'</b>'+(ev?'<div class="muted">'+esc(ev.name)+'</div>':'')+'</td>'
+      +'<td>'+(x.robotNotes?esc(x.robotNotes):'<span class="muted">\u2014</span>')
+      +(x.strengths?'<div class="muted" style="color:var(--ok)">+ '+esc(x.strengths)+'</div>':'')
+      +(x.weaknesses?'<div class="muted" style="color:var(--bad)">\u2212 '+esc(x.weaknesses)+'</div>':'')+'</td>'
+      +'<td>'+rateDots(x.autonRating||0)+'</td>'
+      +'<td>'+rateDots(x.driverRating||0)+'</td>'
+      +'<td class="num">'+(x.highScore||'\u2014')+'</td>'
+      +'<td class="actions"><button class="btn xs ghost" onclick="editScout(\''+x.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delScout(\''+x.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function scoutForm(x){
+  x=x||{autonRating:3,driverRating:3};
+  const ss=curSeason();
+  const evOpts='<option value="">\u2014</option>'+eventsFor(ss.id).map(e=>'<option value="'+e.id+'"'+(e.id===x.eventId?' selected':'')+'>'+esc(e.name)+'</option>').join('');
+  const rate=(id,v)=>[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(n===(v||3)?' selected':'')+'>'+n+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Team number</label><input id="f_scteam" value="'+esc(x.teamNumber)+'" placeholder="1234A"></div>'
+    +'<div class="field"><label>Seen at</label><select id="f_scevent">'+evOpts+'</select></div>'
+    +'<div class="field full"><label>Robot / drivetrain / mechanisms</label><input id="f_scrobot" value="'+esc(x.robotNotes)+'" placeholder="6-motor drive, ring-band intake, wall-stake capable"></div>'
+    +'<div class="field"><label>Strengths</label><input id="f_scplus" value="'+esc(x.strengths)+'"></div>'
+    +'<div class="field"><label>Weaknesses</label><input id="f_scminus" value="'+esc(x.weaknesses)+'"></div>'
+    +'<div class="field"><label>Auton (1\u20135)</label><select id="f_scauton">'+rate('a',x.autonRating)+'</select></div>'
+    +'<div class="field"><label>Driver (1\u20135)</label><select id="f_scdriver">'+rate('d',x.driverRating)+'</select></div>'
+    +'<div class="field"><label>Best score seen</label><input id="f_schigh" type="number" min="0" value="'+(x.highScore||'')+'"></div>'
+    +'</div>';
+}
+function addScout(){
+  const ss=curSeason();if(!ss)return;
+  openModal('Scout a team',scoutForm(),function(){
+    const tn=val('f_scteam');if(!tn){toast('Whose robot?');return false;}
+    mutate(()=>S.scouting.push({id:uid(),seasonId:ss.id,teamNumber:tn,eventId:val('f_scevent'),
+      robotNotes:val('f_scrobot'),strengths:val('f_scplus'),weaknesses:val('f_scminus'),
+      autonRating:num('f_scauton'),driverRating:num('f_scdriver'),highScore:num('f_schigh')||''}),'add scouting report');
+    toast('Report filed on '+tn);
+  },'File report');
+}
+function editScout(id){
+  const x=S.scouting.find(s=>s.id===id);if(!x)return;
+  openModal('Edit report',scoutForm(x),function(){
+    const tn=val('f_scteam');if(!tn){toast('Whose robot?');return false;}
+    mutate(()=>{x.teamNumber=tn;x.eventId=val('f_scevent');x.robotNotes=val('f_scrobot');
+      x.strengths=val('f_scplus');x.weaknesses=val('f_scminus');
+      x.autonRating=num('f_scauton');x.driverRating=num('f_scdriver');x.highScore=num('f_schigh')||'';},'edit scouting report');
+    toast('Report updated');
+  });
+}
+function delScout(id){
+  mutate(()=>S.scouting=S.scouting.filter(x=>x.id!==id),'delete scouting report');
+  toast('Report removed');
+}
+
+/* ============================================================
+   INVENTORY \u2014 parts, quantities, who has what
+   ============================================================ */
+const INV_CATS=['Motors','Sensors','Electronics','Structure','Motion','Game elements','Tools','Other'];
+function renderInventory(){
+  let html='<div class="pt"><h2>Inventory</h2>'
+    +'<span class="hint">Motors don\u2019t grow back. Know what you have and who has it.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addInv()">+ Item</button></div>';
+
+  if(!S.inventory.length){
+    return html+'<div class="empty"><div class="big">Nothing tracked yet.</div>'
+      +'Log the expensive stuff first \u2014 motors, sensors, electronics \u2014 with a minimum quantity so reorders surface themselves.'
+      +'<br><button class="btn gold" onclick="addInv()">Add the first item</button></div>';
+  }
+
+  const low=lowStock();
+  if(low.length){
+    html+='<div class="card" style="margin-bottom:16px;border-color:var(--bad)"><div class="card-head"><h3 style="color:var(--bad)">Running low</h3></div><div class="card-body">'
+      +low.map(i=>'<span class="chip bad" style="margin:0 6px 6px 0">'+esc(i.name)+' \u00b7 '+i.qty+' left</span>').join('')
+      +'</div></div>';
+  }
+
+  const sorted=S.inventory.slice().sort((a,b)=>(a.category||'').localeCompare(b.category||'')||a.name.localeCompare(b.name));
+  html+='<div class="card"><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Item</th><th>Category</th><th class="num">Qty</th><th>Checked out to</th><th></th></tr></thead><tbody>';
+  sorted.forEach(i=>{
+    const isLow=i.minQty&&i.qty<=i.minQty;
+    html+='<tr'+(isLow?' style="background:#FDECEC"':'')+'><td><b>'+esc(i.name)+'</b>'
+      +(i.location?'<div class="muted">'+esc(i.location)+'</div>':'')
+      +(i.notes?'<div class="muted">'+esc(i.notes)+'</div>':'')+'</td>'
+      +'<td><span class="chip neutral">'+esc(i.category||'Other')+'</span></td>'
+      +'<td class="num"><button class="btn xs ghost" onclick="invQty(\''+i.id+'\',-1)">\u2212</button> <b>'+i.qty+'</b> <button class="btn xs ghost" onclick="invQty(\''+i.id+'\',1)">+</button>'
+      +(i.minQty?'<div class="muted">min '+i.minQty+'</div>':'')+'</td>'
+      +'<td>'+(i.checkedOutTo?'<span class="chip gold">'+esc(teamName(i.checkedOutTo))+'</span>':'<span class="muted">shop</span>')+'</td>'
+      +'<td class="actions"><button class="btn xs ghost" onclick="editInv(\''+i.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delInv(\''+i.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function invForm(i){
+  i=i||{category:INV_CATS[0],qty:1};
+  const ss=curSeason();
+  const catOpts=INV_CATS.map(c=>'<option'+(i.category===c?' selected':'')+'>'+c+'</option>').join('');
+  const teamOpts='<option value="">\u2014 in the shop \u2014</option>'+(ss?teamsFor(ss.id):[]).map(t=>'<option value="'+t.id+'"'+(t.id===i.checkedOutTo?' selected':'')+'>'+esc(t.name)+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Item</label><input id="f_iname" value="'+esc(i.name)+'" placeholder="V5 Smart Motor (11W)"></div>'
+    +'<div class="field"><label>Category</label><select id="f_icat">'+catOpts+'</select></div>'
+    +'<div class="field"><label>Quantity</label><input id="f_iqty" type="number" min="0" value="'+(i.qty!=null?i.qty:1)+'"></div>'
+    +'<div class="field"><label>Reorder at (min qty)</label><input id="f_imin" type="number" min="0" value="'+(i.minQty||'')+'"></div>'
+    +'<div class="field"><label>Checked out to</label><select id="f_iteam">'+teamOpts+'</select></div>'
+    +'<div class="field full"><label>Location</label><input id="f_iloc" value="'+esc(i.location)+'" placeholder="Cabinet B, bin 3"></div>'
+    +'<div class="field full"><label>Notes</label><input id="f_inotes" value="'+esc(i.notes)+'"></div>'
+    +'</div>';
+}
+function addInv(){
+  openModal('New inventory item',invForm(),function(){
+    const n=val('f_iname');if(!n){toast('Name the item');return false;}
+    mutate(()=>S.inventory.push({id:uid(),name:n,category:val('f_icat'),qty:num('f_iqty'),
+      minQty:num('f_imin')||0,checkedOutTo:val('f_iteam'),location:val('f_iloc'),notes:val('f_inotes')}),'add inventory item');
+    toast(n+' tracked');
+  },'Add');
+}
+function editInv(id){
+  const i=S.inventory.find(x=>x.id===id);if(!i)return;
+  openModal('Edit item',invForm(i),function(){
+    const n=val('f_iname');if(!n){toast('Name the item');return false;}
+    mutate(()=>{i.name=n;i.category=val('f_icat');i.qty=num('f_iqty');i.minQty=num('f_imin')||0;
+      i.checkedOutTo=val('f_iteam');i.location=val('f_iloc');i.notes=val('f_inotes');},'edit inventory item');
+    toast('Item updated');
+  });
+}
+function invQty(id,d){
+  const i=S.inventory.find(x=>x.id===id);if(!i)return;
+  if(i.qty+d<0)return;
+  mutate(()=>{i.qty+=d;},'adjust quantity');
+  if(i.minQty&&i.qty<=i.minQty)toast(i.name+' is at reorder level ('+i.qty+')');
+}
+function delInv(id){
+  const i=S.inventory.find(x=>x.id===id);if(!i)return;
+  openModal('Remove item','<p>Remove <b>'+esc(i.name)+'</b> from inventory?</p>',function(){
+    mutate(()=>S.inventory=S.inventory.filter(x=>x.id!==id),'delete inventory item');
+    toast('Removed');
+  },'Remove');
+}
+function notebookCSV(){
+  const ss=curSeason();if(!ss)return;
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  let csv='Date,Tag,Team,Title,Details,Contributors\n';
+  S.buildLog.filter(e=>e.seasonId===ss.id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(e=>{
+    csv+=[q(e.date),q(e.tag),q(e.teamId?teamName(e.teamId):''),q(e.title),q(e.body),q((e.contributors||[]).map(cid=>studentName(cid)).join('; '))].join(',')+'\n';
+  });
+  downloadFile('engineering-notebook-'+todayISO()+'.csv',csv,'text/csv');
+  toast('Notebook exported');
+}
+
+/* ============================================================
+   STUDENTS
+   ============================================================ */
+function renderStudents(){
+  let html='<div class="pt"><h2>Students</h2>'
+    +'<span class="hint">Everyone in the program, across all seasons.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addStudent()">+ Add student</button>'
+    +'<button class="btn ghost" onclick="bulkAdd()">Paste a list</button></div>';
+
+  if(!S.students.length){
+    return html+'<div class="empty"><div class="big">No students yet.</div>'
+      +'Add them here, then assign to teams.'
+      +'<br><button class="btn gold" onclick="addStudent()">Add the first student</button></div>';
+  }
+
+  html+='<div class="card"><div class="card-body tight"><table class="tbl">'
+    +'<thead><tr><th>Name</th><th>Grade</th><th>Notes</th><th></th></tr></thead><tbody>';
+  S.students.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{
+    html+='<tr><td><b>'+esc(s.name)+'</b></td><td>'+(s.grade?s.grade+'th':'—')+'</td>'
+      +'<td>'+(s.notes?esc(s.notes):'<span class="muted">—</span>')+'</td>'
+      +'<td class="actions"><button class="btn xs ghost" onclick="editStudent(\''+s.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delStudent(\''+s.id+'\')">✕</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+
+function studentForm(s){
+  s=s||{};
+  const grades=['','9','10','11','12'].map(g=>'<option value="'+g+'"'+(String(s.grade||'')===g?' selected':'')+'>'+(g?g+'th':'—')+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Name</label><input id="f_sname" value="'+esc(s.name)+'"></div>'
+    +'<div class="field"><label>Grade</label><select id="f_sgrade">'+grades+'</select></div>'
+    +'<div class="field full"><label>Notes</label><textarea id="f_snotes">'+esc(s.notes)+'</textarea></div></div>';
+}
+function addStudent(){
+  openModal('Add student',studentForm(),function(){
+    const n=val('f_sname');if(!n){toast('Name?');return false;}
+    mutate(()=>S.students.push({id:uid(),name:n,grade:val('f_sgrade'),notes:val('f_snotes')}));
+    toast(n+' added');
+  },'Add');
+}
+function editStudent(id){
+  const s=student(id);if(!s)return;
+  openModal('Edit student',studentForm(s),function(){
+    const n=val('f_sname');if(!n){toast('Name?');return false;}
+    mutate(()=>{s.name=n;s.grade=val('f_sgrade');s.notes=val('f_snotes');});
+    toast('Saved');
+  });
+}
+function delStudent(id){
+  openModal('Remove student','<p>Remove <b>'+esc(studentName(id))+'</b>? Team rosters will show "(removed)."</p>',function(){
+    mutate(()=>{S.students=S.students.filter(x=>x.id!==id);S.buildLog.forEach(e=>{e.contributors=(e.contributors||[]).filter(c=>c!==id);});},'remove student');
+    toast('Removed');
+  },'Remove');
+}
+function bulkAdd(){
+  openModal('Paste a roster','<div class="field full"><label>One per line — name, then optionally comma + grade</label>'
+    +'<textarea id="f_bulk" rows="10" placeholder="Jordan Lee, 11\nSam Whitfield, 10"></textarea></div>',
+  function(){
+    let added=0;
+    snapUndo('roster paste');
+    val('f_bulk').split(/\n+/).forEach(line=>{
+      const bits=line.split(/[,\t]/).map(x=>x.trim()).filter(Boolean);
+      if(!bits.length)return;
+      let grade=(bits[1]||'').replace(/[^0-9]/g,'');
+      if(!['9','10','11','12'].includes(grade))grade='';
+      S.students.push({id:uid(),name:bits[0],grade,notes:''});added++;
+    });
+    if(!added){UNDO.stack.pop();toast('Nothing to add');return false;}
+    save();render();toast(added+' students added');
+  },'Add all');
+}
+
+/* ============================================================
+   DATA
+   ============================================================ */
+function renderData(){
+  const modeTxt = ENGINE.mode==='idb' ? 'Saving on this device with a built-in safety copy'
+    : ENGINE.mode==='local' ? 'Saving on this device (limited mode)' : 'Preview only — nothing saved';
+  let html='<div class="pt"><h2>Data</h2><span class="hint">Bomber Robotics Command v'+RC_VERSION+' — single file, offline.</span></div>'
+    +'<div class="grid cols-2" style="align-items:start">';
+
+  /* left */
+  html+='<div>';
+  html+='<div class="card"><div class="card-head"><h3>Backup &amp; transfer</h3></div><div class="card-body">'
+    +'<p class="muted" style="margin-bottom:6px">'+modeTxt+'.</p>'
+    +'<p class="muted" style="margin-bottom:10px">One exported file brings everything back. Exports stay readable even when the lock is on.</p>'
+    +'<div class="btn-row">'
+    +'<button class="btn gold" onclick="exportJSON()">Export backup (.json)</button>'
+    +'<button class="btn ghost" onclick="document.getElementById(\'importFile\').click()">Import backup</button>'
+    +'<input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">'
+    +'</div><hr class="rule"><div class="btn-row">'
+    +'<button class="btn ghost" onclick="loadSample()">Load sample season</button>'
+    +'<button class="btn danger" onclick="wipeAll()">Erase everything</button></div>'
+    +'<hr class="rule"><div class="btn-row">'
+    +'<button class="btn sm ghost" onclick="undoLast()">&#8630; Undo</button>'
+    +'<span class="muted">Ctrl+Z / &#8984;Z — 25 steps, Shift redo</span></div></div></div>';
+
+  /* season rollover */
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Season rollover</h3>'
+    +'<span class="hint">seniors graduate, the game changes, the program continues</span></div><div class="card-body">'
+    +'<p class="muted" style="margin-bottom:10px">Starts a fresh season in one guided step: snapshot first, then optionally carry teams forward with their returning members, remove graduating seniors, and advance every grade. Last season stays intact — switch back to it any time from the season picker.</p>'
+    +'<button class="btn" onclick="openRollover()">Start next season…</button>'
+    +'</div></div>';
+
+  /* multi-coach coordination */
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Coaching staff sync</h3>'
+    +'<span class="hint">one shared file, several coaches</span></div><div class="card-body">'
+    +'<p class="muted" style="margin-bottom:10px">Put the live backup file on a shared drive. The head coach connects it and every change writes there automatically. Any other coach opens their own copy of this tool, connects the <b>same file</b>, and taps the button below to pull the latest before working.</p>'
+    +'<div class="btn-row">'
+    +(fsSupported()
+      ?(ENGINE.fsHandle
+        ?'<button class="btn gold" onclick="syncFromShared()">Pull latest from the shared file</button>'
+        :'<button class="btn ghost" onclick="fsConnect()">Connect the shared file first…</button>')
+      :'<span class="muted">This browser can\u2019t connect files — trade exports instead.</span>')
+    +'</div>'
+    +'<p class="muted" style="margin-top:8px">Not simultaneous editing — it\u2019s a relay: pull latest, work, and your changes write back automatically. The stale-tab guard prevents silent overwrites.</p>'
+    +'</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Security</h3>'
+    +(ENGINE.enc.on?'<span class="chip ok">locked</span>':'<span class="hint">optional passphrase</span>')+'</div><div class="card-body">';
+  if(!subtleOK()) html+='<p class="muted">Encryption unavailable in this browser.</p>';
+  else if(!ENGINE.enc.on) html+='<p class="muted" style="margin-bottom:10px">Optional: lock everything on this device with a passphrase. <b>No reset if forgotten.</b></p><button class="btn" onclick="openPassModal(\'set\')">Set a passphrase…</button>';
+  else html+='<p class="muted" style="margin-bottom:10px"><b style="color:var(--ok)">Locked.</b></p><div class="btn-row"><button class="btn sm ghost" onclick="openPassModal(\'change\')">Change</button><button class="btn sm ghost" onclick="openPassModal(\'remove\')">Remove</button><button class="btn sm" onclick="lockNow()">Lock now</button></div>'
+    +'<div class="field" style="margin-top:12px;max-width:240px"><label>Auto-lock</label><select onchange="S.settings.autolockMin=parseInt(this.value)||0;save();startAutoLock()">'+[[0,'Never'],[5,'5 min'],[15,'15 min'],[45,'45 min']].map(([v,l])=>'<option value="'+v+'" '+((S.settings.autolockMin||0)===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div>';
+  html+='</div></div>';
+  html+='</div>';
+
+  /* right */
+  html+='<div>';
+  html+='<div class="card"><div class="card-head"><h3>Live backup file</h3>'
+    +(ENGINE.fsHandle?'<span class="chip ok" id="fsstate">connected</span>':'<span class="hint">Chrome / Edge</span>')+'</div><div class="card-body">';
+  if(!fsSupported()) html+='<p class="muted">This browser can\'t connect a live file — use Export instead.</p>';
+  else {
+    html+='<p class="muted" style="margin-bottom:10px">Auto-saves to a file you pick — survives cache clears.</p><div class="btn-row">'
+      +(ENGINE.fsHandle?'<button class="btn sm" onclick="fsWriteNow().then(function(ok){toast(ok?\'Updated.\':\'Reconnect needed.\');render()})">Update now</button><button class="btn sm ghost" onclick="fsReauth()">Reconnect</button><button class="btn sm ghost" onclick="fsDisconnect()">Disconnect</button>'
+        :'<button class="btn" onclick="fsConnect()">Connect a backup file…</button>')+'</div>'
+      +(ENGINE.fsLastWrite?'<p class="muted" style="margin-top:8px">Last written '+esc(new Date(ENGINE.fsLastWrite).toLocaleTimeString())+'</p>':'');
+  }
+  html+='</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Snapshots</h3><span class="hint">daily restore points</span>'
+    +'<span class="spacer"></span><button class="btn sm ghost" onclick="makeSnapshot(\'manual\').then(function(ok){if(ok)toast(\'Snapshot saved.\');fillSnapList()})">Snapshot now</button></div>'
+    +'<div class="card-body"><div id="snaplist" class="muted">Loading…</div></div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>At a glance</h3></div><div class="card-body">'
+    +'<div class="muted">'+S.seasons.length+' seasons · '+S.students.length+' students · '
+    +S.teams.length+' teams · '+S.events.length+' events · '+S.skills.length+' skills runs · '
+    +S.buildLog.length+' build log entries</div></div></div>';
+
+  const ss=curSeason();
+  if(ss) html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Danger zone</h3></div><div class="card-body">'
+    +'<div class="btn-row"><span class="muted">Delete "'+esc(ss.name)+'" and everything in it.</span><span style="flex:1"></span>'
+    +'<button class="btn danger" onclick="delSeason()">Delete this season</button></div></div></div>';
+  html+='</div></div>';
+  setTimeout(fillSnapList,30);
+  return html;
+}
+function delSeason(){
+  const ss=curSeason();if(!ss)return;
+  openModal('Delete season','<p>Delete <b>'+esc(ss.name)+'</b> and everything in it? Students are kept.</p>',function(){
+    mutate(()=>{
+      const sid=ss.id;
+      S.seasons=S.seasons.filter(x=>x.id!==sid);
+      S.teams=S.teams.filter(x=>x.seasonId!==sid);
+      const eids=S.events.filter(x=>x.seasonId===sid).map(x=>x.id);
+      S.events=S.events.filter(x=>x.seasonId!==sid);
+      S.results=S.results.filter(x=>!eids.includes(x.eventId));
+      S.skills=S.skills.filter(x=>x.seasonId!==sid);
+      S.buildLog=S.buildLog.filter(x=>x.seasonId!==sid);
+      S.scouting=S.scouting.filter(x=>x.seasonId!==sid);
+      S.practices=S.practices.filter(x=>x.seasonId!==sid);
+      S.activeSeasonId=S.seasons.length?S.seasons[0].id:null;
+    },'delete season');
+    toast('Season deleted');
+  },'Delete');
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='bomber-robotics-backup-'+todayISO()+'.json';a.click();URL.revokeObjectURL(a.href);
+  toast(ENGINE.enc.on?'Exported — file is readable, store it safely.':'Backup exported');
+}
+function importJSON(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(){ handleImportText(String(reader.result)); input.value=''; };
+  reader.readAsText(file);
+}
+function handleImportText(text){
+  let p; try{ p=JSON.parse(text); }catch(e){ toast("Not a valid backup file"); return; }
+  if(p && p.fmt===1 && p.app==='bomberRobotics'){
+    if(p.enc){
+      if(!subtleOK()){ toast('Encrypted — this browser can\'t decrypt it.'); return; }
+      openModal('Encrypted backup',
+        '<p class="muted" style="margin-bottom:12px">Enter the passphrase this backup was made with.</p>'
+        +'<div class="field"><label>Passphrase</label><input type="password" id="imp_pass" autocomplete="current-password"></div>',
+        function(){
+          (async ()=>{
+            try{
+              const key=await deriveKey(val('imp_pass'),b642ab(p.salt),p.iter||600000);
+              const json=await decEnv(p,key);
+              closeModal(); confirmRestore(json);
+            }catch(e){ toast("Wrong passphrase"); }
+          })(); return false;
+        },'Unlock');
+      return;
+    }
+    confirmRestore(p.data); return;
+  }
+  if(p && p.v===1 && Array.isArray(p.seasons)){ confirmRestore(text); return; }
+  toast("Not a valid backup file");
+}
+function confirmRestore(json){
+  openModal('Restore backup','<p>Replace everything? A snapshot is taken first.</p>',function(){
+    (async ()=>{ await makeSnapshot('pre-import'); })();
+    snapUndo('restore backup');
+    S=migrate(JSON.parse(json));
+    if(S.seasons.length&&!S.activeSeasonId) S.activeSeasonId=S.seasons[0].id;
+    save();render();toast('Backup restored');
+  },'Restore');
+}
+function wipeAll(){
+  openModal('Erase everything','<p>Delete everything — seasons, students, teams, skills, build log, snapshots, live-backup connection? Cannot be undone without a backup.</p>',function(){
+    (async ()=>{
+      S=defaultState(); UNDO.stack.length=0; UNDO.redo.length=0;
+      ENGINE.enc={on:false,key:null,saltB64:null,iter:600000};
+      ENGINE.fsHandle=null; ENGINE.lastSnapDay=null; ENGINE.rev=0;
+      try{localStorage.removeItem(LS_KEY);}catch(e){}
+      await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+      for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+      save();render();toast('Everything erased');
+    })();
+  },'Erase it all');
+}
+
+function downloadFile(name,content,mime){
+  const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);
+  a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},400);
+}
+
+function openRollover(){
+  const ss=curSeason();if(!ss)return;
+  const seniors=S.students.filter(st=>String(st.grade)==='12');
+  openModal('Start the next season',
+    '<div class="fgrid">'
+    +'<div class="field"><label>New season name</label><input id="f_ronane" value="" placeholder="2027-28 Push Back"></div>'
+    +'<div class="field"><label>Game</label><input id="f_rogame" value="" placeholder="VEX Push Back"></div>'
+    +'</div><hr class="rule">'
+    +'<label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="f_rocarry" checked style="width:auto;margin-top:3px"><span><b>Carry teams forward</b> \u2014 same names and numbers, returning members only, fresh records.</span></label>'
+    +'<label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="f_roseniors" checked style="width:auto;margin-top:3px"><span><b>Remove graduating seniors</b> \u2014 '+seniors.length+' student'+(seniors.length===1?'':'s')+' in 12th grade leave the roster.</span></label>'
+    +'<label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="f_rogrades" checked style="width:auto;margin-top:3px"><span><b>Advance grades</b> \u2014 9\u219210, 10\u219211, 11\u219212.</span></label>'
+    +'<p class="muted">A snapshot of everything is taken first. '+esc(ss.name)+' keeps all its events, results, skills, notebook, scouting, and practices.</p>',
+    function(){
+      const name=val('f_ronane');if(!name){toast('Name the season');return false;}
+      (async()=>{await makeSnapshot('pre-rollover');})();
+      snapUndo('start next season');
+      const carry=document.getElementById('f_rocarry').checked;
+      const dropSeniors=document.getElementById('f_roseniors').checked;
+      const advance=document.getElementById('f_rogrades').checked;
+      const seniorIds=dropSeniors?S.students.filter(st=>String(st.grade)==='12').map(st=>st.id):[];
+      const oldSid=curSeason()?curSeason().id:null;
+      const newSid=uid();
+      S.seasons.push({id:newSid,name,game:val('f_rogame')});
+      if(dropSeniors){
+        S.students=S.students.filter(st=>!seniorIds.includes(st.id));
+        S.teams.forEach(t=>{t.members=(t.members||[]).filter(m=>!seniorIds.includes(m.studentId));});
+        S.buildLog.forEach(e=>{e.contributors=(e.contributors||[]).filter(c=>!seniorIds.includes(c));});
+      }
+      if(advance){
+        S.students.forEach(st=>{
+          const g=parseInt(st.grade);
+          if(g>=9&&g<12)st.grade=String(g+1);
+        });
+      }
+      if(carry&&oldSid){
+        teamsFor(oldSid).forEach(t=>{
+          S.teams.push({id:uid(),seasonId:newSid,name:t.name,number:t.number,robotName:'',robotNotes:'',
+            members:(t.members||[]).map(m=>({studentId:m.studentId,role:m.role}))});
+        });
+      }
+      S.activeSeasonId=newSid;
+      save();render();
+      toast(name+' begins. '+(dropSeniors&&seniorIds.length?seniorIds.length+' seniors graduated. ':'')+'Good luck out there.');
+    },'Start the season');
+}
+async function syncFromShared(){
+  if(!ENGINE.fsHandle){toast('Connect the shared file first.');return;}
+  let text;
+  try{
+    const file=await ENGINE.fsHandle.getFile();
+    text=await file.text();
+  }catch(e){toast('Couldn\u2019t read the shared file \u2014 tap Reconnect under Live backup.');return;}
+  if(!text||!text.trim()){toast('The shared file is empty \u2014 nothing to pull yet.');return;}
+  handleImportText(text);
+}
+
+/* ============================================================
+   SAMPLE SEASON
+   ============================================================ */
+function loadSample(){
+  if(S.seasons.some(s=>s.id==='smp_season')){toast('Sample already loaded');return;}
+  const mk=k=>'smp_'+k;
+  mutate(()=>{
+    S.seasons.push({id:mk('season'),name:'2026-27 High Stakes',game:'VEX High Stakes'});
+
+    const students=[
+      [mk('cole'),'Cole Davidson','12','Team captain, 4-year veteran'],
+      [mk('mia'),'Mia Zhang','11','Lead programmer, Python + PROS'],
+      [mk('jake'),'Jake Proctor','11','Driver 1 varsity, quick hands'],
+      [mk('lily'),'Lily Harmon','10','Notebook lead, future engineer'],
+      [mk('owen'),'Owen Rios','12','Build lead varsity, welder certified'],
+      [mk('ava'),'Ava Simmons','10','Driver 1 JV, improving fast'],
+      [mk('max'),'Max Brennan','9','First year, learning CAD'],
+      [mk('zoe'),'Zoe Kaplan','11','Programmer JV, scouting lead'],
+      [mk('eli'),'Eli Tran','10','Build + driver 2 JV'],
+      [mk('nora'),'Nora West','9','First year, interested in autonomous']
+    ];
+    students.forEach(([id,name,grade,notes])=>S.students.push({id,name,grade,notes}));
+
+    S.teams.push({id:mk('varsity'),seasonId:mk('season'),name:'Varsity',number:'98548A',
+      robotName:'Payload',robotNotes:'6-motor drive, pneumatic clamp, 4-bar lift',
+      members:[
+        {studentId:mk('cole'),role:'Build Lead'},{studentId:mk('jake'),role:'Driver 1'},
+        {studentId:mk('owen'),role:'Driver 2'},{studentId:mk('mia'),role:'Programmer'},
+        {studentId:mk('lily'),role:'Notebook Lead'}
+      ]});
+    S.teams.push({id:mk('jv'),seasonId:mk('season'),name:'JV',number:'98548B',
+      robotName:'Scramble',robotNotes:'4-motor drive, passive intake, chain lift',
+      members:[
+        {studentId:mk('ava'),role:'Driver 1'},{studentId:mk('eli'),role:'Driver 2'},
+        {studentId:mk('zoe'),role:'Programmer'},{studentId:mk('max'),role:'Build Lead'},
+        {studentId:mk('nora'),role:'Member'}
+      ]});
+
+    S.events.push({id:mk('e1'),seasonId:mk('season'),name:'Russellville Early Bird',type:'Tournament',
+      date:'2026-09-19',location:'Russellville HS',notes:'First event of the season'});
+    S.events.push({id:mk('e2'),seasonId:mk('season'),name:'Bomber Home Tournament',type:'Tournament',
+      date:'2026-10-24',location:'MHHS',notes:'Our house — 24 teams registered'});
+    S.events.push({id:mk('e3'),seasonId:mk('season'),name:'AR State Championship',type:'State',
+      date:'2027-02-22',location:'Hot Springs Convention Center',notes:''});
+
+    S.results.push({id:uid(),eventId:mk('e1'),teamId:mk('varsity'),rank:2,wins:7,losses:1,ties:0,awards:['Design']});
+    S.results.push({id:uid(),eventId:mk('e1'),teamId:mk('jv'),rank:11,wins:4,losses:4,ties:0,awards:[]});
+    S.results.push({id:uid(),eventId:mk('e2'),teamId:mk('varsity'),rank:1,wins:9,losses:0,ties:0,awards:['Tournament Champion','Excellence']});
+    S.results.push({id:uid(),eventId:mk('e2'),teamId:mk('jv'),rank:6,wins:6,losses:3,ties:0,awards:['Judges']});
+
+    const skillRuns=[
+      [mk('varsity'),'driver',142,'2026-09-19','Russellville'],
+      [mk('varsity'),'driver',158,'2026-10-24','Home tournament'],
+      [mk('varsity'),'driver',167,'2026-11-05','Practice'],
+      [mk('varsity'),'programming',48,'2026-09-19','Russellville'],
+      [mk('varsity'),'programming',72,'2026-10-24','Home tournament'],
+      [mk('varsity'),'programming',91,'2026-11-12','Practice — new 3-stack auto'],
+      [mk('jv'),'driver',87,'2026-09-19','Russellville'],
+      [mk('jv'),'driver',104,'2026-10-24','Home tournament'],
+      [mk('jv'),'programming',22,'2026-10-24','Home tournament'],
+      [mk('jv'),'programming',38,'2026-11-08','Practice']
+    ];
+    skillRuns.forEach(([teamId,type,score,date,context])=>
+      S.skills.push({id:uid(),seasonId:mk('season'),teamId,type,score,date,context}));
+
+    S.buildLog.push({id:uid(),seasonId:mk('season'),date:'2026-08-20',tag:'Design',teamId:mk('varsity'),
+      title:'Initial drive train decision',body:'Chose 6-motor over 4-motor. Sacrificing mechanism motor count for pushing power. Last year\'s 4-motor got bullied in corners. Will compensate with pneumatics on the clamp.'});
+    S.buildLog.push({id:uid(),seasonId:mk('season'),date:'2026-08-27',tag:'Build',teamId:mk('varsity'),
+      title:'Chassis and drive assembled',body:'X-drive rejected after testing — too much wheel slip on foam tiles. Went standard tank with 3.25" wheels, 600RPM cartridges. First drive test: fast, stable, predictable.'});
+    S.buildLog.push({id:uid(),seasonId:mk('season'),date:'2026-09-10',tag:'Test',teamId:mk('varsity'),
+      title:'Intake roller stress test',body:'Ran 200 intake cycles. Failure at cycle 164 — rubber band snapped and jammed roller. Added zip-tie retainers and reran. 200/200 clean.'});
+    S.buildLog.push({id:uid(),seasonId:mk('season'),date:'2026-09-22',tag:'Fix',teamId:mk('varsity'),
+      title:'Post-Russellville drivetrain fix',body:'Left motor overheating in match 6. Swapped cartridge and regreased gears. Root cause: gear mesh too tight. Reset spacing with paper-shim method.'});
+    S.buildLog.push({id:uid(),seasonId:mk('season'),date:'2026-10-01',tag:'Strategy',teamId:null,
+      title:'Scouting notes format standardized',body:'Created shared scouting sheet for both teams. Fields: team number, drive type, auto capability (Y/N + description), match score avg, weaknesses. Zoe leads scouting at events.'});
+
+    /* v2.2 sample: contributors, scouting, inventory, practices */
+    S.buildLog.filter(e=>e.seasonId===mk('season')).forEach((e,i)=>{
+      e.contributors=i%2===0?[mk('lily'),mk('cole'),mk('mia')]:[mk('lily'),mk('owen')];
+    });
+    const scouts=[
+      ['2011B',mk('e2'),'Tank drive, conveyor intake, no wall stakes','Fast cycle times','Auton scores only 2, tips under defense',2,4,112],
+      ['5090X',mk('e2'),'X-drive, claw + 6-bar','Consistent 4-ring auton, great alliance partner','Slow across the field',5,3,124],
+      ['31300A',mk('e1'),'Mecanum drive, band intake','Aggressive defense','Sloppy under pressure, DQ risk',3,3,95]
+    ];
+    scouts.forEach(([teamNumber,eventId,robotNotes,strengths,weaknesses,autonRating,driverRating,highScore])=>{
+      if(!S.scouting.some(x=>x.teamNumber===teamNumber))
+        S.scouting.push({id:uid(),seasonId:mk('season'),teamNumber,eventId,robotNotes,strengths,weaknesses,autonRating,driverRating,highScore});
+    });
+    const inv=[
+      ['V5 Smart Motor (11W)','Motors',9,4,'','Cabinet A, bin 1',''],
+      ['Motor cartridge — 600RPM','Motors',3,4,'','Cabinet A, bin 2','Reorder — burned two at home tournament'],
+      ['Inertial sensor','Sensors',2,2,mk('varsity'),'With Varsity',''],
+      ['Pneumatic cylinder kit','Motion',4,2,'','Cabinet B, bin 1',''],
+      ['C-channel 1x2x35','Structure',18,10,'','Rack 2',''],
+      ['Radio + controller pair','Electronics',5,2,mk('jv'),'With JV','One with sticky joystick — labeled']
+    ];
+    inv.forEach(([name,category,qty,minQty,checkedOutTo,location,notes])=>{
+      if(!S.inventory.some(x=>x.name===name))
+        S.inventory.push({id:uid(),name,category,qty,minQty,checkedOutTo,location,notes});
+    });
+    const prax=[
+      ['2026-11-10','Auton testing',2,[mk('varsity')],'3-stack auto now 80% — ladder touch still inconsistent'],
+      ['2026-11-12','Driver practice',1.5,[mk('varsity'),mk('jv')],'Head-to-head scrimmage, JV won one'],
+      ['2026-11-13','Build session',2.5,[mk('jv')],'Rebuilt intake after Saturday damage']
+    ];
+    prax.forEach(([date,type,hours,teamIds,notes])=>{
+      if(!S.practices.some(x=>x.date===date&&x.type===type))
+        S.practices.push({id:uid(),seasonId:mk('season'),date,type,hours,teamIds,notes});
+    });
+    migrate(S);
+    S.activeSeasonId=mk('season');
+  },'load sample season');
+  setTab('dashboard');
+  toast('Sample season loaded — 2 teams, 3 events, ready to explore');
+}
+
+/* init — handled by async boot() in the data engine */
+</script>
+</body>
+</html>

@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bomber Newsroom — Journalism & Yearbook Command</title>
+<style>
+:root{
+  --navy:#0D2A5C;--navy-deep:#071B3F;--blue:#1E4FA3;--blue-soft:#EAF0FB;
+  --gold:#FDB913;--gold-deep:#D99A00;--gold-soft:#FFF3D0;
+  --paper:#F5F7FB;--card:#FFFFFF;--line:#D9E0EE;
+  --ink:#16233B;--ink-soft:#5A6B8C;
+  --ok:#1E7B4D;--ok-soft:#E4F3EA;--warn:#A15C00;--warn-soft:#FFF0D6;
+  --bad:#B3261E;--bad-soft:#FBE9E7;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);font-size:14.5px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+textarea{resize:vertical;min-height:70px}
+/* ---- masthead ---- */
+header.mast{background:linear-gradient(180deg,var(--navy),var(--navy-deep));color:#fff}
+header.mast::after{content:"";display:block;height:0;border-bottom:1px solid var(--gold)}
+.mast-in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mast-t h1{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:24px;letter-spacing:.3px}
+.mast-t .sub{font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--gold);margin-top:2px}
+.mast-r{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* ---- tabs ---- */
+nav.tabs{background:var(--navy-deep);border-bottom:3px solid var(--gold)}
+.tabs-in{max-width:1200px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto}
+.tab{background:transparent;border:none;color:#B9C6DF;font-size:13.5px;font-weight:600;padding:11px 14px;border-radius:8px 8px 0 0;white-space:nowrap}
+.tab:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tab.active{background:var(--paper);color:var(--navy)}
+/* ---- layout ---- */
+main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+.pt{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pt h2{font-family:Georgia,serif;font-size:22px;color:var(--navy)}
+.hint{font-size:12.5px;color:var(--ink-soft)}
+.grid{display:grid;gap:16px}
+.cols-2{grid-template-columns:1fr 1fr}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.cols-2,.cols-3{grid-template-columns:1fr}.mast-r{margin-left:0;width:100%}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(13,42,92,.06)}
+.card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-head h3{font-size:15px;color:var(--navy)}
+.card-body{padding:14px 16px}
+.card-body.tight{padding:6px 8px}
+.spacer{flex:1}
+.sp8{height:8px}.sp16{height:16px}
+.muted{color:var(--ink-soft);font-size:13px}
+.rule{border:none;border-top:1px solid var(--line);margin:12px 0}
+/* ---- tables ---- */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);padding:8px 10px;border-bottom:2px solid var(--line)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl th.right{text-align:right}
+.tbl .actions{text-align:right;white-space:nowrap}
+/* ---- chips ---- */
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.chip.neutral{background:var(--blue-soft);color:var(--blue)}
+.chip.gold{background:var(--gold-soft);color:var(--gold-deep)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.navy{background:var(--navy);color:#fff}
+.chip.click{cursor:pointer;border:none}
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:9px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-size:13.5px;font-weight:600;padding:8px 14px}
+.btn:hover{background:var(--blue);border-color:var(--blue)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy-deep)}
+.btn.gold:hover{background:var(--gold-deep);border-color:var(--gold-deep)}
+.btn.ghost{background:transparent;color:var(--navy);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--navy)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.danger:hover{background:var(--bad);color:#fff}
+.btn.sm{font-size:12.5px;padding:6px 11px}
+.btn.xs{font-size:11.5px;padding:3px 9px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* ---- forms ---- */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/-1}
+@media(max-width:640px){.fgrid{grid-template-columns:1fr}}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;max-height:150px;overflow-y:auto;padding:4px 0}
+.checks label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.checks input{width:auto}
+/* ---- stat tiles ---- */
+.stat{padding:14px 16px;text-align:center}
+.stat .n{display:block;font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat .l{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);margin-top:2px}
+/* ---- progress bar ---- */
+.bar{background:var(--blue-soft);border-radius:999px;height:10px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--navy));border-radius:999px}
+.bar.goldbar span{background:linear-gradient(90deg,var(--gold),var(--gold-deep))}
+/* ---- empty / onboarding ---- */
+.empty{text-align:center;padding:44px 20px;color:var(--ink-soft)}
+.empty .big{font-family:Georgia,serif;font-size:19px;color:var(--navy);margin-bottom:6px}
+.onboard{max-width:640px;margin:6vh auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:34px 28px;box-shadow:0 2px 10px rgba(13,42,92,.08)}
+.onboard h2{font-family:Georgia,serif;font-size:24px;color:var(--navy);margin-bottom:10px}
+.onboard p{color:var(--ink-soft);margin-bottom:8px}
+/* ---- ladder ---- */
+.pagecell{display:flex;align-items:center;gap:8px}
+.pgno{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:26px;border-radius:6px;background:var(--navy);color:#fff;font-weight:800;font-size:12px;padding:0 6px}
+.spreadtag{font-size:10.5px;color:var(--ink-soft)}
+/* ---- modal ---- */
+.overlay{position:fixed;inset:0;background:rgba(7,27,63,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:60;overflow-y:auto}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:14px;max-width:640px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,.4)}
+.m-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.m-head h3{font-family:Georgia,serif;font-size:18px;color:var(--navy)}
+.m-body{padding:16px 18px;max-height:62vh;overflow-y:auto}
+.m-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+/* ---- toast ---- */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--navy-deep);color:#fff;font-size:13.5px;padding:10px 18px;border-radius:10px;border:1px solid var(--gold);box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ---- v2.1 engine ---- */
+.stalebar{position:fixed;top:0;left:0;right:0;z-index:120;background:var(--gold);color:var(--navy-deep);font-weight:700;font-size:13.5px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);flex-wrap:wrap;text-align:center}
+.stalebar[hidden]{display:none}
+.lockwrap{position:fixed;inset:0;z-index:150;background:linear-gradient(180deg,var(--navy),var(--navy-deep));display:flex;align-items:center;justify-content:center;padding:20px}
+.lockwrap[hidden]{display:none}
+.lockcard{background:#fff;border-radius:14px;max-width:400px;width:100%;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
+.lockmark{font-size:10px;text-transform:uppercase;letter-spacing:.24em;color:var(--gold-deep);margin-bottom:8px}
+.lockcard h2{font-family:Georgia,serif;font-size:22px;color:var(--navy);margin-bottom:6px}
+.lockcard p{margin-bottom:14px}
+.lockcard input{text-align:center;margin-bottom:10px;font-size:15px;padding:11px 12px}
+.lockerr{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.lockfoot{margin-top:14px;font-size:12px;color:var(--ink-soft);line-height:1.5}
+.lockfoot a{color:var(--bad)}
+.snaprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.snaprow:last-child{border-bottom:none}
+/* ---- visual ladder grid ---- */
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.spread{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:default}
+.pgcell{flex:1;min-height:64px;padding:6px 7px;font-size:11px;line-height:1.3;cursor:pointer;border-right:1px solid var(--line);position:relative}
+.pgcell:last-child{border-right:none}
+.pgcell:hover{outline:2px solid var(--gold);outline-offset:-2px;z-index:1}
+.pgcell .no{font-weight:800;font-size:12px}
+.pgcell .tp{color:inherit;opacity:.85;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgcell.gap{background:repeating-linear-gradient(45deg,#f2f4f9,#f2f4f9 6px,#fff 6px,#fff 12px);color:var(--ink-soft);cursor:pointer}
+.pg-Unassigned{background:var(--bad-soft);color:var(--bad)}
+.pg-Assigned{background:var(--blue-soft);color:var(--blue)}
+.pg-Inlayout{background:var(--gold-soft);color:var(--gold-deep)}
+.pg-Photosplaced{background:var(--gold-soft);color:var(--gold-deep)}
+.pg-Copyplaced{background:var(--warn-soft);color:var(--warn)}
+.pg-Proofed{background:var(--ok-soft);color:var(--ok)}
+.pg-Submitted{background:var(--navy);color:#fff}
+.proofdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:2px}
+.proofdot.on{background:var(--ok)}
+@media print{
+  body *{visibility:hidden}
+  #ladderPrint,#ladderPrint *{visibility:visible}
+  #ladderPrint{position:absolute;top:0;left:0;width:100%;padding:0 8px}
+  .pgcell:hover{outline:none}
+}
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-in">
+  <div class="mast-t">
+    <h1>Bomber Newsroom</h1>
+    <div class="sub">Journalism · Yearbook · Mountain Home High School</div>
+  </div>
+  <div class="mast-r">
+    <span id="saveChip" style="font-size:12px;color:#C7D2E8" aria-live="polite"></span>
+  </div>
+</div></header>
+
+<nav class="tabs"><div class="tabs-in" id="tabBar"></div></nav>
+<main id="app"></main>
+
+<div class="overlay" id="overlay" hidden><div class="modal">
+  <div class="m-head"><h3 id="m-title"></h3><span class="spacer"></span><button class="btn xs ghost" onclick="closeModal()">✕</button></div>
+  <div class="m-body" id="m-body"></div>
+  <div class="m-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn gold" id="m-save"></button></div>
+</div></div>
+
+<div id="toast" role="status"></div>
+<div id="staleBar" class="stalebar" hidden>Another tab updated this data. To avoid overwriting anything, this tab is paused. <button class="btn sm gold" onclick="location.reload()">Reload &amp; sync</button></div>
+<div id="lockScreen" class="lockwrap" hidden><div class="lockcard">
+  <div class="lockmark">Bomber Newsroom</div><h2>This data is locked.</h2>
+  <p class="muted">Enter the passphrase to open it. Everything stays on this device.</p>
+  <input type="password" id="lock_pass" autocomplete="current-password" placeholder="Passphrase" onkeydown="if(event.key==='Enter')unlockTry()">
+  <button class="btn gold" style="width:100%;justify-content:center" onclick="unlockTry()">Unlock</button>
+  <div id="lock_err" class="lockerr" aria-live="polite"></div>
+  <div class="lockfoot">Forgot it? There is no reset — restore from an exported backup file instead.<br>
+    <a href="#" onclick="lockEraseReveal();return false">Erase everything on this device and start over&hellip;</a>
+    <div id="lock_erase2" hidden style="margin-top:8px">This deletes all locked data, snapshots, and the live-backup connection. It cannot be undone.<br>
+      <button class="btn sm danger" style="margin-top:6px" onclick="lockEraseAll()">Yes — erase it all</button></div>
+  </div>
+</div></div>
+
+<script>
+const LS_KEY='bomberNewsroom.v1';
+
+function defaultState(){
+  return {v:1,staff:[],stories:[],pages:[],photos:[],deadlines:[],coverage:[],coverageRoster:[],issues:[],ads:[],sectionPlan:[],
+    settings:{flags:{},autolockMin:0,schoolYear:'',newsName:'Bomber News',bookName:'The Yearbook'}};
+}
+let S=defaultState(),tab='dashboard';
+
+const NR_VERSION = '1.1.0';
+
+function migrate(s){
+  if(!s.staff) s.staff = [];
+  if(!s.stories) s.stories = [];
+  if(!s.pages) s.pages = [];
+  if(!s.photos) s.photos = [];
+  if(!s.deadlines) s.deadlines = [];
+  if(!s.coverage) s.coverage = [];
+  if(!s.coverageRoster) s.coverageRoster = [];
+  if(!s.settings) s.settings = {};
+  if(!s.settings.flags) s.settings.flags = {};
+  if(s.settings.autolockMin == null) s.settings.autolockMin = 0;
+  if(s.settings.schoolYear == null) s.settings.schoolYear = '';
+  if(!s.settings.newsName) s.settings.newsName = 'Bomber News';
+  if(!s.settings.bookName) s.settings.bookName = 'The Yearbook';
+  if(!s.issues) s.issues = [];
+  if(!s.ads) s.ads = [];
+  if(!s.sectionPlan) s.sectionPlan = [];
+  s.stories.forEach(st=>{
+    if(!st.status) st.status='Pitched';
+    if(st.due==null) st.due='';
+    if(st.wordCount==null) st.wordCount='';
+    if(st.pageId==null) st.pageId='';
+    if(st.issueId==null) st.issueId='';
+    if(!st.statusLog||!st.statusLog.length) st.statusLog=[{status:st.status,date:todayISO()}];
+  });
+  s.pages.forEach(p=>{
+    if(!p.status) p.status='Unassigned';
+    if(!p.proof) p.proof={caps:false,names:false,folio:false,style:false,adviser:false};
+  });
+  s.photos.forEach(p=>{
+    if(!p.status) p.status='Assigned';
+    if(p.storyId==null) p.storyId='';
+    if(p.pageId==null) p.pageId='';
+    if(p.caption==null) p.caption='';
+  });
+  s.v = 1;
+  return s;
+}
+
+/* ============================================================
+   DATA ENGINE v2 — IndexedDB primary + localStorage mirror,
+   revision-guarded multi-tab, daily snapshots, live backup file,
+   25-step undo, opt-in AES-GCM encryption. Same LS key: plain
+   v1 data adopts in place on first load.
+   ============================================================ */
+const ENGINE = {
+  mode:'mem', rev:0, stale:false,
+  enc:{ on:false, key:null, saltB64:null, iter:600000 },
+  pendingEnv:null, fsHandle:null, fsLastWrite:0, fsTimer:null,
+  lastSnapDay:null, lockTimer:null, idb:null
+};
+const UNDO = { stack:[], redo:[], MAX:25 };
+let SAVE_seq = 0;
+
+function djb2(str){ let h=5381; for(let i=0;i<str.length;i++){ h=((h<<5)+h+str.charCodeAt(i))>>>0; } return h; }
+function ab2b64(buf){ const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
+function b642ab(b64){ const s=atob(b64); const b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; }
+function subtleOK(){ try { return !!(window.crypto && crypto.subtle); } catch(e){ return false; } }
+
+function idbOpen(){
+  return new Promise((res)=>{
+    if(!window.indexedDB) return res(null);
+    let done=false;
+    const req=indexedDB.open('bomberNewsroomDB',1);
+    req.onupgradeneeded=()=>{ const db=req.result;
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if(!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots',{keyPath:'ts'});
+      if(!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
+    };
+    req.onsuccess=()=>{ if(!done){done=true;res(req.result);} };
+    req.onerror=req.onblocked=()=>{ if(!done){done=true;res(null);} };
+    setTimeout(()=>{ if(!done){done=true;res(null);} },2500);
+  });
+}
+function idbGet(store,key){ return new Promise(res=>{ if(!ENGINE.idb)return res(null);
+  try{ const t=ENGINE.idb.transaction(store,'readonly').objectStore(store).get(key);
+    t.onsuccess=()=>res(t.result==null?null:t.result); t.onerror=()=>res(null);
+  }catch(e){res(null);} }); }
+function idbPut(store,key,val){ return new Promise(res=>{ if(!ENGINE.idb)return res(false);
+  try{ const os=ENGINE.idb.transaction(store,'readwrite').objectStore(store);
+    const t=os.keyPath?os.put(val):os.put(val,key);
+    t.onsuccess=()=>res(true); t.onerror=()=>res(false);
+  }catch(e){res(false);} }); }
+function idbDel(store,key){ return new Promise(res=>{ if(!ENGINE.idb)return res(false);
+  try{ const t=ENGINE.idb.transaction(store,'readwrite').objectStore(store).delete(key);
+    t.onsuccess=()=>res(true); t.onerror=()=>res(false);
+  }catch(e){res(false);} }); }
+function idbAll(store){ return new Promise(res=>{ if(!ENGINE.idb)return res([]);
+  try{ const t=ENGINE.idb.transaction(store,'readonly').objectStore(store).getAll();
+    t.onsuccess=()=>res(t.result||[]); t.onerror=()=>res([]);
+  }catch(e){res([]);} }); }
+
+async function deriveKey(pass,saltBuf,iter){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:saltBuf,iterations:iter,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encJSON(json){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ENGINE.enc.key,new TextEncoder().encode(json));
+  return { iv:ab2b64(iv.buffer), ct:ab2b64(ct) };
+}
+async function decEnv(env,key){
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b642ab(env.iv)},key,b642ab(env.ct));
+  return new TextDecoder().decode(pt);
+}
+
+async function buildEnvelope(json,rev){
+  const base={ fmt:1, app:'bomberNewsroom', v:NR_VERSION, savedAt:new Date().toISOString(), rev };
+  if(ENGINE.enc.on && ENGINE.enc.key){
+    const e=await encJSON(json);
+    return Object.assign(base,{ enc:1, salt:ENGINE.enc.saltB64, iter:ENGINE.enc.iter, iv:e.iv, ct:e.ct });
+  }
+  return Object.assign(base,{ enc:0, sum:djb2(json), data:json });
+}
+function normalizeStored(raw){
+  try{
+    const p=JSON.parse(raw);
+    if(p && p.fmt===1 && p.app==='bomberNewsroom') return p;
+    if(p && p.v===1 && Array.isArray(p.stories))
+      return { fmt:1, app:'bomberNewsroom', v:'1.0', savedAt:null, rev:0, enc:0, data:raw };
+  }catch(e){}
+  return null;
+}
+function adoptEnvelope(env,json){
+  const j = json!=null ? json : env.data;
+  if(!env.enc && env.sum!=null && djb2(j)!==env.sum)
+    setTimeout(()=>toast('Heads up: stored data failed its integrity check — export a backup and verify things look right.'),600);
+  S = migrate(JSON.parse(j));
+  ENGINE.rev = env.rev||0;
+}
+
+function save(){
+  if(ENGINE.stale){ toast('Another tab changed this data — reload this tab before making more changes.'); showStale(); return; }
+  ENGINE.rev++;
+  const json=JSON.stringify(S);
+  const seq=++SAVE_seq;
+  setChip('Saving…');
+  persist(json,ENGINE.rev,seq);
+}
+async function persist(json,rev,seq){
+  try{
+    const env=await buildEnvelope(json,rev);
+    if(seq!==SAVE_seq) return;
+    const envStr=JSON.stringify(env);
+    if(ENGINE.mode==='idb') await idbPut('kv','main',env);
+    try{ if(envStr.length<4800000) localStorage.setItem(LS_KEY,envStr); }catch(e){}
+    setChip('Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
+    maybeSnapshot(env,envStr);
+    scheduleFsWrite();
+  }catch(e){ setChip('Save issue — export a backup'); }
+}
+function setChip(txt){ const el=document.getElementById('saveChip'); if(el) el.textContent=txt; }
+
+async function maybeSnapshot(env,envStr){
+  const day=todayISO();
+  if(ENGINE.lastSnapDay===day || ENGINE.mode!=='idb') return;
+  ENGINE.lastSnapDay=day;
+  await idbPut('snapshots',null,{ts:Date.now(),day,label:'auto',size:envStr.length,env:envStr});
+  await idbPut('kv','meta',{lastSnapDay:day});
+  pruneSnapshots();
+}
+async function makeSnapshot(label){
+  if(ENGINE.mode!=='idb'){ toast("Snapshots aren't available in this browser."); return false; }
+  const env=await buildEnvelope(JSON.stringify(S),ENGINE.rev);
+  const envStr=JSON.stringify(env);
+  await idbPut('snapshots',null,{ts:Date.now(),day:todayISO(),label:label||'manual',size:envStr.length,env:envStr});
+  pruneSnapshots();
+  return true;
+}
+async function pruneSnapshots(){
+  const all=(await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  for(const s of all.slice(10)) await idbDel('snapshots',s.ts);
+}
+async function restoreSnapshot(ts){
+  const row=(await idbAll('snapshots')).find(s=>s.ts===ts);
+  if(!row){ toast('Snapshot not found'); return; }
+  let env; try{ env=JSON.parse(row.env); }catch(e){ toast('Snapshot unreadable'); return; }
+  let json;
+  if(env.enc){
+    if(!(ENGINE.enc.on&&ENGINE.enc.key)){ toast('That restore point is encrypted — unlock with its passphrase first.'); return; }
+    try{ json=await decEnv(env,ENGINE.enc.key); }
+    catch(e){ toast('That restore point was made under a different passphrase.'); return; }
+  } else json=env.data;
+  openModal('Restore this snapshot',
+    '<p>Replace everything currently here with the restore point from <b>'+esc(new Date(ts).toLocaleString())+'</b>? A snapshot of the current data is taken first, so you can come back.</p>',
+    async function(){
+      await makeSnapshot('pre-restore');
+      snapUndo('restore snapshot');
+      S=migrate(JSON.parse(json));
+      save(); render(); toast('Snapshot restored');
+    },'Restore');
+}
+async function fillSnapList(){
+  const el=document.getElementById('snaplist'); if(!el) return;
+  if(ENGINE.mode!=='idb'){ el.innerHTML='<span class="muted">Snapshots need IndexedDB — not available in this browser context.</span>'; return; }
+  const all=(await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  if(!all.length){ el.innerHTML='<span class="muted">No restore points yet — one is taken automatically each day you work.</span>'; return; }
+  el.innerHTML=all.map(s=>
+    '<div class="snaprow"><span><b>'+esc(new Date(s.ts).toLocaleString())+'</b> <span class="muted">'+esc(s.label)+' · '+Math.max(1,Math.round(s.size/1024))+' KB'+(JSON.parse(s.env).enc?' · encrypted':'')+'</span></span>'+
+    '<button class="btn xs ghost" onclick="restoreSnapshot('+s.ts+')">Restore</button></div>').join('');
+}
+
+function fsSupported(){ return 'showSaveFilePicker' in window; }
+async function fsConnect(){
+  try{
+    const h=await window.showSaveFilePicker({ suggestedName:'newsroom-live-backup.json',
+      types:[{description:'JSON backup',accept:{'application/json':['.json']}}] });
+    ENGINE.fsHandle=h;
+    await idbPut('handles','live',h);
+    const ok=await fsWriteNow();
+    toast(ok?'Live backup connected — it rewrites itself as you work.':"Connected, but couldn't write yet.");
+    render();
+  }catch(e){}
+}
+async function fsWriteNow(){
+  const h=ENGINE.fsHandle; if(!h) return false;
+  try{
+    if((await h.queryPermission({mode:'readwrite'}))!=='granted'){
+      if((await h.requestPermission({mode:'readwrite'}))!=='granted') return false;
+    }
+    const env=await buildEnvelope(JSON.stringify(S),ENGINE.rev);
+    const w=await h.createWritable();
+    await w.write(JSON.stringify(env,null,2));
+    await w.close();
+    ENGINE.fsLastWrite=Date.now();
+    return true;
+  }catch(e){ return false; }
+}
+function scheduleFsWrite(){
+  if(!ENGINE.fsHandle) return;
+  clearTimeout(ENGINE.fsTimer);
+  ENGINE.fsTimer=setTimeout(async ()=>{
+    const ok=await fsWriteNow();
+    const st=document.getElementById('fsstate');
+    if(st){ st.textContent=ok?'connected':'reconnect needed'; st.className='chip '+(ok?'ok':'warn'); }
+  },900);
+}
+async function fsReauth(){ const ok=await fsWriteNow(); toast(ok?'Backup file reconnected.':"Couldn't get permission — try Connect again."); render(); }
+async function fsDisconnect(){ ENGINE.fsHandle=null; await idbDel('handles','live'); toast('Live backup disconnected — the file keeps its last copy.'); render(); }
+
+function showStale(){ const b=document.getElementById('staleBar'); if(b) b.hidden=false; }
+window.addEventListener('storage',e=>{
+  if(e.key!==LS_KEY||!e.newValue) return;
+  try{ const env=JSON.parse(e.newValue);
+    if((env.rev||0)>ENGINE.rev){ ENGINE.stale=true; showStale(); }
+  }catch(_){}
+});
+
+function snapUndo(label){
+  UNDO.stack.push({label:label||'change',data:JSON.stringify(S)});
+  if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+  UNDO.redo.length=0;
+}
+function mutate(fn,label){
+  const before=JSON.stringify(S);
+  fn();
+  const after=JSON.stringify(S);
+  if(before!==after){
+    UNDO.stack.push({label:label||'change',data:before});
+    if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+    UNDO.redo.length=0;
+    if(!(S.settings&&S.settings.flags&&S.settings.flags.undoHint)){
+      ((S.settings=S.settings||{}).flags=S.settings.flags||{}).undoHint=1;
+      setTimeout(()=>toast('Tip: Ctrl+Z (\u2318Z) undoes — up to 25 steps.'),500);
+    }
+  }
+  save(); render();
+}
+function undoLast(){
+  const u=UNDO.stack.pop();
+  if(!u){ toast('Nothing to undo'); return; }
+  UNDO.redo.push({label:u.label,data:JSON.stringify(S)});
+  S=migrate(JSON.parse(u.data));
+  save(); render();
+  toast('Undid: '+u.label+' — Ctrl+Shift+Z brings it back');
+}
+function redoLast(){
+  const r=UNDO.redo.pop();
+  if(!r){ toast('Nothing to redo'); return; }
+  UNDO.stack.push({label:r.label,data:JSON.stringify(S)});
+  if(UNDO.stack.length>UNDO.MAX) UNDO.stack.shift();
+  S=migrate(JSON.parse(r.data));
+  save(); render();
+  toast('Redid: '+r.label);
+}
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey) return;
+  if(e.key.toLowerCase()!=='z') return;
+  const t=(e.target.tagName||'').toUpperCase();
+  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+  e.preventDefault();
+  if(e.shiftKey) redoLast(); else undoLast();
+});
+
+function showLock(){
+  const ls=document.getElementById('lockScreen'); if(!ls) return;
+  ls.hidden=false;
+  const inp=document.getElementById('lock_pass');
+  if(inp){ inp.value=''; setTimeout(()=>inp.focus(),60); }
+  const err=document.getElementById('lock_err'); if(err) err.textContent='';
+}
+function hideLock(){ const ls=document.getElementById('lockScreen'); if(ls) ls.hidden=true; }
+async function unlockTry(){
+  const env=ENGINE.pendingEnv; if(!env) return;
+  const pass=(document.getElementById('lock_pass')||{}).value||'';
+  const err=document.getElementById('lock_err');
+  if(!pass){ if(err) err.textContent='Enter the passphrase.'; return; }
+  if(err) err.textContent='Checking…';
+  try{
+    const key=await deriveKey(pass,b642ab(env.salt),env.iter||600000);
+    const json=await decEnv(env,key);
+    ENGINE.enc={on:true,key,saltB64:env.salt,iter:env.iter||600000};
+    adoptEnvelope(env,json);
+    ENGINE.pendingEnv=null;
+    hideLock();
+    finishBoot();
+  }catch(e){ if(err) err.textContent="That passphrase doesn't open this data."; }
+}
+function lockNow(){
+  if(!ENGINE.enc.on) return;
+  ENGINE.pendingEnv=null;
+  buildEnvelope(JSON.stringify(S),ENGINE.rev).then(env=>{ ENGINE.pendingEnv=env; });
+  ENGINE.enc.key=null;
+  showLock();
+}
+function startAutoLock(){
+  const arm=()=>{
+    clearTimeout(ENGINE.lockTimer);
+    const min=(S.settings&&S.settings.autolockMin)||0;
+    if(ENGINE.enc.on&&min>0) ENGINE.lockTimer=setTimeout(lockNow,min*60000);
+  };
+  if(!ENGINE._alArmed){
+    ENGINE._alArmed=true;
+    ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,arm,{passive:true}));
+  }
+  arm();
+}
+function lockEraseReveal(){ const z=document.getElementById('lock_erase2'); if(z) z.hidden=false; }
+async function lockEraseAll(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+  for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+  location.reload();
+}
+function openPassModal(mode){
+  if(!subtleOK()){ toast('Encryption is not available in this browser context.'); return; }
+  if(mode==='set'){
+    openModal('Set a passphrase',
+      '<p class="muted" style="margin-bottom:12px">Everything this tool keeps on this device — stories, pages, photo assignments, snapshots, the live backup file — gets scrambled with the same grade of encryption banks use. It asks for the passphrase every time it opens. <b>There is no reset if you forget it</b>; exported backup files stay readable and are your safety net.</p>'+
+      '<div class="field"><label>Passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>'+
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a=val('pp_1'),b=val('pp_2');
+        if(a.length<8){ toast('Use at least 8 characters'); return false; }
+        if(a!==b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(a,salt.buffer,600000);
+          ENGINE.enc={on:true,key,saltB64:ab2b64(salt.buffer),iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render();
+          toast('Locked. Earlier restore points were cleared so everything on this device is protected.');
+        })();
+      },'Lock it');
+  } else if(mode==='remove'){
+    openModal('Remove the lock',
+      '<p class="muted">Turn encryption off? Data on this device becomes readable again without a passphrase.</p>'+
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>',
+      function(){
+        (async ()=>{
+          const ok=await verifyPass(val('pp_cur'));
+          if(!ok){ toast("That passphrase isn't right"); return; }
+          ENGINE.enc={on:false,key:null,saltB64:null,iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render(); toast('Lock removed');
+        })();
+      },'Remove lock');
+  } else if(mode==='change'){
+    openModal('Change passphrase',
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>'+
+      '<div class="field"><label>New passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>'+
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a=val('pp_1'),b=val('pp_2');
+        if(a.length<8){ toast('Use at least 8 characters'); return false; }
+        if(a!==b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const ok=await verifyPass(val('pp_cur'));
+          if(!ok){ toast("Current passphrase isn't right"); return; }
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(a,salt.buffer,600000);
+          ENGINE.enc={on:true,key,saltB64:ab2b64(salt.buffer),iter:600000};
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+          ENGINE.lastSnapDay=null;
+          save(); render(); toast('Passphrase changed — old restore points were cleared.');
+        })();
+      },'Change it');
+  }
+}
+async function verifyPass(pass){
+  try{
+    const env=await buildEnvelope('{"probe":1}',0);
+    if(!env.enc) return false;
+    const key=await deriveKey(pass,b642ab(ENGINE.enc.saltB64),ENGINE.enc.iter);
+    await decEnv(env,key);
+    return true;
+  }catch(e){ return false; }
+}
+
+async function loadBest(){
+  const cands=[];
+  if(ENGINE.mode==='idb'){ const m=await idbGet('kv','main'); if(m) cands.push(m); }
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const n=normalizeStored(raw); if(n) cands.push(n); } }catch(e){}
+  if(!cands.length) return null;
+  cands.sort((a,b)=>(b.rev||0)-(a.rev||0)||String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  return cands[0];
+}
+function finishBoot(){
+  render();
+  startAutoLock();
+}
+(async function boot(){
+  ENGINE.idb=await idbOpen();
+  ENGINE.mode=ENGINE.idb?'idb':(function(){ try{ localStorage.setItem('__tst','1'); localStorage.removeItem('__tst'); return 'local'; }catch(e){ return 'mem'; } })();
+  const meta=await idbGet('kv','meta'); if(meta&&meta.lastSnapDay) ENGINE.lastSnapDay=meta.lastSnapDay;
+  try{ ENGINE.fsHandle=await idbGet('handles','live'); }catch(e){}
+  const src=await loadBest();
+  if(src&&src.enc){
+    if(!subtleOK()){ document.getElementById('app').innerHTML='<div class="empty"><div class="big">This data is encrypted.</div>Encryption isn\u2019t available in this browser context, so it can\u2019t be opened here. Open the file in Chrome or Edge.</div>'; return; }
+    ENGINE.pendingEnv=src; ENGINE.rev=src.rev||0;
+    showLock();
+    return;
+  }
+  if(src) adoptEnvelope(src);
+  setChip(src&&src.savedAt?'Saved '+new Date(src.savedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Ready');
+  finishBoot();
+})();
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function pd(iso){const b=(iso||todayISO()).split('-').map(Number);return new Date(b[0],b[1]-1,b[2],12);}
+function fmtDate(iso){if(!iso)return '—';return pd(iso).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}
+function daysUntil(iso){return Math.round((pd(iso)-pd(todayISO()))/86400000);}
+function val(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function num(id){const v=parseFloat(val(id));return isNaN(v)?0:v;}
+function checkedVals(name){return Array.from(document.querySelectorAll('input[name="'+name+'"]:checked')).map(x=>x.value);}
+
+/* ---- modal ---- */
+let modalSave=null;
+function openModal(title,bodyHTML,onSave,saveLabel){
+  $('#m-title').textContent=title;
+  $('#m-body').innerHTML=bodyHTML;
+  const btn=$('#m-save');
+  btn.textContent=saveLabel||'Save';
+  modalSave=onSave||null;
+  btn.style.display=onSave?'':'none';
+  btn.onclick=function(){ if(modalSave){ const r=modalSave(); if(r===false)return; } closeModal(); };
+  $('#overlay').hidden=false;
+  const first=$('#m-body').querySelector('input,select,textarea');
+  if(first)setTimeout(()=>first.focus(),60);
+}
+function closeModal(){$('#overlay').hidden=true;modalSave=null;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#overlay').hidden)closeModal();});
+
+/* ---- toast ---- */
+let toastT=null;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ============================================================
+   CONSTANTS + LOOKUPS
+   ============================================================ */
+const STORY_STATUSES=['Pitched','Assigned','Drafting','In edit','Final','Published','Killed'];
+const STORY_DONE=['Final','Published','Killed'];
+const SECTIONS=['News','Features','Sports','Opinion','Arts & Culture','Photo essay'];
+const PAGE_STATUSES=['Unassigned','Assigned','In layout','Photos placed','Copy placed','Proofed','Submitted'];
+const PHOTO_STATUSES=['Assigned','Shot','Culled','Edited','Placed'];
+const ROLES=['Editor-in-chief','Section editor','Staff writer','Photographer','Designer','Business & ads'];
+
+function stChipCls(st){
+  return {'Pitched':'neutral','Assigned':'neutral','Drafting':'gold','In edit':'warn','Final':'ok','Published':'navy','Killed':'bad'}[st]||'neutral';
+}
+function pgChipCls(st){
+  return {'Unassigned':'bad','Assigned':'neutral','In layout':'gold','Photos placed':'gold','Copy placed':'warn','Proofed':'ok','Submitted':'navy'}[st]||'neutral';
+}
+function phChipCls(st){
+  return {'Assigned':'neutral','Shot':'gold','Culled':'warn','Edited':'ok','Placed':'navy'}[st]||'neutral';
+}
+function staffById(id){return S.staff.find(x=>x.id===id);}
+function staffName(id){const s=staffById(id);return s?s.name:'(removed)';}
+function storyById(id){return S.stories.find(x=>x.id===id);}
+function pageById(id){return S.pages.find(x=>x.id===id);}
+function dlById(id){return S.deadlines.find(x=>x.id===id);}
+function rosterById(id){return S.coverageRoster.find(x=>x.id===id);}
+function covFor(rid){return S.coverage.filter(c=>c.rosterId===rid);}
+function overdueStories(){const t=todayISO();return S.stories.filter(s=>s.due&&s.due<t&&!STORY_DONE.includes(s.status));}
+function nextDeadline(){const t=todayISO();return S.deadlines.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).find(d=>d.date>=t)||null;}
+function pagesForDl(dlId){return S.pages.filter(p=>p.deadlineId===dlId);}
+function workloadFor(sid){
+  return {
+    stories:S.stories.filter(s=>s.writerId===sid&&!STORY_DONE.includes(s.status)).length,
+    pages:S.pages.filter(p=>p.assigneeId===sid&&p.status!=='Submitted').length,
+    photos:S.photos.filter(p=>p.photographerId===sid&&p.status!=='Placed').length
+  };
+}
+function issueById(id){return S.issues.find(x=>x.id===id);}
+function storiesForPage(pid){return S.stories.filter(s=>s.pageId===pid);}
+function adsForPage(num){return S.ads.filter(a=>a.pageNumber===num);}
+function proofCount(p){const pr=p.proof||{};return ['caps','names','folio','style','adviser'].filter(k=>pr[k]).length;}
+function statusTimeline(s){
+  const log=s.statusLog||[];
+  if(log.length<2) return '';
+  return log.map((e,i)=>{
+    let seg=esc(e.status);
+    if(i<log.length-1){
+      const d=Math.max(0,Math.round((pd(log[i+1].date)-pd(e.date))/86400000));
+      seg+=' <span style="opacity:.7">'+d+'d</span> \u2192';
+    }
+    return seg;
+  }).join(' ');
+}
+function daysInStatus(s){
+  const log=s.statusLog||[];
+  if(!log.length) return null;
+  return Math.max(0,Math.round((pd(todayISO())-pd(log[log.length-1].date))/86400000));
+}
+function pageOpts(sel){
+  return '<option value="">\u2014 none \u2014</option>'+S.pages.slice().sort((a,b)=>a.number-b.number)
+    .map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>p. '+p.number+(p.topic?' \u2014 '+esc(p.topic):p.section?' \u2014 '+esc(p.section):'')+'</option>').join('');
+}
+function issueOpts(sel){
+  return '<option value="">\u2014 none \u2014</option>'+S.issues.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''))
+    .map(i=>'<option value="'+i.id+'"'+(i.id===sel?' selected':'')+'>'+esc(i.name)+'</option>').join('');
+}
+function storyOpts(sel){
+  return '<option value="">\u2014 none \u2014</option>'+S.stories.slice().sort((a,b)=>a.title.localeCompare(b.title))
+    .map(s=>'<option value="'+s.id+'"'+(s.id===sel?' selected':'')+'>'+esc(s.title)+'</option>').join('');
+}
+function spreadLabel(n){
+  if(n<=1)return 'p. 1';
+  const left=n%2===0?n:n-1;
+  return 'spread '+left+'\u2013'+(left+1);
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+const TABS=[['dashboard','Dashboard'],['stories','Stories'],['ladder','Yearbook ladder'],['photos','Photos'],['ads','Ads'],['coverage','Coverage'],['staff','Staff'],['data','Data']];
+function setTab(t){tab=t;render();window.scrollTo(0,0);}
+function render(){
+  $('#tabBar').innerHTML=TABS.map(([id,label])=>
+    '<button class="tab'+(tab===id?' active':'')+'" onclick="setTab(\''+id+'\')">'+label+'</button>').join('');
+  const app=$('#app');
+  if(!S.staff.length&&!S.stories.length&&!S.pages.length&&tab!=='data'&&tab!=='staff'){
+    app.innerHTML=renderOnboarding();return;
+  }
+  switch(tab){
+    case 'dashboard':app.innerHTML=renderDashboard();break;
+    case 'stories':app.innerHTML=renderStories();break;
+    case 'ladder':app.innerHTML=renderLadder();break;
+    case 'photos':app.innerHTML=renderPhotos();break;
+    case 'ads':app.innerHTML=renderAds();break;
+    case 'coverage':app.innerHTML=renderCoverage();break;
+    case 'staff':app.innerHTML=renderStaff();break;
+    case 'data':app.innerHTML=renderData();break;
+  }
+}
+function renderOnboarding(){
+  return '<div class="onboard">'
+    +'<h2>Stop the presses.</h2>'
+    +'<p>Every story, every spread, every photo assignment, every deadline \u2014 one file, no login, nothing to install.</p>'
+    +'<p>Start with your staff roster, or load the sample newsroom to explore with real-looking data.</p>'
+    +'<div class="btn-row" style="justify-content:center;margin-top:14px">'
+    +'<button class="btn gold" onclick="setTab(\'staff\')">Add your staff</button>'
+    +'<button class="btn ghost" onclick="loadSample()">Load sample newsroom</button>'
+    +'</div></div>';
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function statCard(n,label,t){
+  return '<div class="card"'+(t?' style="cursor:pointer" onclick="setTab(\''+t+'\')"':'')+'><div class="stat"><span class="n">'+n+'</span><span class="l">'+label+'</span></div></div>';
+}
+function renderDashboard(){
+  const open=S.stories.filter(s=>!STORY_DONE.includes(s.status)).length;
+  const od=overdueStories();
+  const sub=S.pages.filter(p=>p.status==='Submitted').length;
+  const nd=nextDeadline();
+  const openPh=S.photos.filter(p=>p.status!=='Placed').length;
+
+  let html='<div class="pt"><h2>The newsroom at a glance</h2>'
+    +'<span class="hint">'+esc(S.settings.newsName)+' \u00b7 '+esc(S.settings.bookName)+(S.settings.schoolYear?' \u00b7 '+esc(S.settings.schoolYear):'')+'</span></div>';
+
+  html+='<div class="grid cols-3">'
+    +statCard(open,'Open stories','stories')
+    +statCard(od.length,'Overdue stories','stories')
+    +statCard(sub+' / '+S.pages.length,'Pages submitted','ladder')
+    +statCard(nd?daysUntil(nd.date)+'d':'\u2014','Next plant deadline','ladder')
+    +statCard(openPh,'Photo assignments open','photos')
+    +statCard(S.staff.length,'Staff','staff')
+    +'</div><div class="sp16"></div>';
+
+  /* next deadline */
+  if(nd){
+    const pl=pagesForDl(nd.id);
+    const done=pl.filter(p=>p.status==='Submitted').length;
+    const pct=pl.length?Math.round(done/pl.length*100):0;
+    const d=daysUntil(nd.date);
+    html+='<div class="card"><div class="card-head"><h3>'+esc(nd.name)+'</h3>'
+      +'<span class="chip '+(d<=7?'bad':d<=21?'warn':'neutral')+'">'+fmtDate(nd.date)+' \u00b7 '+d+' day'+(d===1?'':'s')+'</span>'
+      +'<span class="spacer"></span><span class="muted">'+done+' of '+pl.length+' pages submitted</span></div>'
+      +'<div class="card-body"><div class="bar goldbar"><span style="width:'+pct+'%"></span></div>'
+      +'<div class="muted" style="margin-top:8px">'+PAGE_STATUSES.map(st=>{
+        const n=pl.filter(p=>p.status===st).length;
+        return n?'<span class="chip '+pgChipCls(st)+'" style="margin-right:6px">'+st+' '+n+'</span>':'';
+      }).join('')+'</div></div></div><div class="sp16"></div>';
+  }
+
+  html+='<div class="grid cols-2">';
+
+  /* overdue */
+  html+='<div class="card"><div class="card-head"><h3>Past due</h3><span class="hint">stories that missed their date</span></div><div class="card-body tight">';
+  if(!od.length){ html+='<div class="empty" style="padding:20px"><div class="big">Nothing overdue.</div>The rarest sentence in journalism.</div>'; }
+  else{
+    html+='<table class="tbl"><tbody>';
+    od.slice().sort((a,b)=>(a.due||'').localeCompare(b.due||'')).forEach(s=>{
+      html+='<tr onclick="editStory(\''+s.id+'\')" style="cursor:pointer"><td><b>'+esc(s.title)+'</b>'
+        +'<div class="muted">'+esc(staffName(s.writerId))+' \u00b7 '+esc(s.section)+'</div></td>'
+        +'<td class="num"><span class="chip bad">'+Math.abs(daysUntil(s.due))+'d late</span></td></tr>';
+    });
+    html+='</tbody></table>';
+  }
+  html+='</div></div>';
+
+  /* workload */
+  html+='<div class="card"><div class="card-head"><h3>Who is carrying what</h3><span class="hint">open assignments per staffer</span></div><div class="card-body tight">';
+  if(!S.staff.length){ html+='<div class="muted" style="padding:12px">Add staff to see workload.</div>'; }
+  else{
+    html+='<table class="tbl"><thead><tr><th>Staffer</th><th class="right">Stories</th><th class="right">Pages</th><th class="right">Photos</th></tr></thead><tbody>';
+    S.staff.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(st=>{
+      const w=workloadFor(st.id);
+      html+='<tr><td><b>'+esc(st.name)+'</b><div class="muted">'+esc(st.role||'')+'</div></td>'
+        +'<td class="num">'+w.stories+'</td><td class="num">'+w.pages+'</td><td class="num">'+w.photos+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  }
+  html+='</div></div>';
+  html+='</div><div class="sp16"></div>';
+
+  /* story pipeline + coverage snapshot */
+  html+='<div class="grid cols-2">';
+  html+='<div class="card"><div class="card-head"><h3>Story pipeline</h3></div><div class="card-body">'
+    +STORY_STATUSES.map(st=>{
+      const n=S.stories.filter(s=>s.status===st).length;
+      return '<button class="chip click '+stChipCls(st)+'" style="margin:0 6px 6px 0" onclick="storyFilter=\''+st+'\';setTab(\'stories\')">'+st+' \u00b7 '+n+'</button>';
+    }).join('')+'</div></div>';
+
+  const covd=S.coverageRoster.filter(r=>covFor(r.id).length).length;
+  const never=S.coverageRoster.filter(r=>!covFor(r.id).length);
+  html+='<div class="card"><div class="card-head"><h3>Coverage equity</h3><span class="hint">who is in the book \u2014 and who is not</span></div><div class="card-body">';
+  if(!S.coverageRoster.length){ html+='<p class="muted">Paste the student body into the Coverage tab and every appearance you log builds the index.</p>'; }
+  else{
+    const pct=Math.round(covd/S.coverageRoster.length*100);
+    html+='<div class="bar"><span style="width:'+pct+'%"></span></div>'
+      +'<div class="muted" style="margin:8px 0">'+covd+' of '+S.coverageRoster.length+' students covered ('+pct+'%)</div>'
+      +(never.length?'<div>'+never.slice(0,8).map(r=>'<button class="chip click bad" style="margin:0 6px 6px 0" onclick="setTab(\'coverage\')">'+esc(r.name)+'</button>').join('')
+        +(never.length>8?'<span class="muted">+ '+(never.length-8)+' more not yet covered</span>':'')+'</div>'
+        :'<p class="muted">Every student on the roster appears at least once. That\u2019s the whole job.</p>');
+  }
+  html+='</div></div>';
+  html+='</div><div class="sp16"></div>';
+
+  html+='<div class="btn-row"><button class="btn ghost" onclick="copyReport()">Copy status report</button></div>';
+  return html;
+}
+function copyReport(){
+  const od=overdueStories();
+  const nd=nextDeadline();
+  const sub=S.pages.filter(p=>p.status==='Submitted').length;
+  const covd=S.coverageRoster.filter(r=>covFor(r.id).length).length;
+  let txt='NEWSROOM STATUS \u2014 '+esc0(S.settings.newsName)+' / '+esc0(S.settings.bookName)
+    +(S.settings.schoolYear?' \u2014 '+S.settings.schoolYear:'')+'\n'
+    +'Generated '+fmtDate(todayISO())+' \u00b7 Bomber Newsroom v'+NR_VERSION+'\n\n'
+    +'Stories: '+S.stories.filter(s=>!STORY_DONE.includes(s.status)).length+' open, '+od.length+' overdue, '
+    +S.stories.filter(s=>s.status==='Published').length+' published\n'
+    +'Yearbook: '+sub+' of '+S.pages.length+' pages submitted'
+    +(nd?' \u00b7 next deadline "'+nd.name+'" '+fmtDate(nd.date)+' ('+daysUntil(nd.date)+' days)':'')+'\n'
+    +'Photo assignments open: '+S.photos.filter(p=>p.status!=='Placed').length+'\n'
+    +(S.ads.length?'Ad sales: $'+S.ads.reduce((s,a)=>s+(a.price||0),0).toFixed(0)+' sold, $'+S.ads.filter(a=>a.paid).reduce((s,a)=>s+(a.price||0),0).toFixed(0)+' collected, '+S.ads.filter(a=>!a.paid).length+' unpaid\n':'')
+    +(S.issues.length?'Issues: '+S.issues.map(i=>i.name).join('; ')+'\n':'')
+    +(S.coverageRoster.length?'Coverage: '+covd+' of '+S.coverageRoster.length+' students in the book\n':'');
+  if(od.length) txt+='\nOVERDUE:\n'+od.map(s=>'  \u2022 '+s.title+' \u2014 '+staffName(s.writerId)+' \u2014 due '+fmtDate(s.due)).join('\n')+'\n';
+  try{ navigator.clipboard.writeText(txt).then(()=>toast('Status report copied')); }
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');toast('Status report copied');}catch(_){toast('Copy failed');}
+    document.body.removeChild(ta);
+  }
+}
+function esc0(s){return String(s==null?'':s);}
+
+/* ============================================================
+   STORIES — the editorial pipeline
+   ============================================================ */
+let storyFilter=null,issueFilter=null;
+function renderStories(){
+  let html='<div class="pt"><h2>Stories</h2>'
+    +'<span class="hint">Pitch to publish \u2014 every piece, every writer, every date.</span>'
+    +'<span style="flex:1"></span>'
+    +'<button class="btn ghost" onclick="manageIssues()">Issues</button> '
+    +'<button class="btn gold" onclick="addStory()">+ New story</button></div>';
+
+  if(!S.stories.length){
+    return html+'<div class="empty"><div class="big">The budget is empty.</div>'
+      +'Every story starts as a pitch \u2014 log it, assign it, chase it to publication.'
+      +'<br><button class="btn gold" onclick="addStory()">Pitch the first story</button></div>';
+  }
+
+  if(S.issues.length){
+    html+='<div class="btn-row" style="margin-bottom:8px"><span class="muted" style="font-weight:700">Issue:</span>'
+      +'<button class="chip click '+(issueFilter?'neutral':'navy')+'" onclick="issueFilter=null;render()">All</button>'
+      +S.issues.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(i=>{
+        const n=S.stories.filter(s=>s.issueId===i.id).length;
+        return '<button class="chip click '+(issueFilter===i.id?'navy':'gold')+'" onclick="issueFilter=\''+i.id+'\';render()">'+esc(i.name)+' \u00b7 '+n+'</button>';
+      }).join('')+'</div>';
+  }
+  html+='<div class="btn-row" style="margin-bottom:14px">'
+    +'<button class="chip click '+(storyFilter?'':'navy')+'" onclick="storyFilter=null;render()">All \u00b7 '+S.stories.length+'</button>'
+    +STORY_STATUSES.map(st=>{
+      const n=S.stories.filter(s=>s.status===st).length;
+      return '<button class="chip click '+(storyFilter===st?'navy':stChipCls(st))+'" onclick="storyFilter=\''+st+'\';render()">'+st+' \u00b7 '+n+'</button>';
+    }).join('')+'</div>';
+
+  const list=S.stories.filter(s=>(!storyFilter||s.status===storyFilter)&&(!issueFilter||s.issueId===issueFilter))
+    .slice().sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  const t=todayISO();
+
+  html+='<div class="card"><div class="card-head"><h3>'+(storyFilter?esc(storyFilter)+' stories':'The budget')+'</h3>'
+    +'<span class="spacer"></span><button class="btn sm ghost" onclick="storiesCSV()">Export CSV</button></div><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Story</th><th>Section</th><th>Writer / editor</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>';
+  list.forEach(s=>{
+    const late=s.due&&s.due<t&&!STORY_DONE.includes(s.status);
+    const nxt=nextStoryStatus(s.status);
+    const tl=statusTimeline(s);
+    const dis=daysInStatus(s);
+    const wOK=s.wordCount&&s.wordTarget?(s.wordCount>=s.wordTarget*0.9&&s.wordCount<=s.wordTarget*1.15):null;
+    const pg=s.pageId?pageById(s.pageId):null;
+    html+='<tr><td><b>'+esc(s.title)+'</b>'
+      +(pg?' <span class="chip neutral">p. '+pg.number+'</span>':'')
+      +(s.issueId&&issueById(s.issueId)?' <span class="chip gold">'+esc(issueById(s.issueId).name)+'</span>':'')
+      +((s.wordTarget||s.wordCount)?'<div class="muted">'+(s.wordCount?'<b'+(wOK===false?' style="color:var(--bad)"':wOK?' style="color:var(--ok)"':'')+'>'+s.wordCount+'</b>':'\u2014')+' / '+(s.wordTarget||'?')+' words'+(s.photoNeeded?' \u00b7 needs photo':'')+'</div>':(s.photoNeeded?'<div class="muted">needs photo</div>':''))
+      +(tl?'<div class="muted" style="font-size:11px">'+tl+'</div>':'')
+      +(s.notes?'<div class="muted">'+esc(s.notes)+'</div>':'')+'</td>'
+      +'<td><span class="chip neutral">'+esc(s.section)+'</span></td>'
+      +'<td>'+esc(staffName(s.writerId))+(s.editorId?'<div class="muted">ed: '+esc(staffName(s.editorId))+'</div>':'')+'</td>'
+      +'<td>'+(s.due?fmtDate(s.due):'<span class="muted">\u2014</span>')+(late?' <span class="chip bad">'+Math.abs(daysUntil(s.due))+'d late</span>':'')+'</td>'
+      +'<td><span class="chip '+stChipCls(s.status)+'">'+esc(s.status)+'</span>'+(dis!=null&&dis>0&&!STORY_DONE.includes(s.status)?'<div class="muted" style="font-size:11px">'+dis+'d here</div>':'')+'</td>'
+      +'<td class="actions">'
+      +(nxt?'<button class="btn xs" onclick="advanceStory(\''+s.id+'\')" title="Move to '+esc(nxt)+'">\u2192 '+esc(nxt)+'</button> ':'')
+      +'<button class="btn xs ghost" onclick="editStory(\''+s.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delStory(\''+s.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function manageIssues(){
+  const rows=S.issues.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''))
+    .map(i=>{
+      const n=S.stories.filter(s=>s.issueId===i.id).length;
+      return '<div class="snaprow"><span><b>'+esc(i.name)+'</b> <span class="muted">'+(i.date?fmtDate(i.date):'')+' \u00b7 '+n+' stor'+(n===1?'y':'ies')+'</span></span>'
+        +'<span><button class="btn xs ghost" onclick="editIssue(\''+i.id+'\')">Edit</button> '
+        +'<button class="btn xs danger" onclick="delIssue(\''+i.id+'\')">\u2715</button></span></div>';
+    }).join('')||'<p class="muted">No issues yet \u2014 the newspaper side thinks in issues the way the yearbook thinks in deadlines.</p>';
+  openModal('Issues \u00b7 editions',rows+'<div class="sp8"></div><button class="btn sm gold" onclick="addIssue()">+ New issue</button>',null);
+}
+function issueForm(i){
+  i=i||{};
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Issue name</label><input id="f_iname" value="'+esc(i.name)+'" placeholder="October issue \u00b7 Vol. 12 No. 2"></div>'
+    +'<div class="field"><label>Publication date</label><input id="f_idate" type="date" value="'+esc(i.date||'')+'"></div>'
+    +'</div>';
+}
+function addIssue(){
+  openModal('New issue',issueForm(),function(){
+    const n=val('f_iname');if(!n){toast('Name it');return false;}
+    mutate(()=>S.issues.push({id:uid(),name:n,date:val('f_idate')}),'add issue');
+    toast('Issue created: '+n);
+  },'Create');
+}
+function editIssue(id){
+  const i=issueById(id);if(!i)return;
+  openModal('Edit issue',issueForm(i),function(){
+    const n=val('f_iname');if(!n){toast('Name it');return false;}
+    mutate(()=>{i.name=n;i.date=val('f_idate');},'edit issue');
+    toast('Issue updated');
+  });
+}
+function delIssue(id){
+  const i=issueById(id);if(!i)return;
+  openModal('Delete issue','<p>Delete <b>'+esc(i.name)+'</b>? Its stories stay on the budget, unassigned to any issue.</p>',function(){
+    mutate(()=>{S.issues=S.issues.filter(x=>x.id!==id);S.stories.forEach(s=>{if(s.issueId===id)s.issueId='';});},'delete issue');
+    toast('Issue deleted');
+  },'Delete');
+}
+function nextStoryStatus(st){
+  const flow=['Pitched','Assigned','Drafting','In edit','Final','Published'];
+  const i=flow.indexOf(st);
+  return i>=0&&i<flow.length-1?flow[i+1]:null;
+}
+function advanceStory(id){
+  const s=storyById(id);if(!s)return;
+  const nxt=nextStoryStatus(s.status);if(!nxt)return;
+  mutate(()=>{s.status=nxt;(s.statusLog=s.statusLog||[]).push({status:nxt,date:todayISO()});},'advance story');
+  toast('\u201c'+s.title+'\u201d \u2192 '+nxt);
+}
+function staffOpts(sel,roleHint){
+  return '<option value="">\u2014</option>'+S.staff.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(st=>'<option value="'+st.id+'"'+(st.id===sel?' selected':'')+'>'+esc(st.name)+(st.role?' ('+esc(st.role)+')':'')+'</option>').join('');
+}
+function storyForm(s){
+  s=s||{section:SECTIONS[0],status:'Pitched'};
+  const secOpts=SECTIONS.map(x=>'<option'+(s.section===x?' selected':'')+'>'+x+'</option>').join('');
+  const stOpts=STORY_STATUSES.map(x=>'<option'+(s.status===x?' selected':'')+'>'+x+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Headline / working title</label><input id="f_stitle" value="'+esc(s.title)+'" placeholder="Band marches to state for third straight year"></div>'
+    +'<div class="field"><label>Section</label><select id="f_ssec">'+secOpts+'</select></div>'
+    +'<div class="field"><label>Status</label><select id="f_sstatus">'+stOpts+'</select></div>'
+    +'<div class="field"><label>Writer</label><select id="f_swriter">'+staffOpts(s.writerId)+'</select></div>'
+    +'<div class="field"><label>Editor</label><select id="f_seditor">'+staffOpts(s.editorId)+'</select></div>'
+    +'<div class="field"><label>Due date</label><input id="f_sdue" type="date" value="'+esc(s.due||'')+'"></div>'
+    +'<div class="field"><label>Word target</label><input id="f_swords" type="number" min="0" value="'+(s.wordTarget||'')+'"></div>'
+    +'<div class="field"><label>Actual word count</label><input id="f_swordcount" type="number" min="0" value="'+(s.wordCount||'')+'"></div>'
+    +'<div class="field"><label>Issue</label><select id="f_sissue">'+issueOpts(s.issueId)+'</select></div>'
+    +'<div class="field"><label>Placed on page</label><select id="f_spage">'+pageOpts(s.pageId)+'</select></div>'
+    +'<div class="field full"><label><input type="checkbox" id="f_sphoto" style="width:auto;margin-right:6px"'+(s.photoNeeded?' checked':'')+'>Needs a photo assignment</label></div>'
+    +'<div class="field full"><label>Notes</label><textarea id="f_snotes">'+esc(s.notes)+'</textarea></div>'
+    +'</div>';
+}
+function addStory(){
+  openModal('New story',storyForm(),function(){
+    const t=val('f_stitle');if(!t){toast('Give it a headline');return false;}
+    mutate(()=>{
+      const stStatus=val('f_sstatus');
+      S.stories.push({id:uid(),title:t,section:val('f_ssec'),status:stStatus,
+        writerId:val('f_swriter'),editorId:val('f_seditor'),due:val('f_sdue'),
+        wordTarget:num('f_swords')||'',wordCount:num('f_swordcount')||'',
+        issueId:val('f_sissue'),pageId:val('f_spage'),
+        photoNeeded:document.getElementById('f_sphoto').checked,
+        notes:val('f_snotes'),statusLog:[{status:stStatus,date:todayISO()}]});
+    },'add story');
+    toast('On the budget: '+t);
+  },'Add story');
+}
+function editStory(id){
+  const s=storyById(id);if(!s)return;
+  openModal('Edit story',storyForm(s),function(){
+    const t=val('f_stitle');if(!t){toast('Give it a headline');return false;}
+    mutate(()=>{
+      const nst=val('f_sstatus');
+      if(nst!==s.status)(s.statusLog=s.statusLog||[]).push({status:nst,date:todayISO()});
+      s.title=t;s.section=val('f_ssec');s.status=nst;
+      s.writerId=val('f_swriter');s.editorId=val('f_seditor');s.due=val('f_sdue');
+      s.wordTarget=num('f_swords')||'';s.wordCount=num('f_swordcount')||'';
+      s.issueId=val('f_sissue');s.pageId=val('f_spage');
+      s.photoNeeded=document.getElementById('f_sphoto').checked;
+      s.notes=val('f_snotes');},'edit story');
+    toast('Story updated');
+  });
+}
+function delStory(id){
+  const s=storyById(id);if(!s)return;
+  openModal('Kill this story record','<p>Delete <b>'+esc(s.title)+'</b> from the budget entirely? (If it was pitched and rejected, marking it <b>Killed</b> keeps the history.)</p>',function(){
+    mutate(()=>{S.stories=S.stories.filter(x=>x.id!==id);S.photos.forEach(ph=>{if(ph.storyId===id)ph.storyId='';});},'delete story');
+    toast('Story deleted');
+  },'Delete');
+}
+function storiesCSV(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  let csv='Title,Section,Issue,Page,Writer,Editor,Due,Status,Words,Target,Notes\n';
+  S.stories.forEach(s=>{
+    const pg=s.pageId?pageById(s.pageId):null;
+    csv+=[q(s.title),q(s.section),q(s.issueId&&issueById(s.issueId)?issueById(s.issueId).name:''),pg?pg.number:'',q(staffName(s.writerId)),q(s.editorId?staffName(s.editorId):''),q(s.due),q(s.status),s.wordCount||'',s.wordTarget||'',q(s.notes)].join(',')+'\n';
+  });
+  downloadFile('newsroom-stories-'+todayISO()+'.csv',csv,'text/csv');
+  toast('Story budget exported');
+}
+
+/* ============================================================
+   YEARBOOK LADDER — pages, spreads, plant deadlines
+   ============================================================ */
+function renderLadder(){
+  let html='<div class="pt"><h2>The ladder</h2>'
+    +'<span class="hint">Every page, every spread, every plant deadline \u2014 the whole book at a glance.</span>'
+    +'<span style="flex:1"></span>'
+    +'<button class="btn ghost" onclick="printLadder()">Print the ladder</button> '
+    +'<button class="btn ghost" onclick="addDeadline()">+ Deadline</button> '
+    +'<button class="btn ghost" onclick="bulkPages()">+ Page range</button> '
+    +'<button class="btn gold" onclick="addPage()">+ Page</button></div>';
+
+  if(!S.pages.length&&!S.deadlines.length){
+    return html+'<div class="empty"><div class="big">The ladder is empty.</div>'
+      +'Set your plant deadlines, then build the page range each one covers.'
+      +'<br><div class="btn-row" style="justify-content:center;margin-top:10px">'
+      +'<button class="btn gold" onclick="addDeadline()">Set the first deadline</button>'
+      +'<button class="btn ghost" onclick="bulkPages()">Create a page range</button></div></div>';
+  }
+
+  /* ---- the visual ladder: the whole book as a wall grid ---- */
+  if(S.pages.length){
+    const maxPg=Math.max.apply(null,S.pages.map(p=>p.number));
+    const byNum={};S.pages.forEach(p=>{byNum[p.number]=p;});
+    const cell=n=>{
+      if(n>maxPg)return '';
+      const p=byNum[n];
+      if(!p)return '<div class="pgcell gap" onclick="addPageAt('+n+')" title="Page '+n+' \u2014 not on the ladder yet. Click to create."><span class="no">'+n+'</span><span class="tp">\u2014</span></div>';
+      const cls='pg-'+p.status.replace(/ /g,'');
+      const sts=storiesForPage(p.id).length;
+      const ads=adsForPage(p.number).length;
+      return '<div class="pgcell '+cls+'" onclick="editPage(\''+p.id+'\')" title="p. '+p.number+' \u00b7 '+esc(p.status)+(p.topic?' \u00b7 '+esc(p.topic):'')+'">'
+        +'<span class="no">'+p.number+(sts?' \u00b7 '+sts+'st':'')+(ads?' \u00b7 ad':'')+'</span>'
+        +'<span class="tp">'+esc(p.topic||p.section||'')+'</span></div>';
+    };
+    let grid='';
+    grid+='<div class="spread">'+cell(1)+'</div>';
+    for(let n=2;n<=maxPg;n+=2){
+      grid+='<div class="spread">'+cell(n)+cell(n+1)+'</div>';
+    }
+    html+='<div class="card" style="margin-bottom:16px" id="ladderPrint"><div class="card-head"><h3>'+esc(S.settings.bookName)+(S.settings.schoolYear?' \u00b7 '+esc(S.settings.schoolYear):'')+'</h3>'
+      +'<span class="hint">every spread, color = status \u00b7 click any cell</span>'
+      +'<span class="spacer"></span><span class="muted">printed '+fmtDate(todayISO())+'</span></div>'
+      +'<div class="card-body"><div class="lgrid">'+grid+'</div>'
+      +'<div class="muted" style="margin-top:10px">'+PAGE_STATUSES.map(st=>'<span class="chip '+pgChipCls(st)+'" style="margin-right:6px">'+st+'</span>').join('')+'</div>'
+      +'</div></div>';
+  }
+
+  /* ---- section plan: planned vs actual ---- */
+  if(S.sectionPlan.length||S.pages.length){
+    html+='<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Section plan</h3>'
+      +'<span class="hint">planned pages vs. actually on the ladder</span>'
+      +'<span class="spacer"></span><button class="btn sm ghost" onclick="managePlan()">Edit plan</button></div><div class="card-body">';
+    if(!S.sectionPlan.length){
+      html+='<p class="muted">Set targets \u2014 "Student Life gets 24 pages, Sports gets 16" \u2014 and watch the ladder fill against the plan.</p>';
+    } else {
+      S.sectionPlan.forEach(sp=>{
+        const actual=S.pages.filter(p=>(p.section||'').toLowerCase()===sp.name.toLowerCase()).length;
+        const pct=sp.target?Math.min(100,Math.round(actual/sp.target*100)):0;
+        const over=actual>sp.target;
+        html+='<div style="margin-bottom:8px"><div class="btn-row" style="justify-content:space-between"><b>'+esc(sp.name)+'</b>'
+          +'<span class="muted">'+actual+' of '+sp.target+(over?' <span class="chip warn">over plan</span>':'')+'</span></div>'
+          +'<div class="bar'+(over?'':' goldbar')+'"><span style="width:'+pct+'%"></span></div></div>';
+      });
+      const planned=S.sectionPlan.reduce((s,x)=>s+(x.target||0),0);
+      html+='<div class="muted" style="margin-top:6px">Plan total: '+planned+' pages \u00b7 on the ladder: '+S.pages.length+'</div>';
+    }
+    html+='</div></div>';
+  }
+
+  const dls=S.deadlines.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const groups=dls.map(d=>({dl:d,pages:pagesForDl(d.id).sort((a,b)=>a.number-b.number)}));
+  const orphans=S.pages.filter(p=>!p.deadlineId||!dlById(p.deadlineId)).sort((a,b)=>a.number-b.number);
+  if(orphans.length)groups.push({dl:null,pages:orphans});
+
+  groups.forEach(g=>{
+    const done=g.pages.filter(p=>p.status==='Submitted').length;
+    const pct=g.pages.length?Math.round(done/g.pages.length*100):0;
+    const d=g.dl?daysUntil(g.dl.date):null;
+    html+='<div class="card" style="margin-bottom:16px"><div class="card-head">'
+      +'<h3>'+(g.dl?esc(g.dl.name):'No deadline assigned')+'</h3>'
+      +(g.dl?'<span class="chip '+(d<0?'bad':d<=14?'warn':'neutral')+'">'+fmtDate(g.dl.date)+(d>=0?' \u00b7 '+d+'d':' \u00b7 passed')+'</span>':'')
+      +'<span class="spacer"></span><span class="muted">'+done+' / '+g.pages.length+' submitted</span>'
+      +(g.dl?' <button class="btn xs ghost" onclick="editDeadline(\''+g.dl.id+'\')">Edit</button> <button class="btn xs danger" onclick="delDeadline(\''+g.dl.id+'\')">\u2715</button>':'')
+      +'</div><div class="card-body">'
+      +'<div class="bar goldbar" style="margin-bottom:10px"><span style="width:'+pct+'%"></span></div>';
+    if(!g.pages.length){ html+='<p class="muted">No pages in this deadline yet \u2014 use + Page range.</p>'; }
+    else{
+      html+='<table class="tbl"><thead><tr><th>Page</th><th>Section / topic</th><th>Designer</th><th>Status</th><th></th></tr></thead><tbody>';
+      g.pages.forEach(p=>{
+        const nxt=nextPageStatus(p.status);
+        const pgStories=storiesForPage(p.id);
+        const pgAds=adsForPage(p.number);
+        const pc=proofCount(p);
+        html+='<tr><td><div class="pagecell"><span class="pgno">'+p.number+'</span><span class="spreadtag">'+spreadLabel(p.number)+'</span></div></td>'
+          +'<td><b>'+esc(p.section||'')+'</b>'+(p.topic?'<div class="muted">'+esc(p.topic)+'</div>':'')
+          +(pgStories.length?'<div style="margin-top:3px">'+pgStories.map(st=>'<span class="chip '+stChipCls(st.status)+'" style="margin-right:4px" title="'+esc(st.status)+'">'+esc(st.title.length>28?st.title.slice(0,27)+'\u2026':st.title)+'</span>').join('')+'</div>':'')
+          +(pgAds.length?'<div style="margin-top:3px">'+pgAds.map(a=>'<span class="chip '+(a.paid?'ok':'warn')+'" style="margin-right:4px">ad: '+esc(a.business)+'</span>').join('')+'</div>':'')
+          +'</td>'
+          +'<td>'+(p.assigneeId?esc(staffName(p.assigneeId)):'<span class="muted">unassigned</span>')+'</td>'
+          +'<td><span class="chip '+pgChipCls(p.status)+'">'+esc(p.status)+'</span>'
+          +'<div style="margin-top:3px" title="Proof checklist: '+pc+' of 5">'+['caps','names','folio','style','adviser'].map(k=>'<span class="proofdot'+((p.proof||{})[k]?' on':'')+'"></span>').join('')+'</div></td>'
+          +'<td class="actions">'
+          +'<button class="btn xs ghost" onclick="openProof(\''+p.id+'\')">Proof</button> '
+          +(nxt?'<button class="btn xs" onclick="advancePage(\''+p.id+'\')" title="Move to '+esc(nxt)+'">\u2192 '+esc(nxt)+'</button> ':'')
+          +'<button class="btn xs ghost" onclick="editPage(\''+p.id+'\')">Edit</button> '
+          +'<button class="btn xs danger" onclick="delPage(\''+p.id+'\')">\u2715</button></td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+    html+='</div></div>';
+  });
+  return html;
+}
+function nextPageStatus(st){
+  const i=PAGE_STATUSES.indexOf(st);
+  return i>=0&&i<PAGE_STATUSES.length-1?PAGE_STATUSES[i+1]:null;
+}
+function advancePage(id){
+  const p=pageById(id);if(!p)return;
+  const nxt=nextPageStatus(p.status);if(!nxt)return;
+  if(nxt==='Submitted'&&!(p.proof&&p.proof.adviser)){
+    toast('Adviser sign-off required before submission \u2014 open the Proof checklist.');
+    openProof(id);return;
+  }
+  mutate(()=>{p.status=nxt;},'advance page');
+  toast('Page '+p.number+' \u2192 '+nxt);
+}
+function openProof(id){
+  const p=pageById(id);if(!p)return;
+  const pr=p.proof||{};
+  const items=[['caps','Captions match their photos \u2014 present and verified'],
+    ['names','Every name checked against the roster spelling'],
+    ['folio','Folio / page numbers correct on the spread'],
+    ['style','Style pass \u2014 fonts, widows, alignment'],
+    ['adviser','Adviser approved \u2014 clears the page for submission']];
+  openModal('Proof checklist \u2014 page '+p.number,
+    items.map(([k,label])=>'<label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;cursor:pointer">'
+      +'<input type="checkbox" id="pf_'+k+'"'+(pr[k]?' checked':'')+' style="width:auto;margin-top:3px">'
+      +'<span>'+label+'</span></label>').join('')
+    +'<p class="muted">The adviser box is the gate \u2014 a page cannot advance to Submitted without it.</p>',
+    function(){
+      mutate(()=>{
+        p.proof={caps:!!document.getElementById('pf_caps').checked,
+          names:!!document.getElementById('pf_names').checked,
+          folio:!!document.getElementById('pf_folio').checked,
+          style:!!document.getElementById('pf_style').checked,
+          adviser:!!document.getElementById('pf_adviser').checked};
+      },'proof checklist p.'+p.number);
+      toast('Proof checklist saved \u2014 '+proofCount(p)+' of 5');
+    },'Save checklist');
+}
+function addPageAt(n){
+  openModal('Create page '+n,pageForm({number:n,status:'Unassigned'}),function(){
+    const nn=num('f_pnum');if(!nn){toast('Page number required');return false;}
+    if(S.pages.some(p=>p.number===nn)){toast('Page '+nn+' already exists');return false;}
+    mutate(()=>S.pages.push({id:uid(),number:nn,deadlineId:val('f_pdl'),section:val('f_psec'),
+      topic:val('f_ptopic'),status:val('f_pstatus'),assigneeId:val('f_passignee'),notes:val('f_pnotes'),
+      proof:{caps:false,names:false,folio:false,style:false,adviser:false}}),'add page');
+    toast('Page '+nn+' on the ladder');
+  },'Add page');
+}
+function managePlan(){
+  const rows=S.sectionPlan.map(sp=>'<div class="snaprow"><span><b>'+esc(sp.name)+'</b> <span class="muted">'+sp.target+' pages</span></span>'
+    +'<span><button class="btn xs ghost" onclick="editPlanRow(\''+sp.id+'\')">Edit</button> '
+    +'<button class="btn xs danger" onclick="delPlanRow(\''+sp.id+'\')">\u2715</button></span></div>').join('')
+    ||'<p class="muted">No section targets yet.</p>';
+  openModal('Section plan',rows+'<div class="sp8"></div><button class="btn sm gold" onclick="addPlanRow()">+ Section target</button>',null);
+}
+function planForm(sp){
+  sp=sp||{};
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Section name</label><input id="f_plname" value="'+esc(sp.name)+'" placeholder="Student life"></div>'
+    +'<div class="field"><label>Planned pages</label><input id="f_pltarget" type="number" min="1" value="'+(sp.target||'')+'"></div>'
+    +'</div><p class="muted" style="margin-top:6px">Matches pages by their section field (case-insensitive).</p>';
+}
+function addPlanRow(){
+  openModal('New section target',planForm(),function(){
+    const n=val('f_plname');if(!n){toast('Name the section');return false;}
+    mutate(()=>S.sectionPlan.push({id:uid(),name:n,target:num('f_pltarget')||0}),'add section target');
+    toast('Target set');
+  },'Add');
+}
+function editPlanRow(id){
+  const sp=S.sectionPlan.find(x=>x.id===id);if(!sp)return;
+  openModal('Edit section target',planForm(sp),function(){
+    const n=val('f_plname');if(!n){toast('Name the section');return false;}
+    mutate(()=>{sp.name=n;sp.target=num('f_pltarget')||0;},'edit section target');
+    toast('Target updated');
+  });
+}
+function delPlanRow(id){
+  mutate(()=>S.sectionPlan=S.sectionPlan.filter(x=>x.id!==id),'remove section target');
+  closeModal();toast('Target removed');
+}
+function printLadder(){
+  if(!S.pages.length){toast('Nothing on the ladder to print yet');return;}
+  window.print();
+}
+function dlOpts(sel){
+  return '<option value="">\u2014 none \u2014</option>'+S.deadlines.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''))
+    .map(d=>'<option value="'+d.id+'"'+(d.id===sel?' selected':'')+'>'+esc(d.name)+' ('+fmtDate(d.date)+')</option>').join('');
+}
+function pageForm(p){
+  p=p||{status:'Unassigned'};
+  const stOpts=PAGE_STATUSES.map(x=>'<option'+(p.status===x?' selected':'')+'>'+x+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field"><label>Page number</label><input id="f_pnum" type="number" min="1" value="'+(p.number||'')+'"></div>'
+    +'<div class="field"><label>Plant deadline</label><select id="f_pdl">'+dlOpts(p.deadlineId)+'</select></div>'
+    +'<div class="field"><label>Section</label><input id="f_psec" value="'+esc(p.section)+'" placeholder="Student life"></div>'
+    +'<div class="field"><label>Status</label><select id="f_pstatus">'+stOpts+'</select></div>'
+    +'<div class="field full"><label>Topic / spread coverage</label><input id="f_ptopic" value="'+esc(p.topic)+'" placeholder="Homecoming week"></div>'
+    +'<div class="field full"><label>Designer / editor</label><select id="f_passignee">'+staffOpts(p.assigneeId)+'</select></div>'
+    +'<div class="field full"><label>Notes</label><textarea id="f_pnotes">'+esc(p.notes)+'</textarea></div>'
+    +'</div>';
+}
+function addPage(){
+  openModal('New page',pageForm(),function(){
+    const n=num('f_pnum');if(!n){toast('Page number required');return false;}
+    if(S.pages.some(p=>p.number===n)){toast('Page '+n+' already exists');return false;}
+    mutate(()=>S.pages.push({id:uid(),number:n,deadlineId:val('f_pdl'),section:val('f_psec'),
+      topic:val('f_ptopic'),status:val('f_pstatus'),assigneeId:val('f_passignee'),notes:val('f_pnotes')}),'add page');
+    toast('Page '+n+' on the ladder');
+  },'Add page');
+}
+function editPage(id){
+  const p=pageById(id);if(!p)return;
+  openModal('Edit page '+p.number,pageForm(p),function(){
+    const n=num('f_pnum');if(!n){toast('Page number required');return false;}
+    if(S.pages.some(x=>x.number===n&&x.id!==id)){toast('Page '+n+' already exists');return false;}
+    mutate(()=>{p.number=n;p.deadlineId=val('f_pdl');p.section=val('f_psec');
+      p.topic=val('f_ptopic');p.status=val('f_pstatus');p.assigneeId=val('f_passignee');p.notes=val('f_pnotes');},'edit page');
+    toast('Page updated');
+  });
+}
+function delPage(id){
+  const p=pageById(id);if(!p)return;
+  openModal('Delete page','<p>Remove page <b>'+p.number+'</b> from the ladder?</p>',function(){
+    mutate(()=>{S.pages=S.pages.filter(x=>x.id!==id);S.stories.forEach(s=>{if(s.pageId===id)s.pageId='';});S.photos.forEach(ph=>{if(ph.pageId===id)ph.pageId='';});},'delete page');
+    toast('Page removed');
+  },'Delete');
+}
+function bulkPages(){
+  openModal('Create a page range',
+    '<div class="fgrid">'
+    +'<div class="field"><label>From page</label><input id="f_bfrom" type="number" min="1" value="1"></div>'
+    +'<div class="field"><label>To page</label><input id="f_bto" type="number" min="1" value="16"></div>'
+    +'<div class="field full"><label>Plant deadline</label><select id="f_bdl">'+dlOpts()+'</select></div>'
+    +'<div class="field full"><label>Section (applied to all)</label><input id="f_bsec" placeholder="Student life"></div>'
+    +'</div><p class="muted" style="margin-top:8px">Pages that already exist are skipped.</p>',
+    function(){
+      const a=num('f_bfrom'),b=num('f_bto');
+      if(!a||!b||b<a){toast('Check the range');return false;}
+      if(b-a>399){toast('That range is too large');return false;}
+      const dl=val('f_bdl'),sec=val('f_bsec');
+      let made=0;
+      mutate(()=>{
+        for(let n=a;n<=b;n++){
+          if(S.pages.some(p=>p.number===n))continue;
+          S.pages.push({id:uid(),number:n,deadlineId:dl,section:sec,topic:'',status:'Unassigned',assigneeId:'',notes:''});
+          made++;
+        }
+      },'create page range');
+      toast(made+' pages added to the ladder');
+    },'Create pages');
+}
+function deadlineForm(d){
+  d=d||{};
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Deadline name</label><input id="f_dname" value="'+esc(d.name)+'" placeholder="First plant deadline"></div>'
+    +'<div class="field"><label>Date</label><input id="f_ddate" type="date" value="'+esc(d.date||'')+'"></div>'
+    +'</div>';
+}
+function addDeadline(){
+  openModal('New plant deadline',deadlineForm(),function(){
+    const n=val('f_dname');if(!n){toast('Name it');return false;}
+    mutate(()=>S.deadlines.push({id:uid(),name:n,date:val('f_ddate')}),'add deadline');
+    toast('Deadline set: '+n);
+  },'Add deadline');
+}
+function editDeadline(id){
+  const d=dlById(id);if(!d)return;
+  openModal('Edit deadline',deadlineForm(d),function(){
+    const n=val('f_dname');if(!n){toast('Name it');return false;}
+    mutate(()=>{d.name=n;d.date=val('f_ddate');},'edit deadline');
+    toast('Deadline updated');
+  });
+}
+function delDeadline(id){
+  const d=dlById(id);if(!d)return;
+  openModal('Delete deadline','<p>Delete <b>'+esc(d.name)+'</b>? Its pages stay on the ladder, unassigned to any deadline.</p>',function(){
+    mutate(()=>{S.deadlines=S.deadlines.filter(x=>x.id!==id);S.pages.forEach(p=>{if(p.deadlineId===id)p.deadlineId='';});},'delete deadline');
+    toast('Deadline deleted');
+  },'Delete');
+}
+
+/* ============================================================
+   PHOTO ASSIGNMENTS
+   ============================================================ */
+function renderPhotos(){
+  let html='<div class="pt"><h2>Photo assignments</h2>'
+    +'<span class="hint">Who is shooting what, when, and where it lands.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addPhoto()">+ Assignment</button></div>';
+
+  if(!S.photos.length){
+    return html+'<div class="empty"><div class="big">No assignments on the board.</div>'
+      +'Every event that matters needs a photographer with their name on it before it happens.'
+      +'<br><button class="btn gold" onclick="addPhoto()">Make the first assignment</button></div>';
+  }
+
+  const t=todayISO();
+  const sorted=S.photos.slice().sort((a,b)=>(a.eventDate||'9999').localeCompare(b.eventDate||'9999'));
+  html+='<div class="card"><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Subject / event</th><th>Date</th><th>Photographer</th><th>For</th><th>Status</th><th></th></tr></thead><tbody>';
+  sorted.forEach(p=>{
+    const soon=p.eventDate&&p.eventDate>=t&&daysUntil(p.eventDate)<=3&&p.status==='Assigned';
+    const missed=p.eventDate&&p.eventDate<t&&p.status==='Assigned';
+    const nxt=nextPhotoStatus(p.status);
+    const chSt=p.storyId?storyById(p.storyId):null;
+    const chPg=p.pageId?pageById(p.pageId):null;
+    html+='<tr><td><b>'+esc(p.subject)+'</b>'
+      +((chSt||chPg)?'<div style="margin-top:2px">'+(chSt?'<span class="chip neutral" style="margin-right:4px">'+esc(chSt.title.length>24?chSt.title.slice(0,23)+'\u2026':chSt.title)+'</span>':'')+(chPg?'<span class="chip gold">p. '+chPg.number+'</span>':'')+'</div>':'')
+      +(p.caption?'<div class="muted" style="font-style:italic">\u201c'+esc(p.caption.length>60?p.caption.slice(0,59)+'\u2026':p.caption)+'\u201d</div>':'')
+      +(p.notes?'<div class="muted">'+esc(p.notes)+'</div>':'')+'</td>'
+      +'<td>'+(p.eventDate?fmtDate(p.eventDate):'<span class="muted">\u2014</span>')
+      +(soon?' <span class="chip warn">'+daysUntil(p.eventDate)+'d out</span>':'')
+      +(missed?' <span class="chip bad">event passed</span>':'')+'</td>'
+      +'<td>'+(p.photographerId?esc(staffName(p.photographerId)):'<span class="muted">unassigned</span>')+'</td>'
+      +'<td><span class="chip neutral">'+esc(p.pub||'Both')+'</span></td>'
+      +'<td><span class="chip '+phChipCls(p.status)+'">'+esc(p.status)+'</span></td>'
+      +'<td class="actions">'
+      +(nxt?'<button class="btn xs" onclick="advancePhoto(\''+p.id+'\')" title="Move to '+esc(nxt)+'">\u2192 '+esc(nxt)+'</button> ':'')
+      +'<button class="btn xs ghost" onclick="editPhoto(\''+p.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delPhoto(\''+p.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function nextPhotoStatus(st){
+  const i=PHOTO_STATUSES.indexOf(st);
+  return i>=0&&i<PHOTO_STATUSES.length-1?PHOTO_STATUSES[i+1]:null;
+}
+function advancePhoto(id){
+  const p=S.photos.find(x=>x.id===id);if(!p)return;
+  const nxt=nextPhotoStatus(p.status);if(!nxt)return;
+  mutate(()=>{p.status=nxt;},'advance photo');
+  toast('\u201c'+p.subject+'\u201d \u2192 '+nxt);
+  if(nxt==='Placed'&&S.coverageRoster.length) coverageFromPhoto(id);
+}
+function coverageFromPhoto(id){
+  const p=S.photos.find(x=>x.id===id);if(!p)return;
+  const linked=p.pageId?pageById(p.pageId):null;
+  openModal('Who is in this photo?',
+    '<p class="muted" style="margin-bottom:10px"><b>'+esc(p.subject)+'</b> just got placed. Log the students who appear and the coverage index updates itself \u2014 this is how the book stays honest.</p>'
+    +'<div class="fgrid">'
+    +'<div class="field"><label>Page</label><input id="cvp_page" type="number" min="1" value="'+(linked?linked.number:'')+'"></div>'
+    +'<div class="field"><label>Context</label><input id="cvp_ctx" value="'+esc(p.subject)+'"></div>'
+    +'</div>'
+    +'<div class="field full" style="margin-top:10px"><label>Students in the photo \u2014 one per line</label>'
+    +'<textarea id="cvp_names" rows="5" placeholder="Harper Mills&#10;Diego Santos"></textarea>'
+    +'<p class="muted" style="margin-top:4px">Names not on the coverage roster are added to it automatically.</p></div>',
+    function(){
+      const pg=num('cvp_page');if(!pg){toast('Which page?');return false;}
+      const names=val('cvp_names').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+      if(!names.length){toast('List at least one student');return false;}
+      const ctx=val('cvp_ctx');
+      let logged=0;
+      mutate(()=>{
+        names.forEach(nm=>{
+          let r=S.coverageRoster.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+          if(!r){r={id:uid(),name:nm,grade:''};S.coverageRoster.push(r);}
+          S.coverage.push({id:uid(),rosterId:r.id,page:pg,context:ctx,date:todayISO()});
+          logged++;
+        });
+      },'coverage from photo \u00d7 '+names.length);
+      toast(logged+' appearance'+(logged===1?'':'s')+' logged \u2014 the index thanks you');
+    },'Log coverage');
+}
+function photoForm(p){
+  p=p||{status:'Assigned',pub:'Both'};
+  const stOpts=PHOTO_STATUSES.map(x=>'<option'+(p.status===x?' selected':'')+'>'+x+'</option>').join('');
+  const pubOpts=['Newspaper','Yearbook','Both'].map(x=>'<option'+(p.pub===x?' selected':'')+'>'+x+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Subject / event</label><input id="f_phsubj" value="'+esc(p.subject)+'" placeholder="Friday night vs. Harrison \u2014 sideline + student section"></div>'
+    +'<div class="field"><label>Event date</label><input id="f_phdate" type="date" value="'+esc(p.eventDate||'')+'"></div>'
+    +'<div class="field"><label>Photographer</label><select id="f_phwho">'+staffOpts(p.photographerId)+'</select></div>'
+    +'<div class="field"><label>For</label><select id="f_phpub">'+pubOpts+'</select></div>'
+    +'<div class="field"><label>Status</label><select id="f_phstatus">'+stOpts+'</select></div>'
+    +'<div class="field"><label>Linked story</label><select id="f_phstory">'+storyOpts(p.storyId)+'</select></div>'
+    +'<div class="field"><label>Placed on page</label><select id="f_phpage">'+pageOpts(p.pageId)+'</select></div>'
+    +'<div class="field full"><label>Caption (as placed)</label><textarea id="f_phcaption" style="min-height:50px">'+esc(p.caption)+'</textarea></div>'
+    +'<div class="field full"><label>Notes / shot list</label><textarea id="f_phnotes">'+esc(p.notes)+'</textarea></div>'
+    +'</div>';
+}
+function addPhoto(){
+  openModal('New photo assignment',photoForm(),function(){
+    const s=val('f_phsubj');if(!s){toast('What are they shooting?');return false;}
+    mutate(()=>S.photos.push({id:uid(),subject:s,eventDate:val('f_phdate'),photographerId:val('f_phwho'),
+      pub:val('f_phpub'),status:val('f_phstatus'),storyId:val('f_phstory'),pageId:val('f_phpage'),
+      caption:val('f_phcaption'),notes:val('f_phnotes')}),'add photo assignment');
+    toast('Assignment made: '+s);
+  },'Assign');
+}
+function editPhoto(id){
+  const p=S.photos.find(x=>x.id===id);if(!p)return;
+  openModal('Edit assignment',photoForm(p),function(){
+    const s=val('f_phsubj');if(!s){toast('What are they shooting?');return false;}
+    mutate(()=>{p.subject=s;p.eventDate=val('f_phdate');p.photographerId=val('f_phwho');
+      p.pub=val('f_phpub');p.status=val('f_phstatus');p.storyId=val('f_phstory');p.pageId=val('f_phpage');
+      p.caption=val('f_phcaption');p.notes=val('f_phnotes');},'edit photo assignment');
+    toast('Assignment updated');
+  });
+}
+function delPhoto(id){
+  const p=S.photos.find(x=>x.id===id);if(!p)return;
+  openModal('Remove assignment','<p>Remove <b>'+esc(p.subject)+'</b> from the board?</p>',function(){
+    mutate(()=>S.photos=S.photos.filter(x=>x.id!==id),'delete photo assignment');
+    toast('Assignment removed');
+  },'Remove');
+}
+
+/* ============================================================
+   AD SALES \u2014 the business side of the book
+   ============================================================ */
+const AD_SIZES=['Full page','Half page','Quarter page','Eighth page','Business card'];
+function renderAds(){
+  let html='<div class="pt"><h2>Ad sales</h2>'
+    +'<span class="hint">Who bought, what size, whether the check cleared, and which page it lands on.</span>'
+    +'<span style="flex:1"></span><button class="btn gold" onclick="addAd()">+ Ad sale</button></div>';
+
+  if(!S.ads.length){
+    return html+'<div class="empty"><div class="big">No ads sold yet.</div>'
+      +'Every yearbook is part journalism, part small business \u2014 track the sales side here.'
+      +'<br><button class="btn gold" onclick="addAd()">Log the first sale</button></div>';
+  }
+
+  const sold=S.ads.reduce((s,a)=>s+(a.price||0),0);
+  const collected=S.ads.filter(a=>a.paid).reduce((s,a)=>s+(a.price||0),0);
+  const unpaid=S.ads.filter(a=>!a.paid);
+  html+='<div class="grid cols-3">'
+    +'<div class="card"><div class="stat"><span class="n">$'+sold.toFixed(0)+'</span><span class="l">Sold</span></div></div>'
+    +'<div class="card"><div class="stat"><span class="n">$'+collected.toFixed(0)+'</span><span class="l">Collected</span></div></div>'
+    +'<div class="card"><div class="stat"><span class="n">'+unpaid.length+'</span><span class="l">Awaiting payment</span></div></div>'
+    +'</div><div class="sp16"></div>';
+
+  html+='<div class="card"><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Business</th><th>Size</th><th class="right">Price</th><th>Paid</th><th>Page</th><th></th></tr></thead><tbody>';
+  S.ads.slice().sort((a,b)=>a.business.localeCompare(b.business)).forEach(a=>{
+    html+='<tr><td><b>'+esc(a.business)+'</b>'+(a.contact?'<div class="muted">'+esc(a.contact)+'</div>':'')
+      +(a.notes?'<div class="muted">'+esc(a.notes)+'</div>':'')+'</td>'
+      +'<td><span class="chip neutral">'+esc(a.size)+'</span></td>'
+      +'<td class="num">$'+(a.price||0).toFixed(0)+'</td>'
+      +'<td>'+(a.paid?'<span class="chip ok">paid</span>':'<button class="btn xs" onclick="markAdPaid(\''+a.id+'\')">Mark paid</button>')+'</td>'
+      +'<td>'+(a.pageNumber?'<span class="pgno">'+a.pageNumber+'</span>':'<span class="muted">\u2014</span>')+'</td>'
+      +'<td class="actions"><button class="btn xs ghost" onclick="editAd(\''+a.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delAd(\''+a.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function adForm(a){
+  a=a||{size:AD_SIZES[2]};
+  const sizeOpts=AD_SIZES.map(x=>'<option'+(a.size===x?' selected':'')+'>'+x+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Business</label><input id="f_adbiz" value="'+esc(a.business)+'" placeholder="Main Street Pizza"></div>'
+    +'<div class="field"><label>Contact</label><input id="f_adcontact" value="'+esc(a.contact)+'" placeholder="owner email \u00b7 phone"></div>'
+    +'<div class="field"><label>Size</label><select id="f_adsize">'+sizeOpts+'</select></div>'
+    +'<div class="field"><label>Price ($)</label><input id="f_adprice" type="number" min="0" value="'+(a.price||'')+'"></div>'
+    +'<div class="field"><label>Placed on page #</label><input id="f_adpage" type="number" min="1" value="'+(a.pageNumber||'')+'"></div>'
+    +'<div class="field full"><label><input type="checkbox" id="f_adpaid" style="width:auto;margin-right:6px"'+(a.paid?' checked':'')+'>Payment received</label></div>'
+    +'<div class="field full"><label>Notes</label><input id="f_adnotes" value="'+esc(a.notes)+'"></div>'
+    +'</div>';
+}
+function addAd(){
+  openModal('New ad sale',adForm(),function(){
+    const b=val('f_adbiz');if(!b){toast('Whose ad?');return false;}
+    mutate(()=>S.ads.push({id:uid(),business:b,contact:val('f_adcontact'),size:val('f_adsize'),
+      price:num('f_adprice'),paid:document.getElementById('f_adpaid').checked,
+      pageNumber:num('f_adpage')||'',notes:val('f_adnotes')}),'add ad sale');
+    toast('Ad logged: '+b);
+  },'Add');
+}
+function editAd(id){
+  const a=S.ads.find(x=>x.id===id);if(!a)return;
+  openModal('Edit ad',adForm(a),function(){
+    const b=val('f_adbiz');if(!b){toast('Whose ad?');return false;}
+    mutate(()=>{a.business=b;a.contact=val('f_adcontact');a.size=val('f_adsize');
+      a.price=num('f_adprice');a.paid=document.getElementById('f_adpaid').checked;
+      a.pageNumber=num('f_adpage')||'';a.notes=val('f_adnotes');},'edit ad sale');
+    toast('Ad updated');
+  });
+}
+function markAdPaid(id){
+  const a=S.ads.find(x=>x.id===id);if(!a)return;
+  mutate(()=>{a.paid=true;},'mark ad paid');
+  toast(a.business+' \u2014 paid');
+}
+function delAd(id){
+  const a=S.ads.find(x=>x.id===id);if(!a)return;
+  openModal('Remove ad','<p>Remove the <b>'+esc(a.business)+'</b> ad sale?</p>',function(){
+    mutate(()=>S.ads=S.ads.filter(x=>x.id!==id),'delete ad sale');
+    toast('Ad removed');
+  },'Remove');
+}
+
+/* ============================================================
+   COVERAGE INDEX — every student in the book
+   ============================================================ */
+function renderCoverage(){
+  let html='<div class="pt"><h2>Coverage index</h2>'
+    +'<span class="hint">The three-times rule starts with knowing who is at zero.</span>'
+    +'<span style="flex:1"></span>'
+    +'<button class="btn ghost" onclick="pasteRoster()">Paste student roster</button> '
+    +'<button class="btn sm ghost" onclick="coverageCSV()">Export CSV</button></div>';
+
+  if(!S.coverageRoster.length){
+    return html+'<div class="empty"><div class="big">No roster yet.</div>'
+      +'Paste the student body once, then log every appearance as you place photos and names. The index does the remembering.'
+      +'<br><button class="btn gold" onclick="pasteRoster()">Paste the roster</button></div>';
+  }
+
+  /* quick log */
+  html+='<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Log an appearance</h3></div><div class="card-body">'
+    +'<div class="fgrid">'
+    +'<div class="field"><label>Student</label><input id="cv_name" list="covNames" placeholder="Start typing a name\u2026">'
+    +'<datalist id="covNames">'+S.coverageRoster.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<option value="'+esc(r.name)+'">').join('')+'</datalist></div>'
+    +'<div class="field"><label>Page</label><input id="cv_page" type="number" min="1" placeholder="47"></div>'
+    +'<div class="field full"><label>Context (optional)</label><input id="cv_ctx" placeholder="Homecoming candids"></div>'
+    +'</div><div class="sp8"></div>'
+    +'<button class="btn gold" onclick="logCoverage()">Log it</button>'
+    +'</div></div>';
+
+  const rows=S.coverageRoster.map(r=>({r,entries:covFor(r.id)}))
+    .sort((a,b)=>a.entries.length-b.entries.length||a.r.name.localeCompare(b.r.name));
+  const covd=rows.filter(x=>x.entries.length).length;
+  const pct=Math.round(covd/rows.length*100);
+
+  html+='<div class="card"><div class="card-head"><h3>The index</h3>'
+    +'<span class="chip '+(pct>=90?'ok':pct>=60?'warn':'bad')+'">'+covd+' of '+rows.length+' covered \u00b7 '+pct+'%</span>'
+    +'<span class="spacer"></span><span class="muted">sorted least-covered first</span></div><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Student</th><th class="right">Appearances</th><th>Pages</th><th></th></tr></thead><tbody>';
+  rows.forEach(({r,entries})=>{
+    const pages=Array.from(new Set(entries.map(e=>e.page))).sort((a,b)=>a-b);
+    html+='<tr><td><b>'+esc(r.name)+'</b>'+(r.grade?' <span class="muted">'+esc(r.grade)+'</span>':'')+'</td>'
+      +'<td class="num">'+(entries.length?'<b>'+entries.length+'</b>':'<span class="chip bad">0</span>')+'</td>'
+      +'<td>'+(pages.length?pages.map(p=>'<span class="chip neutral" style="margin-right:4px">'+p+'</span>').join(''):'<span class="muted">\u2014</span>')+'</td>'
+      +'<td class="actions">'
+      +(entries.length?'<button class="btn xs ghost" onclick="showCovDetail(\''+r.id+'\')">Detail</button> ':'')
+      +'<button class="btn xs danger" onclick="delRosterStudent(\''+r.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function logCoverage(){
+  const nm=val('cv_name'),pg=num('cv_page');
+  if(!nm){toast('Whose appearance?');return;}
+  if(!pg){toast('Which page?');return;}
+  let r=S.coverageRoster.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+  mutate(()=>{
+    if(!r){r={id:uid(),name:nm,grade:''};S.coverageRoster.push(r);}
+    S.coverage.push({id:uid(),rosterId:r.id,page:pg,context:val('cv_ctx'),date:todayISO()});
+  },'log coverage');
+  toast(nm+' \u2014 page '+pg+' logged');
+}
+function showCovDetail(rid){
+  const r=rosterById(rid);if(!r)return;
+  const entries=covFor(rid).slice().sort((a,b)=>a.page-b.page);
+  openModal(r.name+' \u2014 '+entries.length+' appearance'+(entries.length===1?'':'s'),
+    '<table class="tbl"><thead><tr><th>Page</th><th>Context</th><th></th></tr></thead><tbody>'
+    +entries.map(e=>'<tr><td><span class="pgno">'+e.page+'</span></td><td>'+(e.context?esc(e.context):'<span class="muted">\u2014</span>')+'</td>'
+      +'<td class="actions"><button class="btn xs danger" onclick="delCovEntry(\''+e.id+'\')">\u2715</button></td></tr>').join('')
+    +'</tbody></table>',null);
+}
+function delCovEntry(id){
+  mutate(()=>S.coverage=S.coverage.filter(x=>x.id!==id),'remove coverage entry');
+  closeModal();toast('Entry removed');
+}
+function delRosterStudent(rid){
+  const r=rosterById(rid);if(!r)return;
+  openModal('Remove from roster','<p>Remove <b>'+esc(r.name)+'</b> and their logged appearances from the index?</p>',function(){
+    mutate(()=>{S.coverageRoster=S.coverageRoster.filter(x=>x.id!==rid);S.coverage=S.coverage.filter(x=>x.rosterId!==rid);},'remove roster student');
+    toast('Removed from the index');
+  },'Remove');
+}
+function pasteRoster(){
+  openModal('Paste the student roster',
+    '<div class="field full"><label>One per line \u2014 name, then optionally comma + grade</label>'
+    +'<textarea id="f_covbulk" rows="10" placeholder="Jordan Lee, 11&#10;Sam Whitfield, 10"></textarea></div>'
+    +'<p class="muted" style="margin-top:6px">Names already on the roster are skipped. Paste the whole student body \u2014 the index only works if everyone is on it.</p>',
+    function(){
+      let added=0;
+      snapUndo('roster paste');
+      val('f_covbulk').split(/\n+/).forEach(line=>{
+        const bits=line.split(/[,\t]/).map(x=>x.trim()).filter(Boolean);
+        if(!bits.length)return;
+        const name=bits[0];
+        if(S.coverageRoster.some(r=>r.name.toLowerCase()===name.toLowerCase()))return;
+        let grade=(bits[1]||'').replace(/[^0-9]/g,'');
+        if(!['9','10','11','12'].includes(grade))grade='';
+        S.coverageRoster.push({id:uid(),name,grade});
+        added++;
+      });
+      if(!added){UNDO.stack.pop();toast('Nothing new to add');return false;}
+      save();render();
+      toast(added+' students on the coverage roster');
+    },'Add all');
+}
+function coverageCSV(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  let csv='Student,Grade,Appearances,Pages\n';
+  S.coverageRoster.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(r=>{
+    const entries=covFor(r.id);
+    const pages=Array.from(new Set(entries.map(e=>e.page))).sort((a,b)=>a-b).join(' ');
+    csv+=[q(r.name),q(r.grade),entries.length,q(pages)].join(',')+'\n';
+  });
+  downloadFile('coverage-index-'+todayISO()+'.csv',csv,'text/csv');
+  toast('Coverage index exported');
+}
+
+/* ============================================================
+   STAFF
+   ============================================================ */
+function renderStaff(){
+  let html='<div class="pt"><h2>Staff</h2>'
+    +'<span class="hint">The masthead \u2014 writers, editors, photographers, designers.</span>'
+    +'<span style="flex:1"></span>'
+    +'<button class="btn ghost" onclick="bulkStaff()">Paste a roster</button> '
+    +'<button class="btn gold" onclick="addStaff()">+ Staffer</button></div>';
+
+  if(!S.staff.length){
+    return html+'<div class="empty"><div class="big">No staff yet.</div>'
+      +'Add your editors, writers, photographers, and designers \u2014 every assignment hangs off a name.'
+      +'<br><button class="btn gold" onclick="addStaff()">Add the first staffer</button></div>';
+  }
+
+  html+='<div class="card"><div class="card-body tight">'
+    +'<table class="tbl"><thead><tr><th>Name</th><th>Role</th><th>Publication</th><th class="right">Open work</th><th></th></tr></thead><tbody>';
+  S.staff.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(st=>{
+    const w=workloadFor(st.id);
+    const tot=w.stories+w.pages+w.photos;
+    html+='<tr><td><b>'+esc(st.name)+'</b>'+(st.grade?' <span class="muted">'+esc(st.grade)+'</span>':'')
+      +(st.notes?'<div class="muted">'+esc(st.notes)+'</div>':'')+'</td>'
+      +'<td>'+(st.role?'<span class="chip gold">'+esc(st.role)+'</span>':'<span class="muted">\u2014</span>')+'</td>'
+      +'<td><span class="chip neutral">'+esc(st.pub||'Both')+'</span></td>'
+      +'<td class="num">'+(tot?'<b>'+tot+'</b> <span class="muted">('+w.stories+'s '+w.pages+'p '+w.photos+'ph)</span>':'<span class="muted">clear</span>')+'</td>'
+      +'<td class="actions"><button class="btn xs ghost" onclick="editStaff(\''+st.id+'\')">Edit</button> '
+      +'<button class="btn xs danger" onclick="delStaff(\''+st.id+'\')">\u2715</button></td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+function staffForm(st){
+  st=st||{pub:'Both'};
+  const roleOpts='<option value="">\u2014</option>'+ROLES.map(r=>'<option'+(st.role===r?' selected':'')+'>'+r+'</option>').join('');
+  const pubOpts=['Newspaper','Yearbook','Both'].map(x=>'<option'+(st.pub===x?' selected':'')+'>'+x+'</option>').join('');
+  return '<div class="fgrid">'
+    +'<div class="field full"><label>Name</label><input id="f_stfname" value="'+esc(st.name)+'"></div>'
+    +'<div class="field"><label>Grade</label><input id="f_stfgrade" value="'+esc(st.grade||'')+'" placeholder="11"></div>'
+    +'<div class="field"><label>Role</label><select id="f_stfrole">'+roleOpts+'</select></div>'
+    +'<div class="field full"><label>Publication</label><select id="f_stfpub">'+pubOpts+'</select></div>'
+    +'<div class="field full"><label>Notes</label><textarea id="f_stfnotes">'+esc(st.notes)+'</textarea></div>'
+    +'</div>';
+}
+function addStaff(){
+  openModal('Add staffer',staffForm(),function(){
+    const n=val('f_stfname');if(!n){toast('Name required');return false;}
+    mutate(()=>S.staff.push({id:uid(),name:n,grade:val('f_stfgrade'),role:val('f_stfrole'),
+      pub:val('f_stfpub'),notes:val('f_stfnotes')}),'add staffer');
+    toast(n+' joins the masthead');
+  },'Add');
+}
+function editStaff(id){
+  const st=staffById(id);if(!st)return;
+  openModal('Edit staffer',staffForm(st),function(){
+    const n=val('f_stfname');if(!n){toast('Name required');return false;}
+    mutate(()=>{st.name=n;st.grade=val('f_stfgrade');st.role=val('f_stfrole');
+      st.pub=val('f_stfpub');st.notes=val('f_stfnotes');},'edit staffer');
+    toast('Updated');
+  });
+}
+function delStaff(id){
+  const st=staffById(id);if(!st)return;
+  openModal('Remove staffer','<p>Remove <b>'+esc(st.name)+'</b>? Their assignments will show "(removed)."</p>',function(){
+    mutate(()=>S.staff=S.staff.filter(x=>x.id!==id),'remove staffer');
+    toast('Removed');
+  },'Remove');
+}
+function bulkStaff(){
+  openModal('Paste a staff roster',
+    '<div class="field full"><label>One per line \u2014 name, then optionally comma + grade</label>'
+    +'<textarea id="f_stfbulk" rows="10" placeholder="Jordan Lee, 11&#10;Sam Whitfield, 10"></textarea></div>',
+    function(){
+      let added=0;
+      snapUndo('staff roster paste');
+      val('f_stfbulk').split(/\n+/).forEach(line=>{
+        const bits=line.split(/[,\t]/).map(x=>x.trim()).filter(Boolean);
+        if(!bits.length)return;
+        const name=bits[0];
+        if(S.staff.some(s=>s.name.toLowerCase()===name.toLowerCase()))return;
+        let grade=(bits[1]||'').replace(/[^0-9]/g,'');
+        if(!['9','10','11','12'].includes(grade))grade='';
+        S.staff.push({id:uid(),name,grade,role:'',pub:'Both',notes:''});
+        added++;
+      });
+      if(!added){UNDO.stack.pop();toast('Nothing to add');return false;}
+      save();render();
+      toast(added+' added to the masthead');
+    },'Add all');
+}
+
+/* ============================================================
+   DATA — engine surface + publication settings
+   ============================================================ */
+function renderData(){
+  const modeTxt = ENGINE.mode==='idb' ? 'Saving on this device, with a built-in second safety copy'
+    : ENGINE.mode==='local' ? 'Saving on this device (limited mode \u2014 download backups often)'
+    : 'Preview only \u2014 nothing is being saved in this window';
+  let html='<div class="pt"><h2>Data</h2>'
+    +'<span class="hint">Bomber Newsroom v'+NR_VERSION+' \u2014 single file, offline, everything stays on this device.</span></div>';
+
+  html+='<div class="grid cols-2" style="align-items:start">';
+
+  /* left */
+  html+='<div>';
+  html+='<div class="card"><div class="card-head"><h3>Backup &amp; transfer</h3></div><div class="card-body">'
+    +'<p class="muted" style="margin-bottom:6px">'+modeTxt+'.</p>'
+    +'<p class="muted" style="margin-bottom:10px">One exported file brings <b>everything</b> back \u2014 this machine or any other. Exports stay readable even when the lock is on.</p>'
+    +'<div class="btn-row">'
+    +'<button class="btn gold" onclick="exportJSON()">Export backup (.json)</button>'
+    +'<button class="btn ghost" onclick="document.getElementById(\'importFile\').click()">Import backup</button>'
+    +'<input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">'
+    +'</div><hr class="rule"><div class="btn-row">'
+    +'<button class="btn ghost" onclick="loadSample()">Load sample newsroom</button>'
+    +'<button class="btn danger" onclick="wipeAll()">Erase everything</button></div>'
+    +'<hr class="rule"><div class="btn-row">'
+    +'<button class="btn sm ghost" onclick="undoLast()">\u21b6 Undo last change</button>'
+    +'<span class="muted">Ctrl+Z / \u2318Z \u2014 up to 25 steps, Shift adds redo.</span></div></div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Publication</h3></div><div class="card-body">'
+    +'<div class="fgrid">'
+    +'<div class="field"><label>Newspaper name</label><input id="f_newsname" value="'+esc(S.settings.newsName)+'"></div>'
+    +'<div class="field"><label>Yearbook name</label><input id="f_bookname" value="'+esc(S.settings.bookName)+'"></div>'
+    +'<div class="field"><label>School year</label><input id="f_schoolyear" value="'+esc(S.settings.schoolYear)+'" placeholder="2026\u201327"></div>'
+    +'</div><div class="sp8"></div>'
+    +'<button class="btn sm" onclick="savePubSettings()">Save</button>'
+    +'</div></div>';
+  html+='</div>';
+
+  /* right */
+  html+='<div>';
+  html+='<div class="card"><div class="card-head"><h3>Security</h3>'
+    +(ENGINE.enc.on?'<span class="chip ok">locked</span>':'<span class="hint">unpublished work deserves a lock</span>')+'</div><div class="card-body">';
+  if(!subtleOK()){
+    html+='<p class="muted">Encryption isn\u2019t available in this browser context.</p>';
+  } else if(!ENGINE.enc.on){
+    html+='<p class="muted" style="margin-bottom:10px">Optional: add a passphrase and everything this tool keeps on this device \u2014 story budgets, the ladder, snapshots, the live backup file \u2014 gets scrambled with the same grade of encryption banks use. <b>There is no reset if you forget it</b>; exported backups stay readable and are your safety net.</p>'
+      +'<button class="btn" onclick="openPassModal(\'set\')">Set a passphrase\u2026</button>';
+  } else {
+    html+='<p class="muted" style="margin-bottom:10px"><b style="color:var(--ok)">Locked.</b> Data on this device opens only with your passphrase.</p>'
+      +'<div class="btn-row"><button class="btn sm ghost" onclick="openPassModal(\'change\')">Change passphrase</button>'
+      +'<button class="btn sm ghost" onclick="openPassModal(\'remove\')">Remove the lock</button>'
+      +'<button class="btn sm" onclick="lockNow()">Lock now</button></div>'
+      +'<div class="field" style="margin-top:12px;max-width:240px"><label>Auto-lock after inactivity</label>'
+      +'<select onchange="S.settings.autolockMin=parseInt(this.value)||0;save();startAutoLock()">'
+      +[[0,'Never'],[5,'5 minutes'],[15,'15 minutes'],[45,'45 minutes']].map(([v,l])=>'<option value="'+v+'" '+(((S.settings&&S.settings.autolockMin)||0)===v?'selected':'')+'>'+l+'</option>').join('')
+      +'</select></div>';
+  }
+  html+='</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Live backup file</h3>'
+    +(ENGINE.fsHandle?'<span class="chip ok" id="fsstate">connected</span>':'<span class="hint">Chrome / Edge</span>')+'</div><div class="card-body">';
+  if(!fsSupported()){
+    html+='<p class="muted">This browser can\u2019t connect a live file \u2014 use Export backup instead.</p>';
+  } else {
+    html+='<p class="muted" style="margin-bottom:10px">Connect a file and the newsroom rewrites it automatically as you work \u2014 a real-time backup that survives anything that happens to this browser.</p>'
+      +'<div class="btn-row">'
+      +(ENGINE.fsHandle
+        ? '<button class="btn sm" onclick="fsWriteNow().then(function(ok){toast(ok?\'Backup file updated.\':\'Couldn\u2019t write \u2014 tap Reconnect.\');render()})">Update it now</button>'
+          +'<button class="btn sm ghost" onclick="fsReauth()">Reconnect</button>'
+          +'<button class="btn sm ghost" onclick="fsDisconnect()">Disconnect</button>'
+        : '<button class="btn" onclick="fsConnect()">Connect a backup file\u2026</button>')
+      +'</div>'
+      +(ENGINE.fsLastWrite?'<p class="muted" style="margin-top:8px">Last written '+esc(new Date(ENGINE.fsLastWrite).toLocaleTimeString())+'</p>':'');
+  }
+  html+='</div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Snapshots</h3><span class="hint">automatic daily restore points</span>'
+    +'<span class="spacer"></span><button class="btn sm ghost" onclick="makeSnapshot(\'manual\').then(function(ok){if(ok)toast(\'Snapshot saved.\');fillSnapList()})">Snapshot now</button></div>'
+    +'<div class="card-body"><div id="snaplist" class="muted">Loading restore points\u2026</div></div></div>';
+
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>At a glance</h3></div><div class="card-body">'
+    +'<div class="muted">'+S.staff.length+' staff \u00b7 '+S.stories.length+' stories \u00b7 '+S.pages.length+' pages \u00b7 '
+    +S.photos.length+' photo assignments \u00b7 '+S.deadlines.length+' deadlines \u00b7 '
+    +S.coverageRoster.length+' on the coverage roster \u00b7 '+S.coverage.length+' appearances logged</div></div></div>';
+  html+='</div>';
+
+  html+='</div>';
+  setTimeout(fillSnapList,30);
+  return html;
+}
+function savePubSettings(){
+  mutate(()=>{
+    S.settings.newsName=val('f_newsname')||'Bomber News';
+    S.settings.bookName=val('f_bookname')||'The Yearbook';
+    S.settings.schoolYear=val('f_schoolyear');
+  },'publication settings');
+  toast('Publication settings saved');
+}
+
+/* ============================================================
+   EXPORT / IMPORT / WIPE
+   ============================================================ */
+function downloadFile(name,content,mime){
+  const blob=new Blob([content],{type:mime||'application/octet-stream'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);
+  a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},400);
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='bomber-newsroom-backup-'+todayISO()+'.json';a.click();URL.revokeObjectURL(a.href);
+  toast(ENGINE.enc.on?'Backup exported \u2014 this file is readable, store it safely.':'Backup exported');
+}
+function importJSON(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(){ handleImportText(String(reader.result)); input.value=''; };
+  reader.readAsText(file);
+}
+function handleImportText(text){
+  let p; try{ p=JSON.parse(text); }catch(e){ toast("That file isn't a newsroom backup"); return; }
+  if(p && p.fmt===1 && p.app==='bomberNewsroom'){
+    if(p.enc){
+      if(!subtleOK()){ toast('That backup is encrypted and this browser can\u2019t decrypt it.'); return; }
+      openModal('Encrypted backup',
+        '<p class="muted" style="margin-bottom:12px">This backup is locked. Enter the passphrase it was made with.</p>'
+        +'<div class="field"><label>Passphrase</label><input type="password" id="imp_pass" autocomplete="current-password"></div>',
+        function(){
+          (async ()=>{
+            try{
+              const key=await deriveKey(val('imp_pass'),b642ab(p.salt),p.iter||600000);
+              const json=await decEnv(p,key);
+              closeModal(); confirmRestore(json);
+            }catch(e){ toast("That passphrase doesn't open this backup."); }
+          })();
+          return false;
+        },'Unlock');
+      return;
+    }
+    confirmRestore(p.data);
+    return;
+  }
+  if(p && p.v===1 && Array.isArray(p.stories)){ confirmRestore(text); return; }
+  toast("That file isn't a newsroom backup");
+}
+function confirmRestore(json){
+  openModal('Restore backup','<p>Replace everything currently here with this backup? A snapshot of the current data is taken first.</p>',function(){
+    (async ()=>{ await makeSnapshot('pre-import'); })();
+    snapUndo('restore backup');
+    S=migrate(JSON.parse(json));
+    save();render();toast('Backup restored');
+  },'Restore');
+}
+function wipeAll(){
+  openModal('Erase everything','<p>Delete everything \u2014 staff, stories, the ladder, photos, coverage, snapshots, the live-backup connection? This cannot be undone unless you exported a backup.</p>',function(){
+    (async ()=>{
+      S=defaultState();
+      UNDO.stack.length=0; UNDO.redo.length=0;
+      ENGINE.enc={on:false,key:null,saltB64:null,iter:600000};
+      ENGINE.fsHandle=null; ENGINE.lastSnapDay=null; ENGINE.rev=0;
+      try{ localStorage.removeItem(LS_KEY); }catch(e){}
+      await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+      for(const s of await idbAll('snapshots')) await idbDel('snapshots',s.ts);
+      save();render();toast('Everything erased');
+    })();
+  },'Erase it all');
+}
+
+/* ============================================================
+   SAMPLE NEWSROOM
+   ============================================================ */
+function loadSample(){
+  if(S.staff.length||S.stories.length){
+    openModal('Load sample data','<p>This adds a sample newsroom alongside your existing data. Continue?</p>',function(){
+      _loadSampleData();
+    },'Load sample');
+    return;
+  }
+  _loadSampleData();
+}
+function _loadSampleData(){
+  const mk=k=>'smp_'+k;
+  mutate(()=>{
+    const stf=[
+      [mk('ava'),'Ava Richmond','12','Editor-in-chief','Both'],
+      [mk('jordan'),'Jordan Lee','11','Section editor','Newspaper'],
+      [mk('maya'),'Maya Torres','12','Section editor','Yearbook'],
+      [mk('ethan'),'Ethan Cole','10','Staff writer','Newspaper'],
+      [mk('grace'),'Grace Nguyen','11','Photographer','Both'],
+      [mk('tessa'),'Tessa Brooks','10','Designer','Yearbook'],
+      [mk('noah'),'Noah Patel','9','Staff writer','Both'],
+      [mk('liam'),'Liam Ford','11','Business & ads','Yearbook']
+    ];
+    stf.forEach(([id,name,grade,role,pub])=>{ if(!S.staff.some(s=>s.id===id)) S.staff.push({id,name,grade,role,pub,notes:''}); });
+
+    const dls=[
+      [mk('dl1'),'First plant deadline','2026-10-16'],
+      [mk('dl2'),'Second plant deadline','2026-12-11'],
+      [mk('dl3'),'Final plant deadline','2027-02-26']
+    ];
+    dls.forEach(([id,name,date])=>{ if(!S.deadlines.some(d=>d.id===id)) S.deadlines.push({id,name,date}); });
+
+    const pgs=[
+      [1,mk('dl1'),'Opening','Theme reveal','Submitted',mk('tessa')],
+      [2,mk('dl1'),'Student life','Back to school','Submitted',mk('tessa')],
+      [3,mk('dl1'),'Student life','Back to school','Submitted',mk('tessa')],
+      [4,mk('dl1'),'Student life','Homecoming week','Proofed',mk('maya')],
+      [5,mk('dl1'),'Student life','Homecoming week','Copy placed',mk('maya')],
+      [6,mk('dl1'),'Sports','Fall sports opener','Photos placed',mk('tessa')],
+      [7,mk('dl1'),'Sports','Football season','In layout',mk('tessa')],
+      [8,mk('dl1'),'Academics','New teachers','Assigned',mk('maya')],
+      [33,mk('dl2'),'Clubs','FFA + EAST','Assigned',mk('maya')],
+      [34,mk('dl2'),'Clubs','Choir + band','Unassigned',''],
+      [35,mk('dl2'),'Winter sports','Basketball','Unassigned',''],
+      [36,mk('dl2'),'Student life','Winter formal','Unassigned','']
+    ];
+    pgs.forEach(([number,deadlineId,section,topic,status,assigneeId])=>{
+      if(!S.pages.some(p=>p.number===number)) S.pages.push({id:uid(),number,deadlineId,section,topic,status,assigneeId,notes:''});
+    });
+
+    const sts=[
+      ['Band marches to state for third straight year','Sports','Published',mk('ethan'),mk('jordan'),'2026-08-28',450,false,''],
+      ['New cell phone policy: what actually changed','News','Final',mk('noah'),mk('jordan'),'2026-09-01',600,false,''],
+      ['Homecoming week preview','Features','In edit',mk('ethan'),mk('ava'),'2026-09-08',500,true,'Sidebar: dress-up days'],
+      ['Teacher feature: the new chemistry lab','Features','Drafting',mk('noah'),mk('jordan'),'2026-09-05',700,true,''],
+      ['Opinion: open campus lunch deserves a trial','Opinion','Drafting',mk('ethan'),mk('ava'),'2026-09-03',550,false,''],
+      ['Fall play announcement','Arts & Culture','Assigned',mk('noah'),'','2026-09-12',350,true,''],
+      ['Friday night photo essay: under the lights','Photo essay','Assigned',mk('grace'),mk('ava'),'2026-09-15','',true,''],
+      ['Cross country: the quiet dynasty','Sports','Pitched','','','2026-09-19',600,false,'Needs a writer'],
+      ['Lunch line survey results','News','Pitched',mk('noah'),'','',400,false,''],
+      ['Where does the activity fee go?','News','Killed',mk('ethan'),mk('jordan'),'2026-08-25',800,false,'Admin interview fell through \u2014 revisit spring']
+    ];
+    sts.forEach(([title,section,status,writerId,editorId,due,wordTarget,photoNeeded,notes])=>{
+      if(!S.stories.some(s=>s.title===title)) S.stories.push({id:uid(),title,section,status,writerId,editorId,due,wordTarget,photoNeeded,notes});
+    });
+
+    const phs=[
+      ['Friday night vs. Harrison \u2014 sideline + student section','2026-09-04',mk('grace'),'Both','Culled','Get the band in the background'],
+      ['Homecoming parade','2026-09-21',mk('grace'),'Yearbook','Assigned',''],
+      ['New teachers portrait day','2026-09-02',mk('grace'),'Yearbook','Edited','Gym, north wall, 7:30 am'],
+      ['Cross country home meet','2026-09-09','','Both','Assigned','Needs a photographer'],
+      ['Fall play rehearsal candids','2026-09-25',mk('grace'),'Newspaper','Assigned',''],
+      ['Choir fall concert','2026-10-06',mk('grace'),'Yearbook','Assigned','']
+    ];
+    phs.forEach(([subject,eventDate,photographerId,pub,status,notes])=>{
+      if(!S.photos.some(p=>p.subject===subject)) S.photos.push({id:uid(),subject,eventDate,photographerId,pub,status,notes});
+    });
+
+    const roster=[
+      ['Harper Mills','9'],['Diego Santos','9'],['Lily Tran','10'],['Mason Clark','10'],
+      ['Zoe Adams','11'],['Caleb Wright','11'],['Ruby Chen','12'],['Owen Baker','12'],
+      ['Isla Foster','9'],['Eli Morgan','10'],['Nora Hayes','11'],['Jack Palmer','12'],
+      ['Sofia Reyes','10'],['Wyatt Gray','9'],['Emma Stone','11'],['Leo Walsh','12'],
+      ['Aria Kim','9'],['Ben Fisher','10']
+    ];
+    roster.forEach(([name,grade])=>{
+      if(!S.coverageRoster.some(r=>r.name===name)) S.coverageRoster.push({id:uid(),name,grade});
+    });
+    const covOf=name=>{const r=S.coverageRoster.find(x=>x.name===name);return r?r.id:null;};
+    const covs=[
+      ['Harper Mills',2,'Back to school candids'],['Harper Mills',6,'Volleyball'],['Harper Mills',7,'Student section'],
+      ['Lily Tran',3,'Back to school'],['Zoe Adams',4,'Homecoming court'],['Zoe Adams',5,'Homecoming'],
+      ['Ruby Chen',1,'Theme spread'],['Mason Clark',6,'Cross country'],['Caleb Wright',7,'Football'],
+      ['Sofia Reyes',2,'First day']
+    ];
+    covs.forEach(([name,page,context])=>{
+      const rid=covOf(name);
+      if(rid) S.coverage.push({id:uid(),rosterId:rid,page,context,date:todayISO()});
+    });
+
+    /* v1.1 demo: issues, links, word counts, ads, section plan, proof */
+    const iss=[[mk('iss1'),'September issue \u00b7 Vol. 12 No. 1','2026-09-12'],[mk('iss2'),'October issue \u00b7 Vol. 12 No. 2','2026-10-10']];
+    iss.forEach(([id,name,date])=>{ if(!S.issues.some(i=>i.id===id)) S.issues.push({id,name,date}); });
+    const st1=S.stories.find(x=>x.title==='Band marches to state for third straight year');
+    if(st1){st1.issueId=mk('iss1');st1.wordCount=430;}
+    const st2=S.stories.find(x=>x.title==='New cell phone policy: what actually changed');
+    if(st2){st2.issueId=mk('iss1');st2.wordCount=640;}
+    const st3=S.stories.find(x=>x.title==='Homecoming week preview');
+    const pg4=S.pages.find(p=>p.number===4);
+    if(st3){st3.issueId=mk('iss2');if(pg4)st3.pageId=pg4.id;st3.wordCount=380;}
+    const ph1=S.photos.find(x=>x.subject&&x.subject.indexOf('Harrison')>=0);
+    const pg7=S.pages.find(p=>p.number===7);
+    const stPE=S.stories.find(x=>x.section==='Photo essay');
+    if(ph1){if(pg7)ph1.pageId=pg7.id;if(stPE)ph1.storyId=stPE.id;ph1.caption='Sophomore Caleb Wright breaks free on a 40-yard run as the student section erupts.';}
+    if(pg4&&pg4.proof){pg4.proof={caps:true,names:true,folio:true,style:false,adviser:false};}
+    const smpAds=[['Main Street Pizza','870-555-0134','Half page',250,true,142],['Twin Lakes Ford','sales@\u2026','Full page',450,true,143],['Bomber Booster Club','','Quarter page',125,false,144]];
+    smpAds.forEach(([business,contact,size,price,paid,pageNumber])=>{
+      if(!S.ads.some(a=>a.business===business)) S.ads.push({id:uid(),business,contact,size,price,paid,pageNumber,notes:''});
+    });
+    const plan=[['Student life',24],['Sports',16],['Academics',12],['Clubs',12],['People',20],['Ads',8]];
+    plan.forEach(([name,target])=>{ if(!S.sectionPlan.some(p=>p.name===name)) S.sectionPlan.push({id:uid(),name,target}); });
+    if(!S.settings.schoolYear) S.settings.schoolYear='2026\u201327';
+    migrate(S);
+  },'load sample newsroom');
+
+  setTab('dashboard');
+  toast('Sample newsroom loaded \u2014 8 staff, 10 stories, a real ladder, ready to explore');
+}
+</script>
+</body>
+</html>

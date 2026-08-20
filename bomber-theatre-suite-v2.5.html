@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bomber Theatre Company — MHHS Production Suite</title>
+<style>
+/* ============================================================
+   BOMBER THEATRE COMPANY — Mountain Home High School
+   Single-file production suite v2. Palette: Bomber navy & gold.
+   ============================================================ */
+:root{
+  --navy:#0D2A5C;
+  --navy-deep:#071B3F;
+  --blue:#1E4FA3;
+  --blue-soft:#EAF0FB;
+  --gold:#FDB913;
+  --gold-deep:#D99A00;
+  --gold-soft:#FFF3D0;
+  --paper:#F5F7FB;
+  --card:#FFFFFF;
+  --line:#D9E0EE;
+  --ink:#17233B;
+  --ink-soft:#5A6780;
+  --ok:#2E7D32;
+  --warn:#B26A00;
+  --bad:#C62828;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(13,42,92,.10), 0 4px 14px rgba(13,42,92,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--paper);color:var(--ink);font-size:15px;line-height:1.45;
+}
+.serif{font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
+
+/* ---------- Marquee header ---------- */
+header.marquee{
+  background:linear-gradient(180deg,var(--navy) 0%,var(--navy-deep) 100%);
+  color:#fff;border-top:3px solid var(--gold);position:relative;
+}
+header.marquee::after{
+  content:"";display:block;height:0;border-bottom:1px solid var(--gold);
+  box-shadow:0 3px 0 var(--navy-deep),0 4px 0 var(--gold);
+}
+.mq-inner{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mq-logo{height:52px;width:auto;flex:0 0 auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.mq-title h1{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:24px;letter-spacing:.3px;color:#fff}
+.mq-title .sub{font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--gold);margin-top:2px}
+.mq-show{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mq-show select{
+  background:var(--navy-deep);color:#fff;border:1px solid rgba(253,185,19,.55);
+  border-radius:8px;padding:8px 10px;font-size:14px;max-width:230px;
+}
+.mq-show select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+
+/* ---------- Tabs ---------- */
+nav.tabs{background:var(--navy-deep);border-bottom:1px solid rgba(253,185,19,.35)}
+.tabs-inner{max-width:1200px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:thin}
+.tab{
+  appearance:none;background:none;border:none;color:#C7D2E8;cursor:pointer;
+  padding:12px 16px;font-size:13.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap;
+  border-bottom:3px solid transparent;transition:color .15s,border-color .15s;
+}
+.tab:hover{color:#fff}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+/* ---------- Layout ---------- */
+main#app{max-width:1200px;margin:0 auto;padding:22px 20px 80px}
+.page-title{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.page-title h2{font-family:Georgia,serif;font-size:22px;color:var(--navy)}
+.page-title .hint{font-size:13px;color:var(--ink-soft)}
+.grid{display:grid;gap:16px}
+.grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card .card-head{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);
+}
+.card .card-head h3{font-size:15px;color:var(--navy);font-weight:700;letter-spacing:.01em}
+.card .card-head .spacer{flex:1}
+.card .card-body{padding:14px 16px}
+.card .card-body.tight{padding:0;overflow-x:auto}
+
+/* ---------- Buttons ---------- */
+.btn{
+  appearance:none;border:none;cursor:pointer;border-radius:8px;
+  background:var(--navy);color:#fff;font-weight:600;font-size:13.5px;
+  padding:9px 14px;transition:background .15s,transform .05s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{background:var(--blue)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.gold{background:var(--gold);color:var(--navy-deep)}
+.btn.gold:hover{background:var(--gold-deep);color:#fff}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--blue-soft)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid #F1C1C1}
+.btn.danger:hover{background:#FDECEC}
+.btn.sm{padding:5px 9px;font-size:12.5px;border-radius:7px}
+.btn.xs{padding:2px 7px;font-size:11.5px;border-radius:6px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ---------- Tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ink-soft);padding:10px 12px;border-bottom:2px solid var(--line);background:#FAFBFE;
+}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--blue-soft)}
+.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .actions{white-space:nowrap;text-align:right}
+.rolerow{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:8px 10px;background:#fff;min-width:0}
+.rolerow-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.rolerow-top b{font-size:14.5px}
+.rolerow-top .push{margin-left:auto;display:inline-flex;gap:4px;flex-wrap:wrap}
+.rolerow-sel{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.rolerow-sel label{flex:1;min-width:150px;font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em}
+.rolerow-sel select{width:100%;min-width:0;margin-top:3px}
+
+/* ---------- Chips & badges ---------- */
+.chip{
+  display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;
+  letter-spacing:.02em;border:1px solid transparent;
+}
+.chip.cast{background:var(--blue-soft);color:var(--blue);border-color:#C4D4F2}
+.chip.us{background:var(--gold-soft);color:var(--gold-deep);border-color:#F2DBA0}
+.chip.ok{background:#E7F3E8;color:var(--ok);border-color:#C7E2C9}
+.chip.warn{background:#FCF1DF;color:var(--warn);border-color:#F0D9B0}
+.chip.bad{background:#FDECEC;color:var(--bad);border-color:#F1C1C1}
+.chip.neutral{background:#EEF1F7;color:var(--ink-soft);border-color:var(--line)}
+.chip.rank{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.chipbtn{appearance:none;cursor:pointer;font-family:inherit;font-size:11.5px}
+
+/* ---------- Forms ---------- */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy)}
+.field input,.field select,.field textarea{
+  border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px;
+  font-family:inherit;background:#fff;color:var(--ink);width:100%;
+}
+.field textarea{min-height:70px;resize:vertical}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{
+  outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold-deep);
+}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;
+  border:1px solid var(--line);border-radius:8px;padding:10px;max-height:220px;overflow:auto;background:#fff}
+.checks label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;
+  text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}
+.checks input{width:auto}
+.inline-select{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:13.5px;max-width:180px;background:#fff}
+.inline-select:focus-visible{outline:2px solid var(--gold)}
+
+/* ---------- Dotted leaders ---------- */
+.lead-row{display:flex;align-items:baseline;gap:8px}
+.lead-dots{flex:1;border-bottom:2px dotted #B9C4DC;transform:translateY(-4px);min-width:24px}
+
+/* ---------- Modal ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(7,27,63,.55);display:none;
+  align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:50;overflow:auto;
+}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:680px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.modal-head{background:var(--navy);color:#fff;padding:13px 18px;display:flex;align-items:center}
+.modal-head h3{font-family:Georgia,serif;font-size:17px;font-weight:700}
+.modal-head button{margin-left:auto;background:none;border:none;color:var(--gold);font-size:20px;cursor:pointer;line-height:1}
+.modal-body{padding:18px}
+.modal-foot{padding:13px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FAFBFE}
+
+/* ---------- Toast ---------- */
+#toast{
+  position:fixed;bottom:18px;right:18px;background:var(--navy-deep);color:#fff;
+  border-left:4px solid var(--gold);border-radius:8px;padding:11px 16px;font-size:13.5px;
+  box-shadow:var(--shadow);opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:90;max-width:320px;
+}
+#toast.show{opacity:1;transform:none}
+
+/* ---------- Empty states ---------- */
+.empty{
+  border:2px dashed var(--line);border-radius:var(--radius);padding:30px 20px;text-align:center;color:var(--ink-soft);
+}
+.empty .big{font-family:Georgia,serif;font-style:italic;font-size:17px;color:var(--navy);margin-bottom:6px}
+.empty .btn{margin-top:12px}
+
+/* ---------- Dashboard ---------- */
+.stat{display:flex;flex-direction:column;gap:2px;padding:14px 16px}
+.stat .n{font-family:Georgia,serif;font-size:30px;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat .l{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
+.onboard{max-width:640px;margin:8vh auto;text-align:center}
+.onboard h2{font-family:Georgia,serif;font-style:italic;font-size:30px;color:var(--navy);margin-bottom:10px}
+.onboard p{color:var(--ink-soft);margin-bottom:8px}
+
+/* ---------- Progress bars ---------- */
+.bar{height:9px;background:#E8ECF5;border-radius:999px;overflow:hidden}
+.bar > span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:999px}
+.bar.max > span{background:var(--gold)}
+.bar.over > span{background:var(--bad)}
+
+/* ---------- Warnings list ---------- */
+.warnbox{background:#FCF6E8;border:1px solid #F0D9B0;border-radius:8px;padding:10px 12px;font-size:13.5px}
+.warnbox.badbox{background:#FDECEC;border-color:#F1C1C1}
+.warnbox.infobox{background:#F4F7FD;border-color:#C4D4F2}
+.warnbox ul{margin-left:18px}
+.warnbox li{margin:2px 0}
+
+/* ---------- Sub-tabs / segs ---------- */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.subtab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer}
+.subtab.active{background:var(--navy);border-color:var(--navy);color:var(--gold)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{appearance:none;border:none;background:none;padding:6px 14px;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--navy);color:var(--gold)}
+.seg button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+/* ---------- v2: attendance, week grid, ratings ---------- */
+.attbtn{appearance:none;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink-soft)}
+.attbtn:hover{background:var(--blue-soft)}
+.attbtn.on-P{background:#E7F3E8;border-color:#C7E2C9;color:var(--ok)}
+.attbtn.on-L{background:var(--gold-soft);border-color:#F2DBA0;color:var(--gold-deep)}
+.attbtn.on-A{background:#FDECEC;border-color:#F1C1C1;color:var(--bad)}
+.wknav{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.wkgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.wkday{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);min-height:110px;padding:8px}
+.wkday.today{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-soft)}
+.wkday h5{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:6px}
+.wkcall{background:var(--blue-soft);border:1px solid #C4D4F2;border-radius:8px;padding:6px 8px;font-size:12px;margin-bottom:6px;cursor:pointer}
+.wkcall:hover{border-color:var(--blue)}
+.wkcall b{color:var(--navy);display:block;font-size:12px}
+.wkcall .con{color:var(--bad);font-weight:700}
+.stars{color:var(--gold-deep);letter-spacing:1px;font-size:13px;white-space:nowrap}
+.stars .off{color:var(--line)}
+
+/* ---------- Utility ---------- */
+.muted{color:var(--ink-soft);font-size:13px}
+.sp8{height:8px}.sp16{height:16px}
+.right{text-align:right}
+hr.rule{border:none;border-top:1px solid var(--line);margin:12px 0}
+
+/* ============================================================
+   PRINT — call sheets & playbill
+   ============================================================ */
+#printArea{display:none}
+@media print{
+  body{background:#fff;margin:0}
+  header.marquee,nav.tabs,main#app,#toast,.overlay{display:none !important}
+  #printArea{display:block;color:#000}
+  @page{margin:0} /* zero page margin = browsers have nowhere to draw date/filename headers */
+  .cs h2,.pb h2{break-after:avoid}
+  .cs tr,.pb .pb-row{break-inside:avoid}
+}
+/* Per-page margins, supplied by the document itself: a table's thead/tfoot
+   repeat on every printed page, so these spacers become the top/bottom
+   margins the @page rule no longer provides. */
+.print-shell{width:100%;border-collapse:collapse}
+.print-shell .p-gap{height:.6in}
+.print-shell .p-body{padding:0 .7in}
+
+/* Call sheet */
+.cs{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:12.5px;color:#000}
+.cs .cs-head{border-bottom:3px double #000;padding-bottom:8px;margin-bottom:12px;display:flex;align-items:baseline;gap:12px}
+.cs .cs-head h1{font-family:Georgia,serif;font-size:21px}
+.cs .cs-head .org{margin-left:auto;font-size:10px;text-transform:uppercase;letter-spacing:.15em}
+.cs .cs-meta{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px;font-size:13px}
+.cs .cs-meta b{text-transform:uppercase;font-size:10px;letter-spacing:.1em;display:block;color:#333}
+.cs h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;border-bottom:1px solid #000;padding-bottom:3px;margin:14px 0 7px}
+.cs table{width:100%;border-collapse:collapse;font-size:12.5px}
+.cs th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid #000;padding:4px 6px}
+.cs td{padding:4px 6px;border-bottom:1px solid #ccc;vertical-align:top}
+.cs .cs-warn{border:1.5px solid #000;padding:8px 10px;margin-top:12px}
+.cs .cs-warn b{text-transform:uppercase;font-size:10px;letter-spacing:.1em}
+.cs .cs-foot{margin-top:16px;font-size:10px;color:#444;border-top:1px solid #000;padding-top:6px;display:flex}
+.cs .cs-foot span:last-child{margin-left:auto}
+
+/* Playbill */
+.pb{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;color:#000;max-width:5.6in;margin:0 auto;text-align:center}
+.pb .pb-org{font-size:11px;text-transform:uppercase;letter-spacing:.28em;margin-bottom:2px}
+.pb .pb-presents{font-style:italic;font-size:13px;margin-bottom:10px}
+.pb .pb-rule{border:none;border-top:1px solid #000;position:relative;margin:10px auto;width:70%}
+.pb .pb-rule.dbl{border-top:3px double #000}
+.pb h1{font-size:34px;line-height:1.1;margin:8px 0 4px;font-weight:700}
+.pb .pb-by{font-style:italic;font-size:14px;margin-bottom:8px}
+.pb .pb-when{font-size:12.5px;margin-bottom:4px}
+.pb h2{font-size:13px;text-transform:uppercase;letter-spacing:.24em;margin:22px 0 10px;font-weight:700}
+.pb .pb-cast{max-width:4.8in;margin:0 auto;text-align:left}
+.pb .pb-row{display:flex;align-items:baseline;gap:6px;font-size:13.5px;margin:3px 0}
+.pb .pb-dots{flex:1;border-bottom:1.5px dotted #000;transform:translateY(-3px);min-width:20px}
+.pb .pb-us{font-size:11.5px;font-style:italic;color:#222;margin:0 0 4px;text-align:left}
+.pb .pb-scene{font-size:13px;margin:3px 0}
+.pb .pb-crewpos{font-size:13.5px;margin:4px 0}
+.pb .pb-crewpos b{font-weight:700}
+.pb .pb-note{font-size:12.5px;text-align:left;margin:0 auto;max-width:4.8in;line-height:1.55;white-space:pre-wrap}
+.pb .pb-ack{font-size:12px;font-style:italic;line-height:1.5;white-space:pre-wrap}
+.pb .pb-foot{margin-top:26px;font-size:10px;text-transform:uppercase;letter-spacing:.2em}
+
+/* ---------- Responsive ---------- */
+@media (max-width:760px){
+  .wkgrid{grid-template-columns:1fr}
+  .wkday{min-height:0}
+}
+@media (max-width:640px){
+  .mq-inner{padding:10px 14px}
+  .mq-title h1{font-size:19px}
+  .mq-show{margin-left:0;width:100%}
+  main#app{padding:16px 12px 80px}
+  .tbl{font-size:13px}
+  .tbl th,.tbl td{padding:7px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}
+/* ---------- v2.1 engine: save chip, stale bar, lock, snapshots ---------- */
+.savechip{font-size:11px;color:#C7D2E8;white-space:nowrap}
+.stalebar{position:fixed;top:0;left:0;right:0;z-index:120;background:var(--gold);color:var(--navy-deep);
+  font-weight:700;font-size:13.5px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(0,0,0,.25);flex-wrap:wrap;text-align:center}
+.lockwrap{position:fixed;inset:0;z-index:150;background:linear-gradient(180deg,var(--navy) 0%,var(--navy-deep) 100%);
+  display:flex;align-items:center;justify-content:center;padding:20px}
+.lockwrap[hidden]{display:none}
+.stalebar[hidden]{display:none}
+.lockcard{background:#fff;border-radius:14px;max-width:400px;width:100%;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
+.lockmark{font-size:10px;text-transform:uppercase;letter-spacing:.24em;color:var(--gold-deep);margin-bottom:8px}
+.lockcard h2{font-family:Georgia,serif;font-size:22px;color:var(--navy);margin-bottom:6px}
+.lockcard p{margin-bottom:14px}
+.lockcard input{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font-size:15px;margin-bottom:10px;text-align:center}
+.lockcard input:focus-visible{outline:2px solid var(--gold)}
+.lockerr{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.lockfoot{margin-top:14px;font-size:12px;color:var(--ink-soft);line-height:1.5}
+.lockfoot a{color:var(--bad)}
+.snaprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.snaprow:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+
+<header class="marquee">
+  <div class="mq-inner">
+    <img class="mq-logo" src="https://5starassets.blob.core.windows.net/athleticsites/502/993/images/5e8dc64f-2582-454e-83ca-8a76ef63168f.png" alt="MHHS Bombers" onerror="this.style.display='none'">
+    <div class="mq-title">
+      <h1>Bomber Theatre Company</h1>
+      <div class="sub">Mountain Home High School · Production Suite</div>
+    </div>
+    <div class="mq-show">
+      <span id="saveChip" class="savechip" aria-live="polite"></span>
+      <select id="prodSelect" aria-label="Active production" onchange="switchProduction(this.value)"></select>
+      <button class="btn gold sm" onclick="newProduction()">+ New show</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="tabs-inner" id="tabBar"></div></nav>
+
+<main id="app"></main>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">Edit</h3>
+      <button onclick="closeModal()" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn gold" id="modalSaveBtn" onclick="_modalSave()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<div id="staleBar" class="stalebar" hidden>
+  Another tab updated this data. To avoid overwriting anything, this tab is paused.
+  <button class="btn sm gold" onclick="location.reload()">Reload &amp; sync</button>
+</div>
+
+<div id="lockScreen" class="lockwrap" hidden>
+  <div class="lockcard">
+    <div class="lockmark">Bomber Theatre Company</div>
+    <h2>This data is locked.</h2>
+    <p class="muted">Enter the passphrase to open it. Everything stays on this device.</p>
+    <input type="password" id="lock_pass" autocomplete="current-password" placeholder="Passphrase"
+      onkeydown="if(event.key==='Enter')unlockTry()">
+    <button class="btn gold" style="width:100%;justify-content:center" onclick="unlockTry()">Unlock</button>
+    <div id="lock_err" class="lockerr" aria-live="polite"></div>
+    <div class="lockfoot">
+      Forgot it? There is no reset — restore from an exported backup file instead.<br>
+      <a href="#" onclick="lockEraseReveal();return false">Erase everything on this device and start over&hellip;</a>
+      <div id="lock_erase2" hidden style="margin-top:8px">
+        This deletes all locked data, snapshots, and the live-backup connection. It cannot be undone.<br>
+        <button class="btn sm danger" style="margin-top:6px" onclick="lockEraseAll()">Yes — erase it all</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   v2 — auditions, attendance, week view, off-book, budget.
+   Two root tables: productions and people. Everything else is a
+   child of a production or a person<->production link.
+   ============================================================ */
+const LS_KEY = 'bomberTheatreSuite.v1';
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(x){
+  return String(x==null?'':x)
+    .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+    .replaceAll('"','&quot;').replaceAll("'",'&#39;');
+}
+function val(id){ const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function num(id){ const v = parseFloat(val(id)); return isNaN(v) ? 0 : v; }
+function checkedVals(name){
+  return Array.from(document.querySelectorAll('input[name="'+name+'"]:checked')).map(i=>i.value);
+}
+function pd(iso){ const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d, 12, 0, 0); }
+function fmtDate(iso){
+  if(!iso) return '—';
+  return pd(iso).toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric', year:'numeric'});
+}
+function fmtDateLong(iso){
+  if(!iso) return '—';
+  return pd(iso).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric', year:'numeric'});
+}
+function fmtTime(t){
+  if(!t) return '';
+  const [h,m] = t.split(':').map(Number);
+  const am = h < 12 ? 'AM' : 'PM';
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return hh + ':' + String(m).padStart(2,'0') + ' ' + am;
+}
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDaysISO(iso,n){ const d=pd(iso); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dayDiff(a,b){ return Math.round((pd(b)-pd(a))/86400000); }
+function weekStartISO(iso){ const d=pd(iso); const dow=(d.getDay()+6)%7; return addDaysISO(iso,-dow); }
+function money(n){ n = parseFloat(n)||0; return '$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ---------- state & persistence ---------- */
+function defaultState(){
+  return {
+    schemaVersion: 2,
+    activeProductionId: null,
+    settings: {
+      ranks: [
+        {name:'Inducted', pts:10},
+        {name:'Honor Thespian', pts:60},
+        {name:'National Honor Thespian', pts:120},
+        {name:'International Honor Thespian', pts:180}
+      ],
+      hoursPerPoint: 10
+    },
+    productions: [],
+    people: [],
+    roles: [],
+    scenes: [],
+    castings: [],
+    crew: [],
+    thespian: [],
+    calls: [],
+    bible: [],
+    auditions: [],
+    budget: [],
+    offbook: []
+  };
+}
+
+let state = defaultState();
+let activeTab = 'dashboard';
+let bibleKind = 'prop';
+let rehView = 'list';
+let weekCursor = todayISO();
+let bibleQ = '';
+let bibleFocus = false;
+let audFilter = 'all';
+
+const TS_VERSION = '2.1.3';
+
+function migrate(s){
+  if(!s.settings) s.settings = defaultState().settings;
+  if(!s.settings.flags) s.settings.flags = {};
+  if(s.settings.autolockMin == null) s.settings.autolockMin = 0;
+  if(!s.bible) s.bible = [];
+  if(!s.auditions) s.auditions = [];
+  if(!s.budget) s.budget = [];
+  if(!s.offbook) s.offbook = [];
+  (s.calls||[]).forEach(c=>{ if(!c.attendance) c.attendance = {}; if(c.report == null) c.report = ''; });
+  (s.productions||[]).forEach(p=>{ if(p.budgetTotal == null) p.budgetTotal = ''; });
+  s.schemaVersion = 2;
+  return s;
+}
+
+/* ============================================================
+   DATA ENGINE v2.1 — IndexedDB primary + localStorage mirror,
+   revision-guarded multi-tab, snapshots, live backup file,
+   25-step undo, opt-in AES-GCM encryption. Same LS key, so
+   plain v2 data adopts in place on first load.
+   ============================================================ */
+const ENGINE = {
+  mode: 'mem',            // 'idb' | 'local' | 'mem'
+  rev: 0,                 // last revision this tab wrote or adopted
+  stale: false,           // another tab wrote a newer revision
+  enc: { on:false, key:null, saltB64:null, iter:600000 },
+  pendingEnv: null,       // encrypted envelope awaiting unlock
+  fsHandle: null, fsLastWrite: 0, fsTimer: null,
+  lastSnapDay: null, lockTimer: null, idb: null
+};
+const UNDO = { stack: [], redo: [], MAX: 25 };
+let SAVE_seq = 0;
+
+function djb2(str){ let h = 5381; for(let i=0;i<str.length;i++){ h = ((h<<5)+h+str.charCodeAt(i))>>>0; } return h; }
+function ab2b64(buf){ const b = new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i++) s += String.fromCharCode(b[i]); return btoa(s); }
+function b642ab(b64){ const s = atob(b64); const b = new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; }
+function subtleOK(){ try { return !!(window.crypto && crypto.subtle); } catch(e){ return false; } }
+
+/* ---------- IndexedDB ---------- */
+function idbOpen(){
+  return new Promise((res)=>{
+    if(!window.indexedDB) return res(null);
+    let done = false;
+    const req = indexedDB.open('bomberTheatreSuite', 1);
+    req.onupgradeneeded = ()=>{ const db = req.result;
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if(!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots', { keyPath:'ts' });
+      if(!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
+    };
+    req.onsuccess = ()=>{ if(!done){ done = true; res(req.result); } };
+    req.onerror = req.onblocked = ()=>{ if(!done){ done = true; res(null); } };
+    setTimeout(()=>{ if(!done){ done = true; res(null); } }, 2500);
+  });
+}
+function idbGet(store, key){
+  return new Promise(res=>{ if(!ENGINE.idb) return res(null);
+    try { const t = ENGINE.idb.transaction(store,'readonly').objectStore(store).get(key);
+      t.onsuccess = ()=>res(t.result == null ? null : t.result); t.onerror = ()=>res(null);
+    } catch(e){ res(null); } });
+}
+function idbPut(store, key, val){
+  return new Promise(res=>{ if(!ENGINE.idb) return res(false);
+    try { const os = ENGINE.idb.transaction(store,'readwrite').objectStore(store);
+      const t = os.keyPath ? os.put(val) : os.put(val, key);
+      t.onsuccess = ()=>res(true); t.onerror = ()=>res(false);
+    } catch(e){ res(false); } });
+}
+function idbDel(store, key){
+  return new Promise(res=>{ if(!ENGINE.idb) return res(false);
+    try { const t = ENGINE.idb.transaction(store,'readwrite').objectStore(store).delete(key);
+      t.onsuccess = ()=>res(true); t.onerror = ()=>res(false);
+    } catch(e){ res(false); } });
+}
+function idbAll(store){
+  return new Promise(res=>{ if(!ENGINE.idb) return res([]);
+    try { const t = ENGINE.idb.transaction(store,'readonly').objectStore(store).getAll();
+      t.onsuccess = ()=>res(t.result || []); t.onerror = ()=>res([]);
+    } catch(e){ res([]); } });
+}
+
+/* ---------- crypto ---------- */
+async function deriveKey(pass, saltBuf, iter){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name:'PBKDF2', salt: saltBuf, iterations: iter, hash:'SHA-256' },
+    base, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+}
+async function encJSON(json){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, ENGINE.enc.key, new TextEncoder().encode(json));
+  return { iv: ab2b64(iv.buffer), ct: ab2b64(ct) };
+}
+async function decEnv(env, key){
+  const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv: b642ab(env.iv) }, key, b642ab(env.ct));
+  return new TextDecoder().decode(pt);
+}
+
+/* ---------- envelopes ---------- */
+async function buildEnvelope(json, rev){
+  const base = { fmt:1, app:'bomberTheatre', v:TS_VERSION, savedAt:new Date().toISOString(), rev };
+  if(ENGINE.enc.on && ENGINE.enc.key){
+    const e = await encJSON(json);
+    return Object.assign(base, { enc:1, salt:ENGINE.enc.saltB64, iter:ENGINE.enc.iter, iv:e.iv, ct:e.ct });
+  }
+  return Object.assign(base, { enc:0, sum:djb2(json), data:json });
+}
+function normalizeStored(raw){
+  try {
+    const p = JSON.parse(raw);
+    if(p && p.fmt === 1 && p.app === 'bomberTheatre') return p;
+    if(p && p.schemaVersion && Array.isArray(p.productions))
+      return { fmt:1, app:'bomberTheatre', v:'2.0', savedAt:null, rev:0, enc:0, data: raw };
+  } catch(e){}
+  return null;
+}
+function adoptEnvelope(env, json){
+  const j = json != null ? json : env.data;
+  if(!env.enc && env.sum != null && djb2(j) !== env.sum)
+    setTimeout(()=>toast('Heads up: the stored data failed its integrity check — export a backup and verify things look right.'), 600);
+  state = migrate(JSON.parse(j));
+  ENGINE.rev = env.rev || 0;
+}
+
+/* ---------- save pipeline (sync facade, async persistence) ---------- */
+function save(){
+  if(ENGINE.stale){ toast('Another tab changed this data — reload this tab before making more changes.'); showStale(); return; }
+  ENGINE.rev++;
+  const json = JSON.stringify(state);
+  const seq = ++SAVE_seq;
+  setChip('Saving…');
+  persist(json, ENGINE.rev, seq);
+}
+async function persist(json, rev, seq){
+  try {
+    const env = await buildEnvelope(json, rev);
+    if(seq !== SAVE_seq) return;                    // a newer save superseded this one
+    const envStr = JSON.stringify(env);
+    if(ENGINE.mode === 'idb') await idbPut('kv','main', env);
+    try { if(envStr.length < 4800000) localStorage.setItem(LS_KEY, envStr); } catch(e){}
+    setChip('Saved ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}));
+    maybeSnapshot(env, envStr);
+    scheduleFsWrite(envStr);
+  } catch(e){ setChip('Save issue — export a backup'); }
+}
+function setChip(txt){ const el = document.getElementById('saveChip'); if(el) el.textContent = txt; }
+
+/* ---------- snapshots ---------- */
+async function maybeSnapshot(env, envStr){
+  const day = todayISO();
+  if(ENGINE.lastSnapDay === day || ENGINE.mode !== 'idb') return;
+  ENGINE.lastSnapDay = day;
+  await idbPut('snapshots', null, { ts: Date.now(), day, label:'auto', size: envStr.length, env: envStr });
+  await idbPut('kv','meta', { lastSnapDay: day });
+  pruneSnapshots();
+}
+async function makeSnapshot(label){
+  if(ENGINE.mode !== 'idb'){ toast("Snapshots aren't available in this browser."); return false; }
+  const env = await buildEnvelope(JSON.stringify(state), ENGINE.rev);
+  const envStr = JSON.stringify(env);
+  await idbPut('snapshots', null, { ts: Date.now(), day: todayISO(), label: label||'manual', size: envStr.length, env: envStr });
+  pruneSnapshots();
+  return true;
+}
+async function pruneSnapshots(){
+  const all = (await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  for(const s of all.slice(10)) await idbDel('snapshots', s.ts);
+}
+async function restoreSnapshot(ts){
+  const row = (await idbAll('snapshots')).find(s=>s.ts===ts);
+  if(!row){ toast('Snapshot not found'); return; }
+  let env; try { env = JSON.parse(row.env); } catch(e){ toast('Snapshot unreadable'); return; }
+  let json;
+  if(env.enc){
+    if(!(ENGINE.enc.on && ENGINE.enc.key)){ toast('That restore point is encrypted — unlock with its passphrase first.'); return; }
+    try { json = await decEnv(env, ENGINE.enc.key); }
+    catch(e){ toast('That restore point was made under a different passphrase.'); return; }
+  } else json = env.data;
+  confirmModal('Restore this snapshot',
+    'Replace everything currently here with the restore point from <b>' + esc(new Date(ts).toLocaleString()) + '</b>? A snapshot of the current data is taken first, so you can come back.',
+    async function(){
+      await makeSnapshot('pre-restore');
+      snapUndo('restore snapshot');
+      state = migrate(JSON.parse(json));
+      save(); render(); toast('Snapshot restored');
+    }, 'Restore');
+}
+async function fillSnapList(){
+  const el = document.getElementById('snaplist'); if(!el) return;
+  if(ENGINE.mode !== 'idb'){ el.innerHTML = '<span class="muted">Snapshots need IndexedDB — not available in this browser context.</span>'; return; }
+  const all = (await idbAll('snapshots')).sort((a,b)=>b.ts-a.ts);
+  if(!all.length){ el.innerHTML = '<span class="muted">No restore points yet — one is taken automatically each day you work.</span>'; return; }
+  el.innerHTML = all.map(s=>
+    '<div class="snaprow"><span><b>' + esc(new Date(s.ts).toLocaleString()) + '</b> <span class="muted">' + esc(s.label) + ' · ' + Math.max(1, Math.round(s.size/1024)) + ' KB' + (JSON.parse(s.env).enc ? ' · encrypted' : '') + '</span></span>' +
+    '<button class="btn xs ghost" onclick="restoreSnapshot(' + s.ts + ')">Restore</button></div>').join('');
+}
+
+/* ---------- connected live backup file ---------- */
+function fsSupported(){ return 'showSaveFilePicker' in window; }
+async function fsConnect(){
+  try {
+    const h = await window.showSaveFilePicker({ suggestedName:'bomber-theatre-live-backup.json',
+      types:[{ description:'JSON backup', accept:{ 'application/json':['.json'] } }] });
+    ENGINE.fsHandle = h;
+    await idbPut('handles','live', h);
+    const ok = await fsWriteNow();
+    toast(ok ? 'Live backup connected — it rewrites itself as you work.' : "Connected, but couldn't write yet.");
+    render();
+  } catch(e){ /* user cancelled */ }
+}
+async function fsWriteNow(){
+  const h = ENGINE.fsHandle; if(!h) return false;
+  try {
+    if((await h.queryPermission({mode:'readwrite'})) !== 'granted'){
+      if((await h.requestPermission({mode:'readwrite'})) !== 'granted') return false;
+    }
+    const env = await buildEnvelope(JSON.stringify(state), ENGINE.rev);
+    const w = await h.createWritable();
+    await w.write(JSON.stringify(env, null, 2));
+    await w.close();
+    ENGINE.fsLastWrite = Date.now();
+    return true;
+  } catch(e){ return false; }
+}
+function scheduleFsWrite(){
+  if(!ENGINE.fsHandle) return;
+  clearTimeout(ENGINE.fsTimer);
+  ENGINE.fsTimer = setTimeout(async ()=>{
+    const ok = await fsWriteNow();
+    const st = document.getElementById('fsstate');
+    if(st){ st.textContent = ok ? 'connected' : 'reconnect needed'; st.className = 'chip ' + (ok ? 'ok' : 'warn'); }
+  }, 900);
+}
+async function fsReauth(){ const ok = await fsWriteNow(); toast(ok ? 'Backup file reconnected.' : "Couldn't get permission — try Connect again."); render(); }
+async function fsDisconnect(){ ENGINE.fsHandle = null; await idbDel('handles','live'); toast('Live backup disconnected — the file keeps its last copy.'); render(); }
+
+/* ---------- multi-tab guard ---------- */
+function showStale(){ const b = document.getElementById('staleBar'); if(b) b.hidden = false; }
+window.addEventListener('storage', e=>{
+  if(e.key !== LS_KEY || !e.newValue) return;
+  try { const env = JSON.parse(e.newValue);
+    if((env.rev||0) > ENGINE.rev){ ENGINE.stale = true; showStale(); }
+  } catch(_){}
+});
+
+/* ---------- undo ---------- */
+function snapUndo(label){
+  UNDO.stack.push({ label: label || 'change', data: JSON.stringify(state) });
+  if(UNDO.stack.length > UNDO.MAX) UNDO.stack.shift();
+  UNDO.redo.length = 0;
+}
+function mutate(fn, label){
+  const before = JSON.stringify(state);
+  fn();
+  const after = JSON.stringify(state);
+  if(before !== after){
+    UNDO.stack.push({ label: label || 'change', data: before });
+    if(UNDO.stack.length > UNDO.MAX) UNDO.stack.shift();
+    UNDO.redo.length = 0;
+    if(!(state.settings.flags && state.settings.flags.undoHint)){
+      (state.settings.flags = state.settings.flags || {}).undoHint = 1;
+      setTimeout(()=>toast('Tip: Ctrl+Z (\u2318Z) undoes — up to 25 steps.'), 500);
+    }
+  }
+  save(); render();
+}
+function undoLast(){
+  const u = UNDO.stack.pop();
+  if(!u){ toast('Nothing to undo'); return; }
+  UNDO.redo.push({ label: u.label, data: JSON.stringify(state) });
+  state = migrate(JSON.parse(u.data));
+  save(); render();
+  toast('Undid: ' + u.label + ' — Ctrl+Shift+Z brings it back');
+}
+function redoLast(){
+  const r = UNDO.redo.pop();
+  if(!r){ toast('Nothing to redo'); return; }
+  UNDO.stack.push({ label: r.label, data: JSON.stringify(state) });
+  if(UNDO.stack.length > UNDO.MAX) UNDO.stack.shift();
+  state = migrate(JSON.parse(r.data));
+  save(); render();
+  toast('Redid: ' + r.label);
+}
+document.addEventListener('keydown', e=>{
+  if(!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  if(e.key.toLowerCase() !== 'z') return;
+  const t = (e.target.tagName || '').toUpperCase();
+  if(t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+  e.preventDefault();
+  if(e.shiftKey) redoLast(); else undoLast();
+});
+
+/* ---------- lock screen & passphrase ---------- */
+function showLock(){
+  const ls = document.getElementById('lockScreen'); if(!ls) return;
+  ls.hidden = false;
+  const inp = document.getElementById('lock_pass');
+  if(inp){ inp.value = ''; setTimeout(()=>inp.focus(), 60); }
+  const err = document.getElementById('lock_err'); if(err) err.textContent = '';
+}
+function hideLock(){ const ls = document.getElementById('lockScreen'); if(ls) ls.hidden = true; }
+async function unlockTry(){
+  const env = ENGINE.pendingEnv; if(!env) return;
+  const pass = (document.getElementById('lock_pass') || {}).value || '';
+  const err = document.getElementById('lock_err');
+  if(!pass){ if(err) err.textContent = 'Enter the passphrase.'; return; }
+  if(err) err.textContent = 'Checking…';
+  try {
+    const key = await deriveKey(pass, b642ab(env.salt), env.iter || 600000);
+    const json = await decEnv(env, key);
+    ENGINE.enc = { on:true, key, saltB64: env.salt, iter: env.iter || 600000 };
+    adoptEnvelope(env, json);
+    ENGINE.pendingEnv = null;
+    hideLock();
+    finishBoot();
+  } catch(e){ if(err) err.textContent = "That passphrase doesn't open this data."; }
+}
+function lockNow(){
+  if(!ENGINE.enc.on) return;
+  ENGINE.pendingEnv = null;
+  // rebuild a pending envelope from current state so unlock re-verifies the passphrase
+  buildEnvelope(JSON.stringify(state), ENGINE.rev).then(env=>{ ENGINE.pendingEnv = env; });
+  ENGINE.enc.key = null;
+  showLock();
+}
+function startAutoLock(){
+  const arm = ()=>{
+    clearTimeout(ENGINE.lockTimer);
+    const min = (state.settings && state.settings.autolockMin) || 0;
+    if(ENGINE.enc.on && min > 0) ENGINE.lockTimer = setTimeout(lockNow, min * 60000);
+  };
+  if(!ENGINE._alArmed){
+    ENGINE._alArmed = true;
+    ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, arm, { passive:true }));
+  }
+  arm();
+}
+function lockEraseReveal(){
+  const z = document.getElementById('lock_erase2'); if(z) z.hidden = false;
+}
+async function lockEraseAll(){
+  try { localStorage.removeItem(LS_KEY); } catch(e){}
+  await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+  for(const s of await idbAll('snapshots')) await idbDel('snapshots', s.ts);
+  location.reload();
+}
+function openPassModal(mode){
+  if(!subtleOK()){ toast('Encryption is not available in this browser context.'); return; }
+  if(mode === 'set'){
+    openModal('Set a passphrase',
+      '<p class="muted" style="margin-bottom:12px">Everything this suite stores on this device — including its snapshots and the live backup file — gets scrambled with bank-grade encryption. The suite will ask for the passphrase every time it opens. <b>There is no reset if you forget it</b>, so your exported backup files (which stay readable) are your safety net.</p>' +
+      '<div class="field"><label>Passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>' +
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a = val('pp_1'), b = val('pp_2');
+        if(a.length < 8){ toast('Use at least 8 characters'); return false; }
+        if(a !== b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const key = await deriveKey(a, salt.buffer, 600000);
+          ENGINE.enc = { on:true, key, saltB64: ab2b64(salt.buffer), iter:600000 };
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots', s.ts);
+          ENGINE.lastSnapDay = null;
+          save(); render();
+          toast('Locked. Earlier restore points were cleared so everything on this device is protected.');
+        })();
+      }, 'Lock it');
+  } else if(mode === 'remove'){
+    openModal('Remove the lock',
+      '<p class="muted">Turn encryption off? Data on this device becomes readable again without a passphrase.</p>' +
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>',
+      function(){
+        (async ()=>{
+          const ok = await verifyPass(val('pp_cur'));
+          if(!ok){ toast("That passphrase isn't right"); return; }
+          ENGINE.enc = { on:false, key:null, saltB64:null, iter:600000 };
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots', s.ts);
+          ENGINE.lastSnapDay = null;
+          save(); render(); toast('Lock removed');
+        })();
+      }, 'Remove lock');
+  } else if(mode === 'change'){
+    openModal('Change passphrase',
+      '<div class="field"><label>Current passphrase</label><input type="password" id="pp_cur" autocomplete="current-password"></div>' +
+      '<div class="field"><label>New passphrase (8+ characters)</label><input type="password" id="pp_1" autocomplete="new-password"></div>' +
+      '<div class="field"><label>Type it again</label><input type="password" id="pp_2" autocomplete="new-password"></div>',
+      function(){
+        const a = val('pp_1'), b = val('pp_2');
+        if(a.length < 8){ toast('Use at least 8 characters'); return false; }
+        if(a !== b){ toast("Those don't match"); return false; }
+        (async ()=>{
+          const ok = await verifyPass(val('pp_cur'));
+          if(!ok){ toast("Current passphrase isn't right"); return; }
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const key = await deriveKey(a, salt.buffer, 600000);
+          ENGINE.enc = { on:true, key, saltB64: ab2b64(salt.buffer), iter:600000 };
+          for(const s of await idbAll('snapshots')) await idbDel('snapshots', s.ts);
+          ENGINE.lastSnapDay = null;
+          save(); render(); toast('Passphrase changed — old restore points were cleared.');
+        })();
+      }, 'Change it');
+  }
+}
+async function verifyPass(pass){
+  try {
+    const env = await buildEnvelope('{"probe":1}', 0); // uses current key + salt
+    if(!env.enc) return false;
+    const key = await deriveKey(pass, b642ab(ENGINE.enc.saltB64), ENGINE.enc.iter);
+    await decEnv(env, key);
+    return true;
+  } catch(e){ return false; }
+}
+
+/* ---------- boot ---------- */
+async function loadBest(){
+  const cands = [];
+  if(ENGINE.mode === 'idb'){ const m = await idbGet('kv','main'); if(m) cands.push(m); }
+  try { const raw = localStorage.getItem(LS_KEY); if(raw){ const n = normalizeStored(raw); if(n) cands.push(n); } } catch(e){}
+  if(!cands.length) return null;
+  cands.sort((a,b)=> (b.rev||0) - (a.rev||0) || String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  return cands[0];
+}
+function finishBoot(){
+  if(!state.activeProductionId && state.productions.length) state.activeProductionId = state.productions[0].id;
+  render();
+  startAutoLock();
+}
+(async function boot(){
+  ENGINE.idb = await idbOpen();
+  ENGINE.mode = ENGINE.idb ? 'idb' : (function(){ try { localStorage.setItem('__tst','1'); localStorage.removeItem('__tst'); return 'local'; } catch(e){ return 'mem'; } })();
+  const meta = await idbGet('kv','meta'); if(meta && meta.lastSnapDay) ENGINE.lastSnapDay = meta.lastSnapDay;
+  try { ENGINE.fsHandle = await idbGet('handles','live'); } catch(e){}
+  const src = await loadBest();
+  if(src && src.enc){
+    if(!subtleOK()){ document.getElementById('app').innerHTML = '<div class="empty"><div class="big">This data is encrypted.</div>Encryption isn\u2019t available in this browser context, so it can\u2019t be opened here. Open the file in Chrome or Edge.</div>'; return; }
+    ENGINE.pendingEnv = src; ENGINE.rev = src.rev || 0;
+    showLock();
+    return;
+  }
+  if(src) adoptEnvelope(src);
+  setChip(src && src.savedAt ? 'Saved ' + new Date(src.savedAt).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : '');
+  finishBoot();
+})();
+
+/* ---------- lookups ---------- */
+function curProd(){ return state.productions.find(p=>p.id===state.activeProductionId) || null; }
+function person(id){ return state.people.find(p=>p.id===id); }
+function personName(id){ const p = person(id); return p ? p.name : '(removed)'; }
+function role(id){ return state.roles.find(r=>r.id===id); }
+function scene(id){ return state.scenes.find(s=>s.id===id); }
+function rolesFor(pid){ return state.roles.filter(r=>r.productionId===pid); }
+function scenesFor(pid){
+  return state.scenes.filter(s=>s.productionId===pid)
+    .sort((a,b)=> a.act-b.act || a.number-b.number);
+}
+function castingsFor(pid){ return state.castings.filter(c=>c.productionId===pid); }
+function crewFor(pid){ return state.crew.filter(c=>c.productionId===pid); }
+function callsFor(pid){
+  return state.calls.filter(c=>c.productionId===pid)
+    .sort((a,b)=> (a.date+a.start).localeCompare(b.date+b.start));
+}
+function bibleFor(pid, kind){ return state.bible.filter(b=>b.productionId===pid && b.kind===kind); }
+function castingForRole(roleId, status){
+  return state.castings.find(c=>c.roleId===roleId && c.status===status);
+}
+function auditionsFor(pid){ return state.auditions.filter(a=>a.productionId===pid); }
+function budgetFor(pid){ return state.budget.filter(b=>b.productionId===pid); }
+function isOffbook(sceneId, personId){ return state.offbook.some(o=>o.sceneId===sceneId && o.personId===personId); }
+
+/* Derived: who is called when these scenes rehearse. */
+function calledFor(sceneIds){
+  const roleIds = new Set();
+  sceneIds.forEach(sid => { const s = scene(sid); if(s) s.roleIds.forEach(r=>roleIds.add(r)); });
+  const byPerson = new Map();
+  state.castings.forEach(c=>{
+    if(!roleIds.has(c.roleId)) return;
+    const r = role(c.roleId); if(!r) return;
+    if(!byPerson.has(c.personId)) byPerson.set(c.personId, {personId:c.personId, roles:[], us:[]});
+    const entry = byPerson.get(c.personId);
+    if(c.status==='us') entry.us.push(r.name); else entry.roles.push(r.name);
+  });
+  return Array.from(byPerson.values())
+    .sort((a,b)=> personName(a.personId).localeCompare(personName(b.personId)));
+}
+
+/* Conflict detection */
+function overlaps(a1,a2,b1,b2){ return a1 < b2 && b1 < a2; }
+function callConflicts(call){
+  const hard = [], soft = [];
+  const mine = calledFor(call.sceneIds).map(x=>x.personId);
+  const others = callsFor(call.productionId).filter(c=>c.id!==call.id && c.date===call.date);
+  mine.forEach(pid=>{
+    others.forEach(o=>{
+      if(!overlaps(call.start,call.end,o.start,o.end)) return;
+      const theirs = calledFor(o.sceneIds).map(x=>x.personId);
+      if(theirs.includes(pid)){
+        hard.push(personName(pid)+' is also called '+fmtTime(o.start)+'–'+fmtTime(o.end)+' ('+o.sceneIds.map(sid=>sceneLabel(sid)).join(', ')+')');
+      }
+    });
+    const p = person(pid);
+    if(p && p.conflicts) soft.push(personName(pid)+': '+p.conflicts);
+  });
+  return {hard:[...new Set(hard)], soft:[...new Set(soft)]};
+}
+function sceneLabel(sid){
+  const s = scene(sid); if(!s) return '?';
+  return 'A'+s.act+'S'+s.number;
+}
+
+/* Thespian points */
+function pointsFor(personId){
+  return state.thespian.filter(t=>t.personId===personId)
+    .reduce((sum,t)=>sum + (parseFloat(t.points)||0), 0);
+}
+function rankFor(points){
+  let current = null;
+  state.settings.ranks.forEach(r=>{ if(points >= r.pts) current = r; });
+  return current;
+}
+function nextRank(points){
+  return state.settings.ranks.find(r => points < r.pts) || null;
+}
+
+/* Off-book stats for a production */
+function obStats(pid){
+  let pairs = 0, done = 0;
+  scenesFor(pid).forEach(s=>{
+    const cast = calledFor([s.id]);
+    pairs += cast.length;
+    cast.forEach(x=>{ if(isOffbook(s.id, x.personId)) done++; });
+  });
+  return { pairs, done, pct: pairs ? Math.round(done/pairs*100) : 0 };
+}
+
+/* ============================================================
+   MODAL SYSTEM
+   ============================================================ */
+let _modalSaveFn = null;
+function openModal(title, bodyHTML, onSave, saveLabel){
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = bodyHTML;
+  $('#modalSaveBtn').textContent = saveLabel || 'Save';
+  _modalSaveFn = onSave;
+  $('#overlay').classList.add('open');
+  const first = $('#modalBody').querySelector('input,select,textarea');
+  if(first) setTimeout(()=>first.focus(), 30);
+}
+function closeModal(){ $('#overlay').classList.remove('open'); _modalSaveFn = null; }
+function _modalSave(){ if(_modalSaveFn && _modalSaveFn() !== false){ closeModal(); } }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+/* Styled confirmation — replaces every browser confirm() */
+function confirmModal(title, message, onConfirm, saveLabel){
+  openModal(title, '<p style="line-height:1.55">'+message+'</p>', function(){ onConfirm(); }, saveLabel || 'Confirm');
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+const TABS = [
+  ['dashboard','Dashboard'],
+  ['company','Company'],
+  ['auditions','Auditions'],
+  ['casting','Casting'],
+  ['rehearsals','Rehearsals'],
+  ['thespian','Thespian Points'],
+  ['crew','Crew'],
+  ['bible','Production Bible'],
+  ['budget','Budget'],
+  ['playbill','Playbill'],
+  ['data','Data']
+];
+function setTab(t){ activeTab = t; render(); window.scrollTo(0,0); }
+
+function render(){
+  const sel = $('#prodSelect');
+  sel.innerHTML = state.productions.length
+    ? state.productions.map(p=>'<option value="'+p.id+'"'+(p.id===state.activeProductionId?' selected':'')+'>'+esc(p.title)+'</option>').join('')
+    : '<option value="">No productions yet</option>';
+
+  $('#tabBar').innerHTML = TABS.map(([id,label])=>
+    '<button class="tab'+(activeTab===id?' active':'')+'" onclick="setTab(\''+id+'\')">'+label+'</button>'
+  ).join('');
+
+  const app = $('#app');
+  if(!state.productions.length && activeTab!=='data' && activeTab!=='company'){
+    app.innerHTML = renderOnboarding();
+    return;
+  }
+  switch(activeTab){
+    case 'dashboard':  app.innerHTML = renderDashboard(); break;
+    case 'company':    app.innerHTML = renderCompany(); break;
+    case 'auditions':  app.innerHTML = renderAuditions(); break;
+    case 'casting':    app.innerHTML = renderCasting(); break;
+    case 'rehearsals': app.innerHTML = renderRehearsals(); break;
+    case 'thespian':   app.innerHTML = renderThespian(); break;
+    case 'crew':       app.innerHTML = renderCrew(); break;
+    case 'bible':      app.innerHTML = renderBible(); break;
+    case 'budget':     app.innerHTML = renderBudget(); break;
+    case 'playbill':   app.innerHTML = renderPlaybill(); break;
+    case 'data':       app.innerHTML = renderData(); break;
+  }
+  if(activeTab==='bible' && bibleFocus){
+    const el = document.getElementById('bibleQ');
+    if(el){ el.focus(); const L = el.value.length; try{ el.setSelectionRange(L,L); }catch(e){} }
+    bibleFocus = false;
+  }
+}
+
+function renderOnboarding(){
+  return '<div class="onboard">'
+    + '<h2>Places, everyone.</h2>'
+    + '<p>This suite runs your whole production from one file — auditions, casting, rehearsal calls with attendance, the budget, Thespian points, the production bible, and the playbill.</p>'
+    + '<p>Start by creating your show, or load the sample production to explore with real data.</p>'
+    + '<div class="btn-row" style="justify-content:center;margin-top:14px">'
+    + '<button class="btn gold" onclick="newProduction()">Create your show</button>'
+    + '<button class="btn ghost" onclick="loadSample()">Load sample show</button>'
+    + '</div></div>';
+}
+
+/* ============================================================
+   PRODUCTIONS
+   ============================================================ */
+function productionForm(p){
+  p = p || {};
+  return '<div class="fgrid">'
+    + '<div class="field"><label>Title</label><input id="f_title" value="'+esc(p.title)+'" placeholder="A Midsummer Night&#39;s Dream"></div>'
+    + '<div class="field"><label>Playwright</label><input id="f_playwright" value="'+esc(p.playwright)+'"></div>'
+    + '<div class="field"><label>Season</label><input id="f_season" value="'+esc(p.season)+'" placeholder="Fall 2026"></div>'
+    + '<div class="field"><label>Venue</label><input id="f_venue" value="'+esc(p.venue)+'" placeholder="MHHS Auditorium"></div>'
+    + '<div class="field"><label>First rehearsal</label><input id="f_rehearsalStart" type="date" value="'+esc(p.rehearsalStart)+'"></div>'
+    + '<div class="field"><label>Opening night</label><input id="f_opening" type="date" value="'+esc(p.opening)+'"></div>'
+    + '<div class="field"><label>Production budget ($, optional)</label><input id="f_budgetTotal" type="number" min="0" step="1" value="'+esc(p.budgetTotal==null?'':p.budgetTotal)+'"></div>'
+    + '<div class="field full"><label>Performance dates line (for playbill)</label><input id="f_datesLine" value="'+esc(p.datesLine)+'" placeholder="November 13–15, 2026 · 7:00 PM"></div>'
+    + '<div class="field full"><label>Notes</label><textarea id="f_notes">'+esc(p.notes)+'</textarea></div>'
+    + '</div>';
+}
+function readProductionForm(p){
+  p.title = val('f_title') || 'Untitled show';
+  p.playwright = val('f_playwright');
+  p.season = val('f_season');
+  p.venue = val('f_venue');
+  p.rehearsalStart = val('f_rehearsalStart');
+  p.opening = val('f_opening');
+  p.budgetTotal = val('f_budgetTotal') === '' ? '' : num('f_budgetTotal');
+  p.datesLine = val('f_datesLine');
+  p.notes = val('f_notes');
+}
+function newProduction(){
+  openModal('New production', productionForm(), function(){
+    const p = { id: uid(), directorsNote:'', acknowledgments:'', directorName:'', budgetTotal:'' };
+    readProductionForm(p);
+    mutate(()=>{ state.productions.push(p); state.activeProductionId = p.id; });
+    toast('Production created: ' + p.title);
+  }, 'Create show');
+}
+function editProduction(){
+  const p = curProd(); if(!p) return;
+  openModal('Edit production', productionForm(p), function(){
+    mutate(()=> readProductionForm(p));
+    toast('Production updated');
+  });
+}
+function switchProduction(id){
+  if(!id) return;
+  mutate(()=>{ state.activeProductionId = id; });
+}
+function delProduction(){
+  const p = curProd(); if(!p) return;
+  confirmModal('Delete production',
+    'Delete <b>&ldquo;'+esc(p.title)+'&rdquo;</b> and everything in it — roles, scenes, castings, calls, auditions, budget, crew, and bible? Thespian ledger entries for this show are kept in student histories.',
+    function(){
+      mutate(()=>{
+        const pid = p.id;
+        state.productions = state.productions.filter(x=>x.id!==pid);
+        state.roles = state.roles.filter(x=>x.productionId!==pid);
+        state.scenes = state.scenes.filter(x=>x.productionId!==pid);
+        state.castings = state.castings.filter(x=>x.productionId!==pid);
+        state.crew = state.crew.filter(x=>x.productionId!==pid);
+        state.calls = state.calls.filter(x=>x.productionId!==pid);
+        state.bible = state.bible.filter(x=>x.productionId!==pid);
+        state.auditions = state.auditions.filter(x=>x.productionId!==pid);
+        state.budget = state.budget.filter(x=>x.productionId!==pid);
+        state.offbook = state.offbook.filter(x=>x.productionId!==pid);
+        state.activeProductionId = state.productions.length ? state.productions[0].id : null;
+      }, 'delete show');
+      toast('Production deleted');
+    }, 'Delete');
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard(){
+  const p = curProd(); if(!p) return renderOnboarding();
+  const cast = new Set(castingsFor(p.id).map(c=>c.personId)).size;
+  const crewN = new Set(crewFor(p.id).map(c=>c.personId)).size;
+  const upcoming = callsFor(p.id).filter(c=>c.date >= todayISO()).slice(0,3);
+  const close = state.people
+    .map(pe=>({pe, pts: pointsFor(pe.id)}))
+    .filter(x=>{ const nr = nextRank(x.pts); return nr && nr.pts===state.settings.ranks[0].pts && x.pts >= state.settings.ranks[0].pts*0.6; })
+    .sort((a,b)=>b.pts-a.pts).slice(0,5);
+  const openItems = state.bible.filter(b=>b.productionId===p.id && b.status && !['Done','Pulled','Built','Bought','Teched'].includes(b.status)).length;
+
+  let html = '<div class="page-title"><h2>'+esc(p.title)+'</h2>'
+    + '<span class="hint">'+esc(p.season||'')+(p.opening?' · Opens '+fmtDate(p.opening):'')+(p.venue?' · '+esc(p.venue):'')+'</span>'
+    + '<span style="flex:1"></span>'
+    + '<button class="btn ghost sm" onclick="editProduction()">Edit show</button></div>';
+
+  html += '<div class="grid cols-3">'
+    + statCard(rolesFor(p.id).length,'Roles','casting')
+    + statCard(cast,'Students cast','casting')
+    + statCard(scenesFor(p.id).length,'Scenes','casting')
+    + statCard(callsFor(p.id).length,'Rehearsal calls','rehearsals')
+    + statCard(crewN,'Crew assigned','crew')
+    + statCard(openItems,'Open bible items','bible')
+    + '</div><div class="sp16"></div>';
+
+  /* v2 feature row: countdown · budget · off-book */
+  const items = budgetFor(p.id);
+  const spent = items.reduce((s,b)=>s+(parseFloat(b.actual)||0),0);
+  const est = items.reduce((s,b)=>s+(parseFloat(b.estimated)||0),0);
+  const total = parseFloat(p.budgetTotal);
+  const hasTotal = !isNaN(total) && total > 0;
+  const ob = obStats(p.id);
+
+  let cdInner;
+  if(p.opening){
+    const dd = dayDiff(todayISO(), p.opening);
+    if(dd > 0) cdInner = '<span class="n">'+dd+'</span><span class="l">days to opening</span>';
+    else if(dd === 0) cdInner = '<span class="n" style="color:var(--gold-deep)">Tonight</span><span class="l">opening night</span>';
+    else cdInner = '<span class="n">'+Math.abs(dd)+'</span><span class="l">days since opening</span>';
+  } else {
+    cdInner = '<span class="n">—</span><span class="l">set an opening date</span>';
+  }
+
+  html += '<div class="grid cols-3">';
+  html += '<div class="card" style="cursor:pointer" onclick="editProduction()"><div class="stat">'+cdInner+'</div></div>';
+
+  html += '<div class="card" style="cursor:pointer" onclick="setTab(\'budget\')"><div class="card-body">'
+    + '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin-bottom:6px">Budget</div>';
+  if(hasTotal){
+    const pct = Math.min(100, spent/total*100);
+    html += '<div class="bar'+(spent>total?' over':'')+'"><span style="width:'+pct+'%"></span></div>'
+      + '<div class="muted" style="margin-top:6px">'+money(spent)+' spent of '+money(total)
+      + (spent>total?' <span class="chip bad">over</span>':'')+'</div>';
+  } else if(items.length){
+    html += '<div class="muted">'+money(spent)+' spent · '+money(est)+' estimated</div>'
+      + '<div class="muted" style="margin-top:4px">Set a total in Edit show for the progress bar.</div>';
+  } else {
+    html += '<div class="muted">No line items yet — track every dollar in the Budget tab.</div>';
+  }
+  html += '</div></div>';
+
+  html += '<div class="card" style="cursor:pointer" onclick="rehView=\'offbook\';setTab(\'rehearsals\')"><div class="card-body">'
+    + '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin-bottom:6px">Off book</div>';
+  if(ob.pairs){
+    html += '<div class="bar'+(ob.pct===100?' max':'')+'"><span style="width:'+ob.pct+'%"></span></div>'
+      + '<div class="muted" style="margin-top:6px">'+ob.done+' of '+ob.pairs+' scene assignments memorized ('+ob.pct+'%)</div>';
+  } else {
+    html += '<div class="muted">Cast the scenes, then track memorization here.</div>';
+  }
+  html += '</div></div>';
+  html += '</div><div class="sp16"></div>';
+
+  html += '<div class="grid cols-2">';
+
+  html += '<div class="card"><div class="card-head"><h3>Next rehearsals</h3><span class="spacer"></span>'
+    + '<button class="btn sm gold" onclick="addCall()">+ Call</button></div><div class="card-body tight">';
+  if(!upcoming.length){
+    html += '<div class="card-body"><div class="muted">No upcoming calls scheduled. '
+      + '<a href="#" onclick="setTab(\'rehearsals\');return false">Plan the week →</a></div></div>';
+  } else {
+    html += '<table class="tbl"><tbody>' + upcoming.map(c=>{
+      const called = calledFor(c.sceneIds).length;
+      const con = callConflicts(c);
+      return '<tr onclick="setTab(\'rehearsals\')" style="cursor:pointer"><td><b>'+fmtDate(c.date)+'</b><div class="muted">'+fmtTime(c.start)+'–'+fmtTime(c.end)+'</div></td>'
+        + '<td>'+c.sceneIds.map(sceneLabel).join(', ')+'<div class="muted">'+called+' called</div></td>'
+        + '<td class="right">'+(con.hard.length?'<span class="chip bad">'+con.hard.length+' conflict'+(con.hard.length>1?'s':'')+'</span>':'<span class="chip ok">clear</span>')+'</td></tr>';
+    }).join('') + '</tbody></table>';
+  }
+  html += '</div></div>';
+
+  html += '<div class="card"><div class="card-head"><h3>Approaching induction</h3><span class="spacer"></span>'
+    + '<button class="btn sm ghost" onclick="setTab(\'thespian\')">Ledger →</button></div><div class="card-body tight">';
+  if(!close.length){
+    html += '<div class="card-body"><div class="muted">No students within reach of induction yet. Log hours in the Thespian tab as they work.</div></div>';
+  } else {
+    const ind = state.settings.ranks[0];
+    html += '<table class="tbl"><tbody>' + close.map(x=>
+      '<tr><td><b>'+esc(x.pe.name)+'</b></td><td style="width:45%"><div class="bar"><span style="width:'+Math.min(100, x.pts/ind.pts*100)+'%"></span></div></td>'
+      + '<td class="num">'+x.pts.toFixed(1)+' / '+ind.pts+'</td></tr>'
+    ).join('') + '</tbody></table>';
+  }
+  html += '</div></div>';
+
+  /* v2: attendance flags */
+  const absMap = {};
+  callsFor(p.id).forEach(c=>{
+    const a = c.attendance || {};
+    Object.keys(a).forEach(k=>{ if(a[k]==='A') absMap[k] = (absMap[k]||0)+1; });
+  });
+  const flagged = Object.entries(absMap).filter(([k,n])=>n>=2).sort((a,b)=>b[1]-a[1]);
+  html += '<div class="card"><div class="card-head"><h3>Attendance flags</h3><span class="spacer"></span>'
+    + '<span class="hint">2+ rehearsal absences</span></div><div class="card-body">';
+  if(!flagged.length){
+    html += '<div class="muted">No attendance concerns. Take attendance on each call card and repeat absences surface here.</div>';
+  } else {
+    html += flagged.map(([pid,n])=>'<div style="margin:3px 0"><b>'+esc(personName(pid))+'</b> <span class="chip bad">'+n+' absences</span></div>').join('');
+  }
+  html += '</div></div>';
+
+  html += '</div>';
+  return html;
+}
+function statCard(n,label,tab){
+  return '<div class="card" style="cursor:pointer" onclick="setTab(\''+tab+'\')"><div class="stat"><span class="n">'+n+'</span><span class="l">'+label+'</span></div></div>';
+}
+
+/* ============================================================
+   COMPANY — people directory (cross-production)
+   ============================================================ */
+function renderCompany(){
+  let html = '<div class="page-title"><h2>Company directory</h2>'
+    + '<span class="hint">Every student, across every show. Their history follows them.</span>'
+    + '<span style="flex:1"></span>'
+    + '<button class="btn gold" onclick="addPerson()">+ Add student</button>'
+    + '<button class="btn ghost" onclick="bulkAddPeople()">Paste a list</button></div>';
+
+  if(!state.people.length){
+    return html + '<div class="empty"><div class="big">An empty stage.</div>'
+      + 'Add your students here first — casting, calls, crew, and points all draw from this list. Paste a whole roster at once, or add them one at a time.'
+      + '<br><button class="btn gold" onclick="bulkAddPeople()">Paste a roster</button></div>';
+  }
+
+  const rows = state.people.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(pe=>{
+    const pts = pointsFor(pe.id);
+    const rank = rankFor(pts);
+    return '<tr>'
+      + '<td><b>'+esc(pe.name)+'</b>'+(pe.notes?'<div class="muted">'+esc(pe.notes)+'</div>':'')+'</td>'
+      + '<td>'+(pe.grade?esc(pe.grade)+'th':'—')+'</td>'
+      + '<td>'+(pe.contact?esc(pe.contact):'<span class="muted">—</span>')+'</td>'
+      + '<td>'+(pe.conflicts?'<span class="chip warn" title="'+esc(pe.conflicts)+'">'+esc(pe.conflicts)+'</span>':'<span class="muted">none on file</span>')+'</td>'
+      + '<td class="num">'+pts.toFixed(1)+(rank?' <span class="chip rank">'+esc(rank.name)+'</span>':'')+'</td>'
+      + '<td class="actions"><button class="btn xs ghost" onclick="editPerson(\''+pe.id+'\')">Edit</button> '
+      + '<button class="btn xs danger" onclick="delPerson(\''+pe.id+'\')">Remove</button></td></tr>';
+  }).join('');
+
+  html += '<div class="card"><div class="card-body tight"><table class="tbl">'
+    + '<thead><tr><th>Name</th><th>Grade</th><th>Contact</th><th>Recurring conflicts</th><th class="right">Thespian pts</th><th></th></tr></thead>'
+    + '<tbody>'+rows+'</tbody></table></div></div>';
+  return html;
+}
+function personForm(pe){
+  pe = pe || {};
+  const grades = ['','9','10','11','12'].map(g=>'<option value="'+g+'"'+(String(pe.grade||'')===g?' selected':'')+'>'+(g?g+'th grade':'—')+'</option>').join('');
+  return '<div class="fgrid">'
+    + '<div class="field"><label>Name</label><input id="f_name" value="'+esc(pe.name)+'"></div>'
+    + '<div class="field"><label>Grade</label><select id="f_grade">'+grades+'</select></div>'
+    + '<div class="field full"><label>Contact (optional)</label><input id="f_contact" value="'+esc(pe.contact)+'" placeholder="email or guardian phone"></div>'
+    + '<div class="field full"><label>Recurring conflicts</label><input id="f_conflicts" value="'+esc(pe.conflicts)+'" placeholder="Soccer M/W until 5:30 · works Sat"></div>'
+    + '<div class="field full"><label>Notes</label><textarea id="f_pnotes">'+esc(pe.notes)+'</textarea></div>'
+    + '</div>';
+}
+function readPersonForm(pe){
+  pe.name = val('f_name'); pe.grade = val('f_grade'); pe.contact = val('f_contact');
+  pe.conflicts = val('f_conflicts'); pe.notes = val('f_pnotes');
+}
+function addPerson(){
+  openModal('Add student', personForm(), function(){
+    if(!val('f_name')){ toast('A name is required'); return false; }
+    const pe = {id:uid()}; readPersonForm(pe);
+    mutate(()=> state.people.push(pe));
+    toast(pe.name + ' added to the company');
+  }, 'Add student');
+}
+function editPerson(id){
+  const pe = person(id); if(!pe) return;
+  openModal('Edit student', personForm(pe), function(){
+    if(!val('f_name')){ toast('A name is required'); return false; }
+    mutate(()=> readPersonForm(pe));
+    toast('Saved');
+  });
+}
+function delPerson(id){
+  const pe = person(id); if(!pe) return;
+  confirmModal('Remove student',
+    'Remove <b>'+esc(pe.name)+'</b> from the directory? This also clears their castings, crew assignments, auditions, off-book marks, and Thespian ledger entries.',
+    function(){
+      mutate(()=>{
+        state.people = state.people.filter(x=>x.id!==id);
+        state.castings = state.castings.filter(x=>x.personId!==id);
+        state.crew = state.crew.filter(x=>x.personId!==id);
+        state.thespian = state.thespian.filter(x=>x.personId!==id);
+        state.auditions = state.auditions.filter(x=>x.personId!==id);
+        state.offbook = state.offbook.filter(x=>x.personId!==id);
+      }, 'remove student');
+      toast('Removed');
+    }, 'Remove');
+}
+function bulkAddPeople(){
+  openModal('Paste a roster',
+    '<div class="field full"><label>One per line — Name, grade, recurring conflicts (grade &amp; conflicts optional)</label>'
+    + '<textarea id="f_bulk" rows="10" placeholder="Jordan Lee, 11, Soccer M/W until 5:30&#10;Sam Whitfield, 10&#10;Avery Brooks"></textarea></div>',
+    function(){
+      let added = 0;
+      snapUndo('roster paste');
+      val('f_bulk').split(/\n+/).forEach(line=>{
+        const bits = line.split(',').map(x=>x.trim());
+        if(!bits[0]) return;
+        let grade = (bits[1]||'').replace(/[^0-9]/g,'');
+        if(!['9','10','11','12'].includes(grade)) grade = '';
+        const conflicts = bits.slice(2).join(', ');
+        state.people.push({id:uid(), name:bits[0], grade, contact:'', conflicts, notes:''});
+        added++;
+      });
+      if(!added){ UNDO.stack.pop(); toast('Nothing to add'); return false; }
+      save(); render();
+      toast(added + ' added to the company');
+    }, 'Add all');
+}
+
+/* ============================================================
+   AUDITIONS — sign-in, ratings, callbacks, cast-from-table
+   ============================================================ */
+function renderAuditions(){
+  const p = curProd(); if(!p) return renderOnboarding();
+  let list = auditionsFor(p.id);
+  if(audFilter==='cb') list = list.filter(a=>a.callback);
+
+  let html = '<div class="page-title"><h2>Auditions</h2>'
+    + '<span class="hint">Sign them in, rate them, flag callbacks — then cast straight from the table.</span>'
+    + '<span style="flex:1"></span>'
+    + '<div class="seg"><button class="'+(audFilter==='all'?'on':'')+'" onclick="audFilter=\'all\';render()">All</button>'
+    + '<button class="'+(audFilter==='cb'?'on':'')+'" onclick="audFilter=\'cb\';render()">Callbacks</button></div>'
+    + '<button class="btn gold" onclick="addAudition()">+ Audition</button></div>';
+
+  if(!list.length){
+    return html + '<div class="empty"><div class="big">'+(audFilter==='cb'?'No callbacks flagged yet.':'The sign-in table is empty.')+'</div>'
+      + (audFilter==='cb'
+        ? 'Flag callbacks from the full list — the ★ column helps you decide who comes back.'
+        : 'Add each auditionee as they read. New names are added to the company automatically.')
+      + '<br><button class="btn gold" onclick="addAudition()">Add an audition</button></div>';
+  }
+
+  html += '<div class="card"><div class="card-body tight"><table class="tbl">'
+    + '<thead><tr><th>Name</th><th>Reading for</th><th>Rating</th><th>Callback</th><th>Notes</th><th></th></tr></thead><tbody>';
+  list.forEach(a=>{
+    const r = Math.max(0, Math.min(5, parseInt(a.rating)||0));
+    const stars = r ? '<span class="stars">'+'★'.repeat(r)+'<span class="off">'+'★'.repeat(5-r)+'</span></span>' : '<span class="muted">—</span>';
+    html += '<tr>'
+      + '<td><b>'+esc(personName(a.personId))+'</b></td>'
+      + '<td>'+(a.roles?esc(a.roles):'<span class="muted">—</span>')+'</td>'
+      + '<td>'+stars+'</td>'
+      + '<td><button class="chip chipbtn '+(a.callback?'us':'neutral')+'" onclick="toggleCallback(\''+a.id+'\')">'+(a.callback?'★ callback':'flag')+'</button></td>'
+      + '<td class="muted">'+(a.notes?esc(a.notes):'—')+'</td>'
+      + '<td class="actions">'
+      + '<button class="btn xs" onclick="castFromAudition(\''+a.id+'\')">Cast…</button> '
+      + '<button class="btn xs ghost" onclick="editAudition(\''+a.id+'\')">Edit</button> '
+      + '<button class="btn xs danger" onclick="delAudition(\''+a.id+'\')">✕</button></td></tr>';
+  });
+  html += '</tbody></table></div></div>';
+  return html;
+}
+function auditionForm(a){
+  a = a || {};
+  const dl = '<datalist id="peopleDL">'+state.people.map(pe=>'<option value="'+esc(pe.name)+'">').join('')+'</datalist>';
+  const ratings = ['','1','2','3','4','5'].map(r=>'<option value="'+r+'"'+(String(a.rating||'')===r?' selected':'')+'>'+(r?'★'.repeat(parseInt(r)):'—')+'</option>').join('');
+  return '<div class="fgrid">'
+    + '<div class="field full"><label>Name (existing names autocomplete; new names join the company)</label>'
+    + '<input id="f_aname" list="peopleDL" value="'+esc(a.personId?personName(a.personId):'')+'">'+dl+'</div>'
+    + '<div class="field"><label>Reading for</label><input id="f_aroles" value="'+esc(a.roles)+'" placeholder="Puck, Oberon"></div>'
+    + '<div class="field"><label>Rating</label><select id="f_arating">'+ratings+'</select></div>'
+    + '<div class="field full"><label>Notes</label><textarea id="f_anotes">'+esc(a.notes)+'</textarea></div>'
+    + '<div class="field full" style="flex-direction:row;align-items:center;gap:8px">'
+    + '<input type="checkbox" id="f_acb" style="width:auto"'+(a.callback?' checked':'')+'> <label for="f_acb" style="text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:500;color:var(--ink)">Flag for callbacks</label></div>'
+    + '</div>';
+}
+function resolveAuditionPerson(nm){
+  let pe = state.people.find(p=>p.name.toLowerCase()===nm.toLowerCase());
+  if(!pe){
+    pe = {id:uid(), name:nm, grade:'', contact:'', conflicts:'', notes:''};
+    state.people.push(pe);
+    toast(nm + ' added to the company');
+  }
+  return pe;
+}
+function addAudition(){
+  const p = curProd(); if(!p) return;
+  openModal('Add audition', auditionForm(), function(){
+    const nm = val('f_aname');
+    if(!nm){ toast('A name is required'); return false; }
+    let who = nm;
+    mutate(()=>{
+      const pe = resolveAuditionPerson(nm); who = pe.name;
+      state.auditions.push({
+        id:uid(), productionId:p.id, personId:pe.id,
+        roles:val('f_aroles'), rating:val('f_arating'),
+        callback:document.getElementById('f_acb').checked, notes:val('f_anotes')
+      });
+    }, 'add audition');
+    toast('Audition logged: ' + who);
+  }, 'Add audition');
+}
+function editAudition(id){
+  const a = state.auditions.find(x=>x.id===id); if(!a) return;
+  openModal('Edit audition', auditionForm(a), function(){
+    const nm = val('f_aname');
+    if(!nm){ toast('A name is required'); return false; }
+    mutate(()=>{
+      const pe = resolveAuditionPerson(nm);
+      a.personId = pe.id; a.roles = val('f_aroles'); a.rating = val('f_arating');
+      a.callback = document.getElementById('f_acb').checked; a.notes = val('f_anotes');
+    }, 'edit audition');
+    toast('Audition updated');
+  });
+}
+function delAudition(id){
+  confirmModal('Delete audition','Delete this audition record? The student stays in the company.',
+    function(){ mutate(()=> state.auditions = state.auditions.filter(x=>x.id!==id), 'delete audition'); toast('Deleted'); }, 'Delete');
+}
+function toggleCallback(id){
+  const a = state.auditions.find(x=>x.id===id); if(!a) return;
+  mutate(()=> a.callback = !a.callback);
+}
+function castFromAudition(id){
+  const a = state.auditions.find(x=>x.id===id); if(!a) return;
+  const p = curProd(); if(!p) return;
+  const roles = rolesFor(p.id);
+  if(!roles.length){ toast('Add roles on the cast board first'); return; }
+  const roleOpts = roles.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('');
+  openModal('Cast '+personName(a.personId),
+    '<div class="fgrid">'
+    + '<div class="field"><label>Role</label><select id="f_croleId">'+roleOpts+'</select></div>'
+    + '<div class="field"><label>As</label><select id="f_cstatus"><option value="cast">Cast</option><option value="us">Understudy</option></select></div>'
+    + '</div>',
+    function(){
+      setCasting(val('f_croleId'), val('f_cstatus'), a.personId);
+    }, 'Cast');
+}
+
+/* ============================================================
+   CASTING — roles, scene breakdown, cast board
+   ============================================================ */
+function renderCasting(){
+  const p = curProd(); if(!p) return renderOnboarding();
+  const roles = rolesFor(p.id);
+  const scenes = scenesFor(p.id);
+  const peopleOpts = pid =>
+    '<option value="">— open —</option>' + state.people.slice().sort((a,b)=>a.name.localeCompare(b.name))
+      .map(pe=>'<option value="'+pe.id+'"'+(pe.id===pid?' selected':'')+'>'+esc(pe.name)+'</option>').join('');
+
+  let html = '<div class="page-title"><h2>Casting</h2>'
+    + '<span class="hint">Roles in playbill order. The cast board feeds every other module.</span></div>';
+
+  html += '<div class="grid cols-2">';
+
+  html += '<div class="card"><div class="card-head"><h3>Cast board</h3><span class="spacer"></span>'
+    + '<button class="btn sm gold" onclick="addRole()">+ Role</button></div><div class="card-body tight">';
+  if(!roles.length){
+    html += '<div class="card-body"><div class="muted">No roles yet. Add the characters of '+esc(p.title)+' to begin casting.</div></div>';
+  } else {
+    roles.forEach((r,i)=>{
+      const c = castingForRole(r.id,'cast');
+      const u = castingForRole(r.id,'us');
+      html += '<div class="rolerow">'
+        + '<div class="rolerow-top"><b>'+esc(r.name)+'</b>'
+        + '<span class="muted">'+scenes.filter(s=>s.roleIds.includes(r.id)).length+' sc</span>'
+        + '<span class="push">'
+        + '<button class="btn xs ghost" title="Move up" '+(i===0?'disabled':'')+' onclick="moveRole(\''+r.id+'\',-1)">↑</button>'
+        + '<button class="btn xs ghost" title="Move down" '+(i===roles.length-1?'disabled':'')+' onclick="moveRole(\''+r.id+'\',1)">↓</button>'
+        + '<button class="btn xs ghost" onclick="renameRole(\''+r.id+'\')">Rename</button>'
+        + '<button class="btn xs danger" title="Delete role" onclick="delRole(\''+r.id+'\')">Delete</button>'
+        + '</span></div>'
+        + '<div class="rolerow-sel">'
+        + '<label>Cast<select class="inline-select" onchange="setCasting(\''+r.id+'\',\'cast\',this.value)">'+peopleOpts(c?c.personId:'')+'</select></label>'
+        + '<label>Understudy<select class="inline-select" onchange="setCasting(\''+r.id+'\',\'us\',this.value)">'+peopleOpts(u?u.personId:'')+'</select></label>'
+        + '</div></div>';
+    });
+  }
+  html += '</div></div>';
+
+  html += '<div class="card"><div class="card-head"><h3>Scene breakdown</h3><span class="spacer"></span>'
+    + '<button class="btn sm gold" onclick="addScene()">+ Scene</button></div><div class="card-body tight">';
+  if(!scenes.length){
+    html += '<div class="card-body"><div class="muted">No scenes yet. The breakdown — which characters appear in which scenes — is what powers rehearsal calls.</div></div>';
+  } else {
+    html += '<table class="tbl"><thead><tr><th>Scene</th><th>Who appears</th><th></th></tr></thead><tbody>';
+    scenes.forEach(s=>{
+      const names = s.roleIds.map(rid=>{ const r=role(rid); return r?esc(r.name):null; }).filter(Boolean);
+      html += '<tr><td style="white-space:nowrap"><b>'+sceneLabel(s.id)+'</b>'+(s.title?'<div class="muted">'+esc(s.title)+'</div>':'')+'</td>'
+        + '<td>'+(names.length?names.join(', '):'<span class="muted">no one assigned</span>')+'</td>'
+        + '<td class="actions"><button class="btn xs ghost" onclick="editScene(\''+s.id+'\')">Edit</button> '
+        + '<button class="btn xs danger" onclick="delScene(\''+s.id+'\')">✕</button></td></tr>';
+    });
+    html += '</tbody></table>';
+  }
+  html += '</div></div>';
+
+  html += '</div>';
+  return html;
+}
+function addRole(){
+  const p = curProd(); if(!p) return;
+  openModal('Add role', '<div class="field"><label>Character name</label><input id="f_rname" placeholder="Puck"></div>', function(){
+    const n = val('f_rname'); if(!n){ toast('Name the character'); return false; }
+    mutate(()=> state.roles.push({id:uid(), productionId:p.id, name:n}));
+    toast('Role added: '+n);
+  }, 'Add role');
+}
+function renameRole(id){
+  const r = role(id); if(!r) return;
+  openModal('Rename role', '<div class="field"><label>Character name</label><input id="f_rname" value="'+esc(r.name)+'"></div>', function(){
+    const n = val('f_rname'); if(!n){ toast('Name the character'); return false; }
+    mutate(()=> r.name = n);
+  });
+}
+function moveRole(id, dir){
+  const p = curProd(); if(!p) return;
+  const all = state.roles;
+  const mine = all.filter(r=>r.productionId===p.id);
+  const idx = mine.findIndex(r=>r.id===id);
+  const swap = mine[idx+dir]; if(!swap) return;
+  const a = all.indexOf(mine[idx]), b = all.indexOf(swap);
+  mutate(()=>{ [all[a], all[b]] = [all[b], all[a]]; });
+}
+function delRole(id){
+  const r = role(id); if(!r) return;
+  confirmModal('Delete role','Delete the role <b>&ldquo;'+esc(r.name)+'&rdquo;</b>? Its castings and scene appearances are removed too.',
+    function(){
+      mutate(()=>{
+        state.roles = state.roles.filter(x=>x.id!==id);
+        state.castings = state.castings.filter(x=>x.roleId!==id);
+        state.scenes.forEach(s=>{ s.roleIds = s.roleIds.filter(x=>x!==id); });
+      }, 'delete role');
+      toast('Role deleted');
+    }, 'Delete');
+}
+function setCasting(roleId, status, personId){
+  const r = role(roleId); if(!r) return;
+  mutate(()=>{
+    state.castings = state.castings.filter(c=>!(c.roleId===roleId && c.status===status));
+    if(personId){
+      state.castings.push({id:uid(), productionId:r.productionId, roleId, personId, status});
+    }
+  }, 'casting change');
+  if(personId) toast(personName(personId)+' → '+r.name+(status==='us'?' (u/s)':''));
+}
+function sceneForm(s){
+  s = s || {roleIds:[]};
+  const p = curProd();
+  const roleChecks = rolesFor(p.id).map(r=>
+    '<label><input type="checkbox" name="sceneRoles" value="'+r.id+'"'+(s.roleIds.includes(r.id)?' checked':'')+'> '+esc(r.name)+'</label>'
+  ).join('') || '<span class="muted">Add roles on the cast board first.</span>';
+  return '<div class="fgrid">'
+    + '<div class="field"><label>Act</label><input id="f_act" type="number" min="1" value="'+(s.act||1)+'"></div>'
+    + '<div class="field"><label>Scene #</label><input id="f_num" type="number" min="1" value="'+(s.number||1)+'"></div>'
+    + '<div class="field full"><label>Title / setting (optional)</label><input id="f_stitle" value="'+esc(s.title)+'" placeholder="The forest — night"></div>'
+    + '<div class="field full"><label>Who appears</label><div class="checks">'+roleChecks+'</div></div>'
+    + '</div>';
+}
+function addScene(){
+  const p = curProd(); if(!p) return;
+  openModal('Add scene', sceneForm(), function(){
+    mutate(()=> state.scenes.push({
+      id:uid(), productionId:p.id, act:num('f_act')||1, number:num('f_num')||1,
+      title:val('f_stitle'), roleIds:checkedVals('sceneRoles')
+    }));
+    toast('Scene added');
+  }, 'Add scene');
+}
+function editScene(id){
+  const s = scene(id); if(!s) return;
+  openModal('Edit scene '+sceneLabel(id), sceneForm(s), function(){
+    mutate(()=>{
+      s.act = num('f_act')||1; s.number = num('f_num')||1;
+      s.title = val('f_stitle'); s.roleIds = checkedVals('sceneRoles');
+    });
+    toast('Scene saved');
+  });
+}
+function delScene(id){
+  confirmModal('Delete scene','Delete this scene? Any rehearsal calls referencing it will drop it, and its off-book marks are cleared.',
+    function(){
+      mutate(()=>{
+        state.scenes = state.scenes.filter(x=>x.id!==id);
+        state.calls.forEach(c=>{ c.sceneIds = c.sceneIds.filter(x=>x!==id); });
+        state.offbook = state.offbook.filter(o=>o.sceneId!==id);
+      }, 'delete scene');
+      toast('Scene deleted');
+    }, 'Delete');
+}
+
+/* ============================================================
+   REHEARSALS — calls (list · week · off book), attendance, reports
+   ============================================================ */
+function renderRehearsals(){
+  const p = curProd(); if(!p) return renderOnboarding();
+
+  let html = '<div class="page-title"><h2>Rehearsals</h2>'
+    + '<span class="hint">Pick the scenes; the suite works out who&#39;s called and flags the collisions.</span>'
+    + '<span style="flex:1"></span>'
+    + '<div class="seg">'
+    + '<button class="'+(rehView==='list'?'on':'')+'" onclick="rehView=\'list\';render()">Calls</button>'
+    + '<button class="'+(rehView==='week'?'on':'')+'" onclick="rehView=\'week\';render()">Week</button>'
+    + '<button class="'+(rehView==='offbook'?'on':'')+'" onclick="rehView=\'offbook\';render()">Off book</button>'
+    + '</div>'
+    + '<button class="btn gold" onclick="addCall()">+ Schedule a call</button></div>';
+
+  if(!scenesFor(p.id).length){
+    return html + '<div class="empty"><div class="big">No scene breakdown yet.</div>'
+      + 'Rehearsal calls are derived from scenes. Build the breakdown first, then scheduling takes seconds.'
+      + '<br><button class="btn gold" onclick="setTab(\'casting\')">Go to Casting</button></div>';
+  }
+
+  if(rehView==='week') return html + renderWeek(p);
+  if(rehView==='offbook') return html + renderOffbook(p);
+
+  const calls = callsFor(p.id);
+  if(!calls.length){
+    return html + '<div class="empty"><div class="big">The week is wide open.</div>'
+      + 'Schedule your first call — pick a date, a time, and the scenes you&#39;re working.'
+      + '<br><button class="btn gold" onclick="addCall()">Schedule a call</button></div>';
+  }
+
+  html += calls.map(c=>{
+    const called = calledFor(c.sceneIds);
+    const con = callConflicts(c);
+    const past = c.date < todayISO();
+    let body = '<div class="card'+(past?'" style="opacity:.62':'')+'"><div class="card-head">'
+      + '<h3>'+fmtDate(c.date)+' &nbsp;·&nbsp; '+fmtTime(c.start)+'–'+fmtTime(c.end)+'</h3>'
+      + (con.hard.length?'<span class="chip bad">'+con.hard.length+' double-call'+(con.hard.length>1?'s':'')+'</span>':'<span class="chip ok">no double-calls</span>')
+      + '<span class="spacer"></span>'
+      + '<button class="btn sm gold" onclick="attendanceModal(\''+c.id+'\')">Attendance</button> '
+      + '<button class="btn sm ghost" onclick="reportModal(\''+c.id+'\')">Report</button> '
+      + '<button class="btn sm" onclick="printCall(\''+c.id+'\')">Print call sheet</button> '
+      + '<button class="btn sm ghost" onclick="editCall(\''+c.id+'\')">Edit</button> '
+      + '<button class="btn sm danger" onclick="delCall(\''+c.id+'\')">✕</button>'
+      + '</div><div class="card-body">';
+
+    body += '<div><b>Working:</b> ' + c.sceneIds.map(sid=>{
+        const s = scene(sid); return s ? '<span class="chip neutral">'+sceneLabel(sid)+(s.title?' · '+esc(s.title):'')+'</span>' : '';
+      }).join(' ') + '</div><div class="sp8"></div>';
+
+    body += '<div><b>Called ('+called.length+'):</b> ' + (called.length
+      ? called.map(x=>esc(personName(x.personId)) + (x.us.length&&!x.roles.length?' <span class="chip us">u/s</span>':'')).join(', ')
+      : '<span class="muted">no one — cast these scenes first</span>') + '</div>';
+
+    body += attSummaryChips(c);
+
+    if(c.notes) body += '<div class="sp8"></div><div class="muted">Notes: '+esc(c.notes)+'</div>';
+    if(c.report) body += '<div class="sp8"></div><div class="warnbox infobox"><b>Rehearsal report:</b> '+esc(c.report)+'</div>';
+
+    if(con.hard.length){
+      body += '<div class="sp8"></div><div class="warnbox badbox"><b>Double-called:</b><ul>'
+        + con.hard.map(w=>'<li>'+esc(w)+'</li>').join('') + '</ul></div>';
+    }
+    if(con.soft.length){
+      body += '<div class="sp8"></div><div class="warnbox"><b>Conflicts on file for called students:</b><ul>'
+        + con.soft.map(w=>'<li>'+esc(w)+'</li>').join('') + '</ul></div>';
+    }
+    body += '</div></div><div class="sp16"></div>';
+    return body;
+  }).join('');
+
+  return html;
+}
+
+/* ---- week view ---- */
+const WK_DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function wkLabel(iso){ const d = pd(iso); return (d.getMonth()+1)+'/'+d.getDate(); }
+function renderWeek(p){
+  const ws = weekStartISO(weekCursor);
+  const days = [0,1,2,3,4,5,6].map(i=>addDaysISO(ws,i));
+  let html = '<div class="wknav">'
+    + '<button class="btn sm ghost" onclick="shiftWeek(-1)">‹ Prev</button>'
+    + '<button class="btn sm ghost" onclick="thisWeek()">This week</button>'
+    + '<button class="btn sm ghost" onclick="shiftWeek(1)">Next ›</button>'
+    + '<span class="muted">'+fmtDate(ws)+' – '+fmtDate(days[6])+'</span></div>';
+  html += '<div class="wkgrid">';
+  days.forEach((d,i)=>{
+    const dayCalls = callsFor(p.id).filter(c=>c.date===d);
+    html += '<div class="wkday'+(d===todayISO()?' today':'')+'"><h5>'+WK_DOW[i]+' '+wkLabel(d)+'</h5>';
+    if(!dayCalls.length){
+      html += '<div class="muted" style="font-size:11px">—</div>';
+    } else {
+      dayCalls.forEach(c=>{
+        const con = callConflicts(c);
+        html += '<div class="wkcall" onclick="editCall(\''+c.id+'\')"><b>'+fmtTime(c.start)+'–'+fmtTime(c.end)+'</b>'
+          + c.sceneIds.map(sceneLabel).join(', ')
+          + (con.hard.length?' <span class="con">●</span>':'')+'</div>';
+      });
+    }
+    html += '</div>';
+  });
+  html += '</div><p class="muted" style="margin-top:10px">Tap any call to edit it. A red dot means someone is double-called.</p>';
+  return html;
+}
+function shiftWeek(n){ weekCursor = addDaysISO(weekCursor, n*7); render(); }
+function thisWeek(){ weekCursor = todayISO(); render(); }
+
+/* ---- off-book tracker ---- */
+function renderOffbook(p){
+  const scenes = scenesFor(p.id);
+  const ob = obStats(p.id);
+  let html = '<div class="warnbox infobox" style="margin-bottom:14px">Tap a name when they&#39;re off book for that scene. Tap again if they backslide. The dashboard tracks the total.</div>';
+  if(ob.pairs){
+    html += '<div class="card" style="margin-bottom:16px"><div class="card-body">'
+      + '<div class="bar'+(ob.pct===100?' max':'')+'"><span style="width:'+ob.pct+'%"></span></div>'
+      + '<div class="muted" style="margin-top:6px"><b style="color:var(--navy)">'+ob.pct+'% off book</b> — '+ob.done+' of '+ob.pairs+' scene assignments memorized</div>'
+      + '</div></div>';
+  }
+  scenes.forEach(s=>{
+    const cast = calledFor([s.id]);
+    const done = cast.filter(x=>isOffbook(s.id, x.personId)).length;
+    html += '<div class="card" style="margin-bottom:12px"><div class="card-head">'
+      + '<h3>'+sceneLabel(s.id)+(s.title?' — '+esc(s.title):'')+'</h3>'
+      + '<span class="spacer"></span>'
+      + (cast.length?'<span class="chip '+(done===cast.length?'ok':'neutral')+'">'+done+' / '+cast.length+'</span>':'')
+      + '</div><div class="card-body">';
+    if(!cast.length){
+      html += '<div class="muted">No one cast in this scene yet.</div>';
+    } else {
+      html += '<div class="btn-row" style="gap:6px">' + cast.map(x=>{
+        const on = isOffbook(s.id, x.personId);
+        return '<button class="chip chipbtn '+(on?'ok':'neutral')+'" onclick="toggleOffbook(\''+s.id+'\',\''+x.personId+'\')">'+(on?'✓ ':'')+esc(personName(x.personId))+'</button>';
+      }).join('') + '</div>';
+    }
+    html += '</div></div>';
+  });
+  return html;
+}
+function toggleOffbook(sid, pid){
+  const p = curProd(); if(!p) return;
+  mutate(()=>{
+    const i = state.offbook.findIndex(o=>o.sceneId===sid && o.personId===pid);
+    if(i>=0) state.offbook.splice(i,1);
+    else state.offbook.push({id:uid(), productionId:p.id, sceneId:sid, personId:pid, date:todayISO()});
+  }, 'off-book toggle');
+}
+
+/* ---- attendance ---- */
+function attSummaryChips(c){
+  const a = c.attendance || {};
+  const ks = Object.keys(a);
+  if(!ks.length) return '';
+  let P=0,L=0,A=0;
+  ks.forEach(k=>{ if(a[k]==='P')P++; else if(a[k]==='L')L++; else if(a[k]==='A')A++; });
+  return '<div class="sp8"></div><div><b>Attendance:</b> '
+    + (P?'<span class="chip ok">'+P+' present</span> ':'')
+    + (L?'<span class="chip warn">'+L+' late</span> ':'')
+    + (A?'<span class="chip bad">'+A+' absent</span>':'')
+    + '</div>';
+}
+function attendanceModal(callId){
+  const c = state.calls.find(x=>x.id===callId); if(!c) return;
+  const called = calledFor(c.sceneIds);
+  if(!called.length){ toast('No one is called yet — cast the scenes first'); return; }
+  c.attendance = c.attendance || {};
+  let body = '<div class="muted" style="margin-bottom:10px">Tap to mark. Tap the same status again to clear it.</div>'
+    + '<table class="tbl"><tbody>' + called.map(x=>{
+      const st = c.attendance[x.personId] || '';
+      return '<tr><td><b>'+esc(personName(x.personId))+'</b></td><td class="actions">'
+        + ['P','L','A'].map(k=>'<button class="attbtn'+(st===k?' on-'+k:'')+'" onclick="setCallAtt(\''+callId+'\',\''+x.personId+'\',\''+k+'\')">'+(k==='P'?'Present':k==='L'?'Late':'Absent')+'</button>').join(' ')
+        + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  openModal('Attendance — '+fmtDate(c.date), body, function(){ UNDO._attFor = null; render(); }, 'Done');
+}
+function setCallAtt(callId, pid, st){
+  const c = state.calls.find(x=>x.id===callId); if(!c) return;
+  if(UNDO._attFor !== callId){ snapUndo('attendance — ' + fmtDate(c.date)); UNDO._attFor = callId; }
+  c.attendance = c.attendance || {};
+  if(c.attendance[pid]===st) delete c.attendance[pid];
+  else c.attendance[pid] = st;
+  save();
+  attendanceModal(callId);
+}
+function reportModal(callId){
+  const c = state.calls.find(x=>x.id===callId); if(!c) return;
+  openModal('Rehearsal report — '+fmtDate(c.date),
+    '<div class="field full"><label>What got done, what to fix next time</label>'
+    + '<textarea id="f_rep" style="min-height:130px" placeholder="Blocked A2S1 through the quarrel. Lifts need spotting. Off book check Friday.">'+esc(c.report||'')+'</textarea></div>',
+    function(){
+      mutate(()=> c.report = val('f_rep'));
+      toast('Report saved');
+    });
+}
+
+/* ---- call CRUD ---- */
+function callForm(c){
+  c = c || {sceneIds:[]};
+  const p = curProd();
+  const sceneChecks = scenesFor(p.id).map(s=>
+    '<label><input type="checkbox" name="callScenes" value="'+s.id+'"'+(c.sceneIds.includes(s.id)?' checked':'')+'> '
+    + sceneLabel(s.id)+(s.title?' — '+esc(s.title):'')+'</label>'
+  ).join('');
+  return '<div class="fgrid">'
+    + '<div class="field"><label>Date</label><input id="f_cdate" type="date" value="'+esc(c.date||todayISO())+'"></div>'
+    + '<div class="field"><label>Start</label><input id="f_cstart" type="time" value="'+esc(c.start||'16:00')+'"></div>'
+    + '<div class="field"><label>End</label><input id="f_cend" type="time" value="'+esc(c.end||'18:00')+'"></div>'
+    + '<div class="field full"><label>Scenes to work</label><div class="checks">'+sceneChecks+'</div></div>'
+    + '<div class="field full"><label>Notes (fight call, off book, bring scores…)</label><input id="f_cnotes" value="'+esc(c.notes)+'"></div>'
+    + '</div>';
+}
+function addCall(){
+  const p = curProd(); if(!p) return;
+  if(!scenesFor(p.id).length){ setTab('rehearsals'); return; }
+  openModal('Schedule a call', callForm(), function(){
+    const c = {id:uid(), productionId:p.id, date:val('f_cdate'), start:val('f_cstart'),
+      end:val('f_cend'), sceneIds:checkedVals('callScenes'), notes:val('f_cnotes'),
+      attendance:{}, report:''};
+    if(!c.date || !c.start || !c.end){ toast('Date and times are required'); return false; }
+    if(c.end <= c.start){ toast('End time must be after start'); return false; }
+    mutate(()=> state.calls.push(c), 'schedule call');
+    const con = callConflicts(c);
+    toast(con.hard.length ? 'Call scheduled — '+con.hard.length+' double-call flagged' : 'Call scheduled');
+  }, 'Schedule');
+}
+function editCall(id){
+  const c = state.calls.find(x=>x.id===id); if(!c) return;
+  openModal('Edit call', callForm(c), function(){
+    if(!val('f_cdate') || !val('f_cstart') || !val('f_cend')){ toast('Date and times are required'); return false; }
+    if(val('f_cend') <= val('f_cstart')){ toast('End time must be after start'); return false; }
+    mutate(()=>{
+      c.date=val('f_cdate'); c.start=val('f_cstart'); c.end=val('f_cend');
+      c.sceneIds=checkedVals('callScenes'); c.notes=val('f_cnotes');
+    });
+    toast('Call updated');
+  });
+}
+function delCall(id){
+  confirmModal('Delete call','Delete this rehearsal call? Its attendance record and report go with it.',
+    function(){ mutate(()=> state.calls = state.calls.filter(x=>x.id!==id), 'delete call'); toast('Call deleted'); }, 'Delete');
+}
+
+/* All print jobs go through here: wraps content in the repeating-margin
+   shell and temporarily retitles the document so save-as-PDF gets a real
+   filename instead of the suite's. */
+function printDoc(inner, title){
+  const prevTitle = document.title;
+  if(title) document.title = title;
+  $('#printArea').innerHTML =
+    '<table class="print-shell">'
+    + '<thead><tr><td><div class="p-gap"></div></td></tr></thead>'
+    + '<tfoot><tr><td><div class="p-gap"></div></td></tr></tfoot>'
+    + '<tbody><tr><td class="p-body">' + inner + '</td></tr></tbody></table>';
+  window.print();
+  document.title = prevTitle;
+}
+
+/* Printable call sheet */
+function printCall(id){
+  const c = state.calls.find(x=>x.id===id); if(!c) return;
+  const p = curProd();
+  const called = calledFor(c.sceneIds);
+  const con = callConflicts(c);
+
+  let html = '<div class="cs">'
+    + '<div class="cs-head"><h1>'+esc(p.title)+' — Rehearsal Call</h1>'
+    + '<span class="org">MHHS · Bomber Theatre Company</span></div>'
+    + '<div class="cs-meta">'
+    + '<div><b>Date</b>'+fmtDateLong(c.date)+'</div>'
+    + '<div><b>Time</b>'+fmtTime(c.start)+' – '+fmtTime(c.end)+'</div>'
+    + '<div><b>Place</b>'+esc(p.venue||'MHHS Auditorium')+'</div>'
+    + (c.notes?'<div><b>Notes</b>'+esc(c.notes)+'</div>':'')
+    + '</div>';
+
+  html += '<h2>Scenes being worked</h2><table><thead><tr><th style="width:70px">Scene</th><th>Setting</th><th>Characters</th></tr></thead><tbody>';
+  c.sceneIds.forEach(sid=>{
+    const s = scene(sid); if(!s) return;
+    const names = s.roleIds.map(rid=>{const r=role(rid);return r?esc(r.name):null;}).filter(Boolean).join(', ');
+    html += '<tr><td><b>'+sceneLabel(sid)+'</b></td><td>'+esc(s.title||'')+'</td><td>'+names+'</td></tr>';
+  });
+  html += '</tbody></table>';
+
+  html += '<h2>Who is called ('+called.length+')</h2><table><thead><tr><th>Student</th><th>Role(s)</th></tr></thead><tbody>';
+  called.forEach(x=>{
+    const parts = x.roles.map(esc);
+    x.us.forEach(u=> parts.push('<i>u/s '+esc(u)+'</i>'));
+    html += '<tr><td>'+esc(personName(x.personId))+'</td><td>'+parts.join(', ')+'</td></tr>';
+  });
+  html += '</tbody></table>';
+
+  if(con.hard.length || con.soft.length){
+    html += '<div class="cs-warn"><b>Director&#39;s attention</b><br>';
+    if(con.hard.length) html += 'Double-called: ' + con.hard.map(esc).join(' · ') + '<br>';
+    if(con.soft.length) html += 'Conflicts on file: ' + con.soft.map(esc).join(' · ');
+    html += '</div>';
+  }
+
+  html += '<div class="cs-foot"><span>Arrive ready to work. Tell your stage manager about any absence before call.</span>'
+    + '<span>Printed '+fmtDate(todayISO())+'</span></div></div>';
+
+  printDoc(html, p.title + ' — Call Sheet ' + fmtDate(c.date));
+}
+
+/* ============================================================
+   THESPIAN POINTS — ledger + induction progress
+   ============================================================ */
+const TH_CATEGORIES = ['Acting','Production/Tech','Business','Directing','Writing','Other'];
+function renderThespian(){
+  let html = '<div class="page-title"><h2>Thespian points</h2>'
+    + '<span class="hint">'+state.settings.hoursPerPoint+' hours ≈ 1 point · thresholds are editable in the Data tab — verify them against your troupe&#39;s handbook.</span>'
+    + '<span style="flex:1"></span><button class="btn gold" onclick="addThespian()">+ Log hours</button></div>';
+
+  if(!state.people.length){
+    return html + '<div class="empty"><div class="big">No company yet.</div>Add students in the Company tab, then log their hours here.</div>';
+  }
+
+  const ranked = state.people.map(pe=>({pe, pts:pointsFor(pe.id)})).sort((a,b)=>b.pts-a.pts);
+  const ind = state.settings.ranks[0];
+
+  html += '<div class="card"><div class="card-head"><h3>Standings</h3></div><div class="card-body tight">'
+    + '<table class="tbl"><thead><tr><th>Student</th><th style="width:34%">Progress to next rank</th><th class="right">Points</th><th>Rank</th><th></th></tr></thead><tbody>';
+  ranked.forEach(x=>{
+    const rank = rankFor(x.pts);
+    const nr = nextRank(x.pts);
+    const base = rank ? rank.pts : 0;
+    const span = nr ? nr.pts - base : 1;
+    const pct = nr ? Math.min(100, (x.pts-base)/span*100) : 100;
+    const closeToInduction = !rank && x.pts >= ind.pts*0.6;
+    html += '<tr>'
+      + '<td><b>'+esc(x.pe.name)+'</b>'+(closeToInduction?' <span class="chip warn">close to induction</span>':'')+'</td>'
+      + '<td><div class="bar'+(nr?'':' max')+'"><span style="width:'+pct+'%"></span></div>'
+      + '<div class="muted">'+(nr ? (nr.pts-x.pts).toFixed(1)+' pts to '+esc(nr.name) : 'top rank reached')+'</div></td>'
+      + '<td class="num"><b>'+x.pts.toFixed(1)+'</b></td>'
+      + '<td>'+(rank?'<span class="chip rank">'+esc(rank.name)+'</span>':'<span class="muted">pre-induction</span>')+'</td>'
+      + '<td class="actions"><button class="btn xs ghost" onclick="viewLedger(\''+x.pe.id+'\')">Ledger</button></td>'
+      + '</tr>';
+  });
+  html += '</tbody></table></div></div>';
+  return html;
+}
+function thespianForm(entry, lockPerson){
+  entry = entry || {};
+  const peopleOpts = state.people.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(pe=>'<option value="'+pe.id+'"'+(pe.id===entry.personId?' selected':'')+'>'+esc(pe.name)+'</option>').join('');
+  const prodOpts = '<option value="">(not show-specific)</option>' + state.productions
+    .map(p=>'<option value="'+p.id+'"'+((entry.productionId||state.activeProductionId)===p.id?' selected':'')+'>'+esc(p.title)+'</option>').join('');
+  const catOpts = TH_CATEGORIES.map(c=>'<option'+(entry.category===c?' selected':'')+'>'+c+'</option>').join('');
+  return '<div class="fgrid">'
+    + '<div class="field"><label>Student</label><select id="f_tperson" '+(lockPerson?'disabled':'')+'>'+peopleOpts+'</select></div>'
+    + '<div class="field"><label>Show</label><select id="f_tprod">'+prodOpts+'</select></div>'
+    + '<div class="field"><label>Category</label><select id="f_tcat">'+catOpts+'</select></div>'
+    + '<div class="field"><label>Date</label><input id="f_tdate" type="date" value="'+esc(entry.date||todayISO())+'"></div>'
+    + '<div class="field"><label>Hours</label><input id="f_thours" type="number" step="0.5" min="0" value="'+(entry.hours||'')+'" oninput="document.getElementById(\'f_tpoints\').value=(this.value/'+state.settings.hoursPerPoint+').toFixed(1)"></div>'
+    + '<div class="field"><label>Points (auto, editable)</label><input id="f_tpoints" type="number" step="0.1" min="0" value="'+(entry.points||'')+'"></div>'
+    + '<div class="field full"><label>Note</label><input id="f_tnote" value="'+esc(entry.note)+'" placeholder="Fall play — ensemble + strike"></div>'
+    + '</div>';
+}
+function addThespian(presetPersonId){
+  if(!state.people.length){ toast('Add students first'); return; }
+  const preset = presetPersonId ? {personId:presetPersonId} : {};
+  openModal('Log Thespian hours', thespianForm(preset, !!presetPersonId), function(){
+    const pid = presetPersonId || val('f_tperson');
+    const hours = num('f_thours');
+    const pts = num('f_tpoints') || (hours / state.settings.hoursPerPoint);
+    if(!pid || (!hours && !pts)){ toast('Student and hours are required'); return false; }
+    mutate(()=> state.thespian.push({
+      id:uid(), personId:pid, productionId:val('f_tprod')||null,
+      category:val('f_tcat'), date:val('f_tdate'), hours:hours,
+      points:Math.round(pts*10)/10, note:val('f_tnote')
+    }));
+    toast('Logged '+hours+' hrs for '+personName(pid));
+  }, 'Log hours');
+}
+function viewLedger(personId){
+  const pe = person(personId); if(!pe) return;
+  const entries = state.thespian.filter(t=>t.personId===personId)
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const total = pointsFor(personId);
+  const rank = rankFor(total);
+  let body = '<div class="muted" style="margin-bottom:10px"><b style="color:var(--navy)">'+esc(pe.name)+'</b> — '
+    + total.toFixed(1)+' points'+(rank?' · '+esc(rank.name):' · pre-induction')+'</div>';
+  if(!entries.length){
+    body += '<div class="muted">No hours logged yet.</div>';
+  } else {
+    body += '<table class="tbl"><thead><tr><th>Date</th><th>Category</th><th>Show</th><th class="right">Hrs</th><th class="right">Pts</th><th></th></tr></thead><tbody>'
+      + entries.map(t=>{
+          const prod = state.productions.find(p=>p.id===t.productionId);
+          return '<tr><td>'+fmtDate(t.date)+'</td><td>'+esc(t.category||'')+(t.note?'<div class="muted">'+esc(t.note)+'</div>':'')+'</td>'
+            + '<td>'+(prod?esc(prod.title):'—')+'</td>'
+            + '<td class="num">'+(t.hours||0)+'</td><td class="num"><b>'+(t.points||0)+'</b></td>'
+            + '<td class="actions"><button class="btn xs danger" onclick="delThespian(\''+t.id+'\',\''+personId+'\')">✕</button></td></tr>';
+        }).join('')
+      + '</tbody></table>';
+  }
+  openModal('Thespian ledger', body, function(){ addThespian(personId); return false; }, '+ Log hours');
+}
+function delThespian(id, personId){
+  confirmModal('Delete entry','Delete this ledger entry?', function(){
+    snapUndo('delete ledger entry');
+    state.thespian = state.thespian.filter(t=>t.id!==id);
+    state.crew.forEach(cr=>{ if(cr.pointsLoggedId===id) delete cr.pointsLoggedId; });
+    save(); render();
+    viewLedger(personId);
+  }, 'Delete');
+}
+
+/* ============================================================
+   CREW — assignments, with a bridge into the points ledger
+   ============================================================ */
+const CREW_POSITIONS = ['Stage Manager','Asst. Stage Manager','Lighting','Sound','Costumes','Props','Set Construction','Run Crew','House / Box Office','Publicity','Dramaturg','Other'];
+function renderCrew(){
+  const p = curProd(); if(!p) return renderOnboarding();
+  const crew = crewFor(p.id);
+  let html = '<div class="page-title"><h2>Crew</h2>'
+    + '<span class="hint">Who runs the show behind the show. Hours logged here can flow straight into Thespian points.</span>'
+    + '<span style="flex:1"></span><button class="btn gold" onclick="addCrew()">+ Assign crew</button></div>';
+
+  if(!crew.length){
+    return html + '<div class="empty"><div class="big">No crew assigned.</div>'
+      + 'Assign stage management, tech, and front-of-house so the bible and playbill know who&#39;s who.'
+      + '<br><button class="btn gold" onclick="addCrew()">Assign the first position</button></div>';
+  }
+
+  const byPos = {};
+  crew.forEach(c=>{ (byPos[c.position] = byPos[c.position] || []).push(c); });
+
+  html += '<div class="card"><div class="card-body tight"><table class="tbl">'
+    + '<thead><tr><th>Position</th><th>Student</th><th class="right">Hours</th><th></th></tr></thead><tbody>';
+  Object.keys(byPos).sort().forEach(pos=>{
+    byPos[pos].forEach((c,i)=>{
+      html += '<tr><td>'+(i===0?'<b>'+esc(pos)+'</b>':'')+'</td>'
+        + '<td>'+esc(personName(c.personId))+'</td>'
+        + '<td class="num">'+(c.hours||0)+'</td>'
+        + '<td class="actions">'
+        + ((c.pointsLoggedId && state.thespian.some(t=>t.id===c.pointsLoggedId))
+          ? '<button class="btn xs ghost" title="Already logged to the Thespian ledger" onclick="logCrewPoints(\''+c.id+'\')">✓ in ledger</button> '
+          : '<button class="btn xs" title="Log these hours to the Thespian ledger" onclick="logCrewPoints(\''+c.id+'\')">→ points</button> ')
+        + '<button class="btn xs ghost" onclick="editCrew(\''+c.id+'\')">Edit</button> '
+        + '<button class="btn xs danger" onclick="delCrew(\''+c.id+'\')">✕</button></td></tr>';
+    });
+  });
+  html += '</tbody></table></div></div>';
+  return html;
+}
+function crewForm(c){
+  c = c || {};
+  const peopleOpts = state.people.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(pe=>'<option value="'+pe.id+'"'+(pe.id===c.personId?' selected':'')+'>'+esc(pe.name)+'</option>').join('');
+  const posOpts = CREW_POSITIONS.map(p=>'<option'+(c.position===p?' selected':'')+'>'+p+'</option>').join('');
+  return '<div class="fgrid">'
+    + '<div class="field"><label>Student</label><select id="f_cwperson">'+peopleOpts+'</select></div>'
+    + '<div class="field"><label>Position</label><select id="f_cwpos">'+posOpts+'</select></div>'
+    + '<div class="field"><label>Hours so far</label><input id="f_cwhours" type="number" step="0.5" min="0" value="'+(c.hours||0)+'"></div>'
+    + '</div>';
+}
+function addCrew(){
+  const p = curProd(); if(!p) return;
+  if(!state.people.length){ toast('Add students first'); return; }
+  openModal('Assign crew', crewForm(), function(){
+    mutate(()=> state.crew.push({id:uid(), productionId:p.id, personId:val('f_cwperson'), position:val('f_cwpos'), hours:num('f_cwhours')}));
+    toast('Crew assigned');
+  }, 'Assign');
+}
+function editCrew(id){
+  const c = state.crew.find(x=>x.id===id); if(!c) return;
+  openModal('Edit crew assignment', crewForm(c), function(){
+    mutate(()=>{ c.personId=val('f_cwperson'); c.position=val('f_cwpos'); c.hours=num('f_cwhours'); });
+    toast('Saved');
+  });
+}
+function delCrew(id){
+  confirmModal('Remove crew','Remove this crew assignment?', function(){
+    mutate(()=> state.crew = state.crew.filter(x=>x.id!==id), 'remove crew');
+    toast('Removed');
+  }, 'Remove');
+}
+function logCrewPoints(id){
+  const c = state.crew.find(x=>x.id===id); if(!c) return;
+  const already = c.pointsLoggedId && state.thespian.some(t=>t.id===c.pointsLoggedId);
+  const proceed = function(){
+    const entry = {personId:c.personId, productionId:c.productionId, category:'Production/Tech',
+      hours:c.hours, points:(c.hours/state.settings.hoursPerPoint).toFixed(1),
+      note:c.position};
+    openModal('Log crew hours as Thespian points', thespianForm(entry, true), function(){
+      const hours = num('f_thours');
+      const pts = num('f_tpoints') || (hours / state.settings.hoursPerPoint);
+      if(!hours && !pts){ toast('Hours are required'); return false; }
+      mutate(()=>{
+        const eid = uid();
+        state.thespian.push({
+          id:eid, personId:c.personId, productionId:val('f_tprod')||c.productionId,
+          category:val('f_tcat'), date:val('f_tdate'), hours:hours,
+          points:Math.round(pts*10)/10, note:val('f_tnote')
+        });
+        c.pointsLoggedId = eid;
+      },'log crew points');
+      toast('Points logged for '+personName(c.personId));
+    }, 'Log points');
+  };
+  if(already){
+    confirmModal('Already in the ledger',
+      'These crew hours were already logged to the Thespian ledger. Logging them again counts the same work twice toward rank. Only continue if this is genuinely new, additional time.',
+      proceed, 'Log again anyway');
+    return;
+  }
+  proceed();
+}
+
+/* ============================================================
+   PRODUCTION BIBLE — props, costumes, set, cues (searchable, cues sorted)
+   ============================================================ */
+const BIBLE_KINDS = {
+  prop:    {label:'Props',    fields:[['name','Prop'],['sceneRef','Scene / page'],['assignee','Owner'],['status','Status'],['notes','Notes']],
+            statuses:['Need','Sourcing','Pulled','Built','Bought']},
+  costume: {label:'Costumes', fields:[['name','Piece'],['character','Character / student'],['assignee','Owner'],['status','Status'],['notes','Notes']],
+            statuses:['Need','Fitting','Altering','Done']},
+  set:     {label:'Set',      fields:[['name','Piece'],['assignee','Lead'],['status','Status'],['notes','Notes']],
+            statuses:['Design','Building','Painting','Done']},
+  cue:     {label:'Cues',     fields:[['number','Cue #'],['type','Type'],['trigger','Page / line trigger'],['name','Description'],['status','Status']],
+            statuses:['Planned','Written','Teched']}
+};
+function cueSortKey(v){
+  const m = String(v||'').match(/(\d+(?:\.\d+)?)/);
+  return m ? parseFloat(m[1]) : 1e9;
+}
+function renderBible(){
+  const p = curProd(); if(!p) return renderOnboarding();
+  const kinds = Object.keys(BIBLE_KINDS);
+  let html = '<div class="page-title"><h2>Production bible</h2>'
+    + '<span class="hint">The director&#39;s binder, minus the binder.</span>'
+    + '<span style="flex:1"></span><button class="btn gold" onclick="addBible()">+ Add item</button></div>';
+
+  html += '<div class="subtabs">' + kinds.map(k=>
+    '<button class="subtab'+(bibleKind===k?' active':'')+'" onclick="bibleKind=\''+k+'\';render()">'
+    + BIBLE_KINDS[k].label + ' <span class="muted">'+bibleFor(p.id,k).length+'</span></button>'
+  ).join('')
+  + '<span style="flex:1"></span>'
+  + '<input id="bibleQ" class="inline-select" style="max-width:220px" placeholder="Filter this list…" value="'+esc(bibleQ)+'" oninput="bibleQ=this.value;bibleFocus=true;render()">'
+  + '</div>';
+
+  const def = BIBLE_KINDS[bibleKind];
+  let items = bibleFor(p.id, bibleKind);
+  if(bibleKind==='cue'){
+    items = items.slice().sort((a,b)=> cueSortKey(a.number)-cueSortKey(b.number) || String(a.number||'').localeCompare(String(b.number||'')));
+  }
+  if(bibleQ){
+    const q = bibleQ.toLowerCase();
+    items = items.filter(it => def.fields.some(f => String(it[f[0]]||'').toLowerCase().includes(q)));
+  }
+  if(!items.length){
+    html += '<div class="empty"><div class="big">'+(bibleQ?'No matches in '+def.label.toLowerCase()+'.':'Nothing tracked under '+def.label.toLowerCase()+' yet.')+'</div>'
+      + (bibleQ?'Clear the filter or check another tab.':'Add items as they come up in production meetings — status chips keep tech week honest.')
+      + (bibleQ?'':'<br><button class="btn gold" onclick="addBible()">Add the first item</button>');
+    html += '</div>';
+    return html;
+  }
+
+  html += '<div class="card"><div class="card-body tight"><table class="tbl"><thead><tr>'
+    + def.fields.map(f=>'<th>'+f[1]+'</th>').join('') + '<th></th></tr></thead><tbody>';
+  items.forEach(it=>{
+    html += '<tr>' + def.fields.map(f=>{
+      const v = it[f[0]] || '';
+      if(f[0]==='status'){
+        const done = ['Done','Pulled','Built','Bought','Teched'].includes(v);
+        return '<td><span class="chip '+(done?'ok':(v==='Need'||v==='Planned'?'warn':'neutral'))+'">'+esc(v||'—')+'</span></td>';
+      }
+      return '<td>'+esc(v)+'</td>';
+    }).join('')
+    + '<td class="actions"><button class="btn xs ghost" onclick="editBible(\''+it.id+'\')">Edit</button> '
+    + '<button class="btn xs danger" onclick="delBible(\''+it.id+'\')">✕</button></td></tr>';
+  });
+  html += '</tbody></table></div></div>';
+  return html;
+}
+function bibleForm(it){
+  it = it || {};
+  const def = BIBLE_KINDS[bibleKind];
+  return '<div class="fgrid">' + def.fields.map(f=>{
+    const v = it[f[0]] || '';
+    if(f[0]==='status'){
+      return '<div class="field"><label>'+f[1]+'</label><select id="fb_'+f[0]+'">'
+        + def.statuses.map(s=>'<option'+(v===s?' selected':'')+'>'+s+'</option>').join('') + '</select></div>';
+    }
+    if(f[0]==='type'){
+      return '<div class="field"><label>'+f[1]+'</label><select id="fb_'+f[0]+'">'
+        + ['LX','Sound','Projection','Set/Fly','Other'].map(s=>'<option'+(v===s?' selected':'')+'>'+s+'</option>').join('') + '</select></div>';
+    }
+    if(f[0]==='notes'){
+      return '<div class="field full"><label>'+f[1]+'</label><textarea id="fb_'+f[0]+'">'+esc(v)+'</textarea></div>';
+    }
+    return '<div class="field"><label>'+f[1]+'</label><input id="fb_'+f[0]+'" value="'+esc(v)+'"></div>';
+  }).join('') + '</div>';
+}
+function readBibleForm(it){
+  BIBLE_KINDS[bibleKind].fields.forEach(f=>{ it[f[0]] = val('fb_'+f[0]); });
+}
+function addBible(){
+  const p = curProd(); if(!p) return;
+  const def = BIBLE_KINDS[bibleKind];
+  openModal('Add '+def.label.replace(/s$/,'').toLowerCase(), bibleForm(), function(){
+    const it = {id:uid(), productionId:p.id, kind:bibleKind};
+    readBibleForm(it);
+    if(!it.name && !it.number){ toast('Give it a name'); return false; }
+    mutate(()=> state.bible.push(it));
+    toast('Added to '+def.label.toLowerCase());
+  }, 'Add');
+}
+function editBible(id){
+  const it = state.bible.find(x=>x.id===id); if(!it) return;
+  bibleKind = it.kind;
+  openModal('Edit item', bibleForm(it), function(){
+    mutate(()=> readBibleForm(it));
+    toast('Saved');
+  });
+}
+function delBible(id){
+  confirmModal('Delete item','Delete this item?', function(){
+    mutate(()=> state.bible = state.bible.filter(x=>x.id!==id), 'delete bible item');
+    toast('Deleted');
+  }, 'Delete');
+}
+
+/* ============================================================
+   BUDGET — line items, categories, estimated vs actual
+   ============================================================ */
+const BUD_CATS = ['Set','Costumes','Props','Lighting & Sound','Royalties & Scripts','Marketing','Hospitality','Other'];
+const BUD_STATUS = ['Planned','Committed','Paid'];
+function renderBudget(){
+  const p = curProd(); if(!p) return renderOnboarding();
+  const items = budgetFor(p.id);
+  const est = items.reduce((s,b)=>s+(parseFloat(b.estimated)||0),0);
+  const spent = items.reduce((s,b)=>s+(parseFloat(b.actual)||0),0);
+  const total = parseFloat(p.budgetTotal);
+  const hasTotal = !isNaN(total) && total > 0;
+
+  let html = '<div class="page-title"><h2>Budget</h2>'
+    + '<span class="hint">Every dollar of the production, estimated vs. actual.</span>'
+    + '<span style="flex:1"></span>'
+    + '<button class="btn ghost sm" onclick="editProduction()">Set budget total</button>'
+    + (items.length?'<button class="btn ghost sm" onclick="exportBudgetCSV()">Export CSV</button>':'')
+    + '<button class="btn gold" onclick="addBudget()">+ Line item</button></div>';
+
+  html += '<div class="card" style="margin-bottom:16px"><div class="card-body">';
+  if(hasTotal){
+    const remaining = total - spent;
+    const pct = Math.min(100, spent/total*100);
+    html += '<div class="bar'+(spent>total?' over':'')+'" style="margin-bottom:8px"><span style="width:'+pct+'%"></span></div>'
+      + '<div class="btn-row" style="gap:18px">'
+      + '<span><span class="muted">Budget</span> <b>'+money(total)+'</b></span>'
+      + '<span><span class="muted">Estimated</span> <b>'+money(est)+'</b></span>'
+      + '<span><span class="muted">Spent</span> <b>'+money(spent)+'</b></span>'
+      + '<span><span class="muted">Remaining</span> <b style="color:'+(remaining<0?'var(--bad)':'var(--ok)')+'">'+money(remaining)+'</b></span>'
+      + '</div>';
+  } else {
+    html += '<div class="btn-row" style="gap:18px">'
+      + '<span><span class="muted">Estimated</span> <b>'+money(est)+'</b></span>'
+      + '<span><span class="muted">Spent</span> <b>'+money(spent)+'</b></span>'
+      + '<span class="muted">Set a budget total (Edit show) for the progress bar.</span></div>';
+  }
+  html += '</div></div>';
+
+  if(!items.length){
+    return html + '<div class="empty"><div class="big">No line items yet.</div>'
+      + 'Track lumber, fabric, gels, royalties, posters — everything the show spends.'
+      + '<br><button class="btn gold" onclick="addBudget()">Add the first line item</button></div>';
+  }
+
+  /* category breakdown */
+  const byCat = {};
+  items.forEach(b=>{
+    const c = byCat[b.category] = byCat[b.category] || {est:0, act:0};
+    c.est += parseFloat(b.estimated)||0;
+    c.act += parseFloat(b.actual)||0;
+  });
+  html += '<div class="grid cols-2"><div class="card"><div class="card-head"><h3>By category</h3></div><div class="card-body tight">'
+    + '<table class="tbl"><thead><tr><th>Category</th><th class="right">Estimated</th><th class="right">Actual</th></tr></thead><tbody>'
+    + Object.keys(byCat).sort().map(cat=>
+      '<tr><td><b>'+esc(cat)+'</b></td><td class="num">'+money(byCat[cat].est)+'</td><td class="num">'+money(byCat[cat].act)+'</td></tr>'
+    ).join('')
+    + '</tbody></table></div></div>';
+
+  html += '<div class="card"><div class="card-head"><h3>Line items</h3></div><div class="card-body tight">'
+    + '<table class="tbl"><thead><tr><th>Category</th><th>Description</th><th>Status</th><th class="right">Est.</th><th class="right">Actual</th><th></th></tr></thead><tbody>';
+  items.forEach(b=>{
+    const stChip = b.status==='Paid' ? 'ok' : b.status==='Committed' ? 'warn' : 'neutral';
+    html += '<tr><td><span class="chip neutral">'+esc(b.category)+'</span></td>'
+      + '<td><b>'+esc(b.description)+'</b>'+(b.notes?'<div class="muted">'+esc(b.notes)+'</div>':'')+'</td>'
+      + '<td><span class="chip '+stChip+'">'+esc(b.status)+'</span></td>'
+      + '<td class="num">'+money(b.estimated)+'</td>'
+      + '<td class="num"><b>'+(parseFloat(b.actual)?money(b.actual):'—')+'</b></td>'
+      + '<td class="actions"><button class="btn xs ghost" onclick="editBudget(\''+b.id+'\')">Edit</button> '
+      + '<button class="btn xs danger" onclick="delBudget(\''+b.id+'\')">✕</button></td></tr>';
+  });
+  html += '</tbody></table></div></div></div>';
+  return html;
+}
+function budgetForm(b){
+  b = b || {status:'Planned'};
+  const catOpts = BUD_CATS.map(c=>'<option'+(b.category===c?' selected':'')+'>'+c+'</option>').join('');
+  const stOpts = BUD_STATUS.map(s=>'<option'+(b.status===s?' selected':'')+'>'+s+'</option>').join('');
+  return '<div class="fgrid">'
+    + '<div class="field"><label>Category</label><select id="f_bcat">'+catOpts+'</select></div>'
+    + '<div class="field"><label>Status</label><select id="f_bstatus">'+stOpts+'</select></div>'
+    + '<div class="field full"><label>Description</label><input id="f_bdesc" value="'+esc(b.description)+'" placeholder="Forest platform lumber"></div>'
+    + '<div class="field"><label>Estimated ($)</label><input id="f_best" type="number" min="0" step="0.01" value="'+(b.estimated||'')+'"></div>'
+    + '<div class="field"><label>Actual ($)</label><input id="f_bact" type="number" min="0" step="0.01" value="'+(b.actual||'')+'"></div>'
+    + '<div class="field full"><label>Notes</label><input id="f_bnotes" value="'+esc(b.notes)+'" placeholder="Receipt in the folder · reimburse Mr. K"></div>'
+    + '</div>';
+}
+function addBudget(){
+  const p = curProd(); if(!p) return;
+  openModal('Add line item', budgetForm(), function(){
+    const d = val('f_bdesc'); if(!d){ toast('Describe the item'); return false; }
+    mutate(()=> state.budget.push({id:uid(), productionId:p.id, category:val('f_bcat'),
+      description:d, status:val('f_bstatus'), estimated:num('f_best'), actual:num('f_bact'), notes:val('f_bnotes')}));
+    toast('Line item added');
+  }, 'Add item');
+}
+function editBudget(id){
+  const b = state.budget.find(x=>x.id===id); if(!b) return;
+  openModal('Edit line item', budgetForm(b), function(){
+    const d = val('f_bdesc'); if(!d){ toast('Describe the item'); return false; }
+    mutate(()=>{
+      b.category=val('f_bcat'); b.description=d; b.status=val('f_bstatus');
+      b.estimated=num('f_best'); b.actual=num('f_bact'); b.notes=val('f_bnotes');
+    });
+    toast('Saved');
+  });
+}
+function delBudget(id){
+  confirmModal('Delete line item','Delete this budget line?', function(){
+    mutate(()=> state.budget = state.budget.filter(x=>x.id!==id), 'delete budget line');
+    toast('Deleted');
+  }, 'Delete');
+}
+function exportBudgetCSV(){
+  const p = curProd(); if(!p) return;
+  const q = v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  let csv = 'Category,Description,Status,Estimated,Actual,Notes\n';
+  budgetFor(p.id).forEach(b=>{
+    csv += [q(b.category),q(b.description),q(b.status),(parseFloat(b.estimated)||0).toFixed(2),(parseFloat(b.actual)||0).toFixed(2),q(b.notes)].join(',')+'\n';
+  });
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (p.title||'show').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'-budget.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('Budget CSV exported');
+}
+
+/* ============================================================
+   PLAYBILL — assembled live from castings, crew, and scenes
+   ============================================================ */
+function renderPlaybill(){
+  const p = curProd(); if(!p) return renderOnboarding();
+  let html = '<div class="page-title"><h2>Playbill</h2>'
+    + '<span class="hint">Assembled live from the cast board, crew, and scene list. Print when it reads right.</span>'
+    + '<span style="flex:1"></span><button class="btn gold" onclick="printPlaybill()">Print playbill</button></div>';
+
+  html += '<div class="grid cols-2" style="align-items:start">';
+
+  html += '<div class="card"><div class="card-head"><h3>Front matter</h3></div><div class="card-body">'
+    + '<div class="fgrid">'
+    + '<div class="field full"><label>Director credit</label><input id="f_pbdirector" value="'+esc(p.directorName)+'" placeholder="Directed by …"></div>'
+    + '<div class="field full"><label>Director&#39;s note</label><textarea id="f_pbnote" style="min-height:110px">'+esc(p.directorsNote)+'</textarea></div>'
+    + '<div class="field full"><label>Acknowledgments / special thanks</label><textarea id="f_pback" style="min-height:80px">'+esc(p.acknowledgments)+'</textarea></div>'
+    + '</div><div class="sp8"></div>'
+    + '<button class="btn sm" onclick="savePlaybillMeta()">Save front matter</button>'
+    + '<p class="muted" style="margin-top:8px">Title, playwright, dates line, and venue come from Edit show on the Dashboard.</p>'
+    + '</div></div>';
+
+  html += '<div class="card"><div class="card-head"><h3>Live preview</h3></div>'
+    + '<div class="card-body" style="background:#fff">'+playbillInner()+'</div></div>';
+
+  html += '</div>';
+  return html;
+}
+function savePlaybillMeta(){
+  const p = curProd(); if(!p) return;
+  mutate(()=>{
+    p.directorName = val('f_pbdirector');
+    p.directorsNote = val('f_pbnote');
+    p.acknowledgments = val('f_pback');
+  });
+  toast('Front matter saved');
+}
+function playbillInner(){
+  const p = curProd(); if(!p) return '';
+  const roles = rolesFor(p.id);
+  const scenes = scenesFor(p.id);
+  const crew = crewFor(p.id);
+
+  let html = '<div class="pb">'
+    + '<div class="pb-org">Mountain Home High School</div>'
+    + '<div class="pb-presents">The Bomber Theatre Company presents</div>'
+    + '<hr class="pb-rule dbl">'
+    + '<h1>'+esc(p.title)+'</h1>'
+    + (p.playwright?'<div class="pb-by">by '+esc(p.playwright)+'</div>':'')
+    + (p.directorName?'<div class="pb-by">'+esc(p.directorName)+'</div>':'')
+    + (p.datesLine?'<div class="pb-when">'+esc(p.datesLine)+'</div>':'')
+    + (p.venue?'<div class="pb-when">'+esc(p.venue)+'</div>':'')
+    + '<hr class="pb-rule">';
+
+  if(roles.length){
+    html += '<h2>Cast of Characters</h2><div class="pb-cast">';
+    roles.forEach(r=>{
+      const c = castingForRole(r.id,'cast');
+      const u = castingForRole(r.id,'us');
+      html += '<div class="pb-row"><span>'+esc(r.name)+'</span><span class="pb-dots"></span><span>'
+        + (c?esc(personName(c.personId)):'&mdash;')+'</span></div>';
+      if(u) html += '<div class="pb-us">understudy: '+esc(personName(u.personId))+'</div>';
+    });
+    html += '</div>';
+  }
+
+  if(scenes.length){
+    html += '<h2>Scenes</h2>';
+    scenes.forEach(s=>{
+      html += '<div class="pb-scene">Act '+s.act+', Scene '+s.number+(s.title?' — '+esc(s.title):'')+'</div>';
+    });
+  }
+
+  if(crew.length){
+    html += '<h2>Production Team</h2>';
+    const byPos = {};
+    crew.forEach(c=>{ (byPos[c.position] = byPos[c.position] || []).push(personName(c.personId)); });
+    Object.keys(byPos).sort().forEach(pos=>{
+      html += '<div class="pb-crewpos"><b>'+esc(pos)+'</b> &mdash; '+byPos[pos].map(esc).join(', ')+'</div>';
+    });
+  }
+
+  if(p.directorsNote){
+    html += '<h2>Director&#39;s Note</h2><div class="pb-note">'+esc(p.directorsNote)+'</div>';
+  }
+  if(p.acknowledgments){
+    html += '<h2>Acknowledgments</h2><div class="pb-ack">'+esc(p.acknowledgments)+'</div>';
+  }
+
+  html += '<div class="pb-foot">Mountain Home High School · Bomber Theatre Company</div></div>';
+  return html;
+}
+function printPlaybill(){
+  const p = curProd(); if(!p) return;
+  printDoc(playbillInner(), p.title + ' — Playbill');
+}
+
+/* ============================================================
+   DATA — settings, backup, restore, danger zone
+   ============================================================ */
+function renderData(){
+  const r = state.settings.ranks;
+  const modeTxt = ENGINE.mode === 'idb' ? 'Saving on this device, with a built-in second safety copy'
+    : ENGINE.mode === 'local' ? 'Saving on this device (limited mode — download backups often)'
+    : 'Preview only — nothing is being saved in this window';
+  let html = '<div class="page-title"><h2>Data &amp; settings</h2>'
+    + '<span class="hint">Bomber Theatre Suite v' + TS_VERSION + ' — single file, offline, everything stays on this device.</span></div>';
+
+  html += '<div class="grid cols-2" style="align-items:start">';
+
+  /* ---- left column ---- */
+  html += '<div>';
+  html += '<div class="card"><div class="card-head"><h3>Thespian rank thresholds</h3></div><div class="card-body">'
+    + '<div class="fgrid">'
+    + r.map((rk,i)=>'<div class="field"><label>'+esc(rk.name)+' (points)</label>'
+      + '<input id="f_rank'+i+'" type="number" min="1" value="'+rk.pts+'"></div>').join('')
+    + '<div class="field"><label>Hours per point</label><input id="f_hpp" type="number" min="1" value="'+state.settings.hoursPerPoint+'"></div>'
+    + '</div><div class="sp8"></div>'
+    + '<button class="btn sm" onclick="saveSettings()">Save thresholds</button>'
+    + '<p class="muted" style="margin-top:8px">Defaults follow the common ITS pattern — always verify against your troupe&#39;s current handbook.</p>'
+    + '</div></div>';
+
+  html += '<div class="card" style="margin-top:16px"><div class="card-head"><h3>Security</h3>'
+    + (ENGINE.enc.on ? '<span class="chip ok">locked</span>' : '<span class="hint">student notes deserve a lock</span>') + '</div><div class="card-body">';
+  if(!subtleOK()){
+    html += '<p class="muted">Encryption isn&#39;t available in this browser context.</p>';
+  } else if(!ENGINE.enc.on){
+    html += '<p class="muted" style="margin-bottom:10px">Optional: add a passphrase and everything this suite keeps on this device — audition notes, snapshots, the live backup file — gets scrambled with the same grade of encryption banks use. The suite asks for it every time it opens. <b>There is no reset if you forget it</b>; your exported backup files stay readable and are the safety net.</p>'
+      + '<button class="btn" onclick="openPassModal(\'set\')">Set a passphrase…</button>';
+  } else {
+    html += '<p class="muted" style="margin-bottom:10px"><b style="color:var(--ok)">Locked.</b> Data on this device can only be opened with your passphrase.</p>'
+      + '<div class="btn-row"><button class="btn sm ghost" onclick="openPassModal(\'change\')">Change passphrase</button>'
+      + '<button class="btn sm ghost" onclick="openPassModal(\'remove\')">Remove the lock</button>'
+      + '<button class="btn sm" onclick="lockNow()">Lock now</button></div>'
+      + '<div class="field" style="margin-top:12px;max-width:240px"><label>Auto-lock after inactivity</label>'
+      + '<select onchange="state.settings.autolockMin=parseInt(this.value)||0;save();startAutoLock()">'
+      + [[0,'Never'],[5,'5 minutes'],[15,'15 minutes'],[45,'45 minutes']].map(([v,l])=>'<option value="'+v+'" '+((state.settings.autolockMin||0)===v?'selected':'')+'>'+l+'</option>').join('')
+      + '</select></div>';
+  }
+  html += '</div></div>';
+  html += '</div>';
+
+  /* ---- right column ---- */
+  html += '<div>';
+  html += '<div class="card"><div class="card-head"><h3>Backup &amp; restore</h3></div><div class="card-body">'
+    + '<p class="muted" style="margin-bottom:6px">' + modeTxt + '.</p>'
+    + '<p class="muted" style="margin-bottom:10px">One exported file brings <b>everything</b> back — on this computer or any other. Exports stay readable even when the lock is on, so keep one somewhere safe before summer, reimages, or &ldquo;clear browsing data.&rdquo;</p>'
+    + '<div class="btn-row">'
+    + '<button class="btn gold" onclick="exportJSON()">Export backup</button>'
+    + '<button class="btn ghost" onclick="document.getElementById(\'impFile\').click()">Import backup</button>'
+    + '<input type="file" id="impFile" accept=".json" style="display:none" onchange="importJSON(this)">'
+    + '<button class="btn ghost" onclick="loadSample()">Load sample show</button>'
+    + '</div>'
+    + '<hr class="rule"><div class="btn-row"><button class="btn sm ghost" onclick="undoLast()">&#8630; Undo last change</button>'
+    + '<span class="muted">Ctrl+Z / &#8984;Z — up to 25 steps, Shift adds redo.</span></div>'
+    + '</div></div>';
+
+  html += '<div class="card" style="margin-top:16px"><div class="card-head"><h3>Live backup file</h3>'
+    + (ENGINE.fsHandle ? '<span class="chip ok" id="fsstate">connected</span>' : '<span class="hint">Chrome / Edge</span>') + '</div><div class="card-body">';
+  if(!fsSupported()){
+    html += '<p class="muted">This browser can&#39;t connect a live file — use Export backup instead (Chrome and Edge support live files).</p>';
+  } else {
+    html += '<p class="muted" style="margin-bottom:10px">Connect a file (USB stick, synced drive folder, wherever) and the suite rewrites it automatically as you work — a real-time backup that survives anything that happens to this browser.</p>'
+      + '<div class="btn-row">'
+      + (ENGINE.fsHandle
+        ? '<button class="btn sm" onclick="fsWriteNow().then(function(ok){toast(ok?\'Backup file updated.\':\'Couldn\\u2019t write — tap Reconnect.\');render()})">Update it now</button>'
+          + '<button class="btn sm ghost" onclick="fsReauth()">Reconnect</button>'
+          + '<button class="btn sm ghost" onclick="fsDisconnect()">Disconnect</button>'
+        : '<button class="btn" onclick="fsConnect()">Connect a backup file…</button>')
+      + '</div>'
+      + (ENGINE.fsLastWrite ? '<p class="muted" style="margin-top:8px">Last written ' + esc(new Date(ENGINE.fsLastWrite).toLocaleTimeString()) + '</p>' : '');
+  }
+  html += '</div></div>';
+
+  html += '<div class="card" style="margin-top:16px"><div class="card-head"><h3>Snapshots</h3><span class="hint">automatic daily restore points</span>'
+    + '<span class="spacer"></span><button class="btn sm ghost" onclick="makeSnapshot(\'manual\').then(function(ok){if(ok)toast(\'Snapshot saved.\');fillSnapList()})">Snapshot now</button></div>'
+    + '<div class="card-body"><div id="snaplist" class="muted">Loading restore points…</div></div></div>';
+
+  html += '<div class="card" style="margin-top:16px"><div class="card-head"><h3>Danger zone</h3></div><div class="card-body">'
+    + '<div class="btn-row">'
+    + '<button class="btn danger" onclick="delProduction()">Delete current show</button>'
+    + '<button class="btn danger" onclick="wipeAll()">Erase everything</button>'
+    + '</div></div></div>';
+  html += '</div>';
+
+  html += '</div>';
+  setTimeout(fillSnapList, 30);
+  return html;
+}
+function saveSettings(){
+  mutate(()=>{
+    state.settings.ranks.forEach((rk,i)=>{ rk.pts = num('f_rank'+i) || rk.pts; });
+    state.settings.hoursPerPoint = num('f_hpp') || state.settings.hoursPerPoint;
+  }, 'settings');
+  toast('Thresholds saved');
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bomber-theatre-suite-backup.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast(ENGINE.enc.on ? 'Backup exported — this file is readable, so store it somewhere safe.' : 'Backup exported');
+}
+function importJSON(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){ handleImportText(String(reader.result)); input.value = ''; };
+  reader.readAsText(file);
+}
+function handleImportText(text){
+  let p; try { p = JSON.parse(text); } catch(e){ toast("That file isn't a suite backup — nothing was changed"); return; }
+  if(p && p.fmt === 1 && p.app === 'bomberTheatre'){
+    if(p.enc){
+      if(!subtleOK()){ toast('That backup is encrypted and this browser can&#39;t decrypt it.'); return; }
+      openModal('Encrypted backup',
+        '<p class="muted" style="margin-bottom:12px">This backup is locked. Enter the passphrase it was made with.</p>'
+        + '<div class="field"><label>Passphrase</label><input type="password" id="imp_pass" autocomplete="current-password"></div>',
+        function(){
+          (async ()=>{
+            try {
+              const key = await deriveKey(val('imp_pass'), b642ab(p.salt), p.iter || 600000);
+              const json = await decEnv(p, key);
+              closeModal();
+              confirmRestore(json);
+            } catch(e){ toast("That passphrase doesn't open this backup."); }
+          })();
+          return false;
+        }, 'Unlock');
+      return;
+    }
+    confirmRestore(p.data);
+    return;
+  }
+  if(p && p.schemaVersion && Array.isArray(p.productions)){ confirmRestore(text); return; }
+  toast("That file isn't a suite backup — nothing was changed");
+}
+function confirmRestore(json){
+  confirmModal('Restore backup',
+    'Replace everything currently here with this backup? A snapshot of the current data is taken first.',
+    function(){
+      (async ()=>{ await makeSnapshot('pre-import'); })();
+      snapUndo('restore backup');
+      state = migrate(JSON.parse(json));
+      if(!state.activeProductionId && state.productions.length) state.activeProductionId = state.productions[0].id;
+      save(); render();
+      toast('Backup restored');
+    }, 'Restore');
+}
+function wipeAll(){
+  confirmModal('Erase everything',
+    'Delete ALL data — every show, student, audition, budget line, ledger entry, snapshot, and the live-backup connection? This cannot be undone unless you exported a backup.',
+    function(){
+      (async ()=>{
+        state = defaultState();
+        UNDO.stack.length = 0; UNDO.redo.length = 0;
+        ENGINE.enc = { on:false, key:null, saltB64:null, iter:600000 };
+        ENGINE.fsHandle = null; ENGINE.lastSnapDay = null; ENGINE.rev = 0;
+        try { localStorage.removeItem(LS_KEY); } catch(e){}
+        await idbDel('kv','main'); await idbDel('kv','meta'); await idbDel('handles','live');
+        for(const s of await idbAll('snapshots')) await idbDel('snapshots', s.ts);
+        save(); render();
+        toast('Everything erased');
+      })();
+    }, 'Erase it all');
+}
+
+/* ============================================================
+   SAMPLE SHOW — A Midsummer Night's Dream (public domain)
+   ============================================================ */
+function loadSample(){
+  if(state.productions.some(x=>x.id==='smp_prod')){ toast('Sample show already loaded'); return; }
+  if(state.productions.length){
+    confirmModal('Load sample show',
+      'Load the sample show alongside your current data? Sample students are added to the company directory.',
+      _loadSampleData, 'Load sample');
+    return;
+  }
+  _loadSampleData();
+}
+function _loadSampleData(){
+  snapUndo('load sample show');
+  const mk = k => 'smp_' + k;
+  const pid = 'smp_prod';
+
+  state.productions.push({
+    id: pid, title: "A Midsummer Night's Dream", playwright: 'William Shakespeare',
+    season: 'Fall 2026', venue: 'MHHS Auditorium',
+    rehearsalStart: '2026-08-10', opening: '2026-11-13',
+    datesLine: 'November 13–15, 2026 · 7:00 PM',
+    budgetTotal: 1500,
+    notes: 'Sample production — explore freely, then erase from the Data tab.',
+    directorName: 'Directed by the MHHS Theatre Department',
+    directorsNote: 'Shakespeare wrote a play about what happens when the rules of the ordinary world stop applying. Our students found that forest. We hope you get lost in it with us.',
+    acknowledgments: 'The Bomber Theatre Company thanks the MHHS custodial staff, the band boosters for loaning the risers, and every parent who fed a hungry cast.'
+  });
+  state.activeProductionId = pid;
+
+  const ppl = [
+    ['maya','Maya Brennan','10','Soccer M/W until 5:30'],
+    ['ethan','Ethan Cole','11',''],
+    ['tessa','Tessa Nguyen','9',''],
+    ['jordan','Jordan Pruitt','12','Works Sat mornings'],
+    ['sam','Sam Whitfield','10',''],
+    ['grace','Grace Otte','11','Band — Tue until 4:30'],
+    ['noah','Noah Ferris','9',''],
+    ['avery','Avery Brooks','12','']
+  ];
+  ppl.forEach(([k,name,grade,conf])=>{
+    state.people.push({id:mk(k), name, grade, contact:'', conflicts:conf, notes:''});
+  });
+
+  const roleDefs = ['hermia|Hermia','lysander|Lysander','helena|Helena','demetrius|Demetrius',
+    'puck|Puck','oberon|Oberon','titania|Titania','bottom|Bottom','quince|Peter Quince','flute|Francis Flute'];
+  roleDefs.forEach(rd=>{
+    const [k,name] = rd.split('|');
+    state.roles.push({id:mk(k), productionId:pid, name});
+  });
+
+  const sceneDefs = [
+    ['s1',1,1,'The court of Athens',['hermia','lysander','helena','demetrius']],
+    ['s2',1,2,'The mechanicals rehearse',['bottom','quince','flute']],
+    ['s3',2,1,'The forest — Puck and the fairies',['puck','oberon','titania']],
+    ['s4',3,1,'Bottom transformed',['bottom','titania','puck','quince','flute']],
+    ['s5',4,1,'The lovers wake',['hermia','lysander','helena','demetrius','oberon','titania','puck']],
+    ['s6',5,1,'Pyramus & Thisbe',['bottom','quince','flute','hermia','lysander','helena','demetrius']]
+  ];
+  sceneDefs.forEach(([k,act,number,title,rks])=>{
+    state.scenes.push({id:mk(k), productionId:pid, act, number, title, roleIds:rks.map(mk)});
+  });
+
+  const castPairs = [['hermia','maya'],['lysander','ethan'],['helena','tessa'],['demetrius','jordan'],
+    ['puck','avery'],['titania','grace'],['bottom','sam'],['quince','noah'],['flute','noah']];
+  castPairs.forEach(([rk,pk])=>{
+    state.castings.push({id:uid(), productionId:pid, roleId:mk(rk), personId:mk(pk), status:'cast'});
+  });
+  state.castings.push({id:uid(), productionId:pid, roleId:mk('puck'), personId:mk('noah'), status:'us'});
+
+  /* Auditions — how the cast got here */
+  [
+    ['avery','Puck','5',true,'Fearless cold read — owns the space'],
+    ['noah','Puck, Flute','4',true,'Great movement; strong understudy candidate'],
+    ['sam','Bottom','5',false,'Born for it'],
+    ['tessa','Helena','4',false,'Lovely comic timing']
+  ].forEach(([pk,roles,rating,callback,notes])=>{
+    state.auditions.push({id:uid(), productionId:pid, personId:mk(pk), roles, rating, callback, notes});
+  });
+
+  /* Calls: one completed read-through with attendance + report,
+     then the deliberately overlapping pair, then a clean one. */
+  const c1 = {id:mk('c1'), productionId:pid, date:'2026-08-12', start:'16:00', end:'18:00',
+    sceneIds:[mk('s1'),mk('s2')], notes:'Read-through — bring pencils',
+    attendance:{}, report:'Read-through of the court and the mechanicals complete. Jordan out (work). Noah arrived late but caught up fast. Blocking for A1S1 starts next call.'};
+  ['maya','ethan','tessa','sam'].forEach(k=> c1.attendance[mk(k)]='P');
+  c1.attendance[mk('jordan')]='A';
+  c1.attendance[mk('noah')]='L';
+  state.calls.push(c1);
+
+  state.calls.push({id:mk('c2'), productionId:pid, date:'2026-08-26', start:'16:00', end:'18:00',
+    sceneIds:[mk('s1'),mk('s2')], notes:'Blocking — bring pencils', attendance:{}, report:''});
+  state.calls.push({id:mk('c3'), productionId:pid, date:'2026-08-26', start:'17:00', end:'18:30',
+    sceneIds:[mk('s3')], notes:'Fairy movement work', attendance:{}, report:''});
+  state.calls.push({id:mk('c4'), productionId:pid, date:'2026-08-27', start:'16:00', end:'18:30',
+    sceneIds:[mk('s4'),mk('s6')], notes:'Comedy day', attendance:{}, report:''});
+
+  /* Off-book progress */
+  [['s1','maya'],['s1','ethan'],['s2','sam']].forEach(([sc,pk])=>{
+    state.offbook.push({id:uid(), productionId:pid, sceneId:mk(sc), personId:mk(pk), date:'2026-08-13'});
+  });
+
+  /* Crew */
+  [['Stage Manager','avery',12],['Lighting','noah',6],['Costumes','grace',9],['Set Construction','jordan',14]]
+    .forEach(([pos,pk,hrs])=>{
+      state.crew.push({id:uid(), productionId:pid, personId:mk(pk), position:pos, hours:hrs});
+    });
+
+  /* Thespian ledger — avery is close to induction */
+  [
+    ['avery','Acting','2026-05-10',45,4.5,'Spring one-acts — lead'],
+    ['avery','Production/Tech','2026-08-12',30,3,'Summer build crew'],
+    ['sam','Acting','2026-05-10',25,2.5,'Spring one-acts — ensemble'],
+    ['grace','Business','2026-05-12',15,1.5,'Box office lead']
+  ].forEach(([pk,cat,date,hours,points,note])=>{
+    state.thespian.push({id:uid(), personId:mk(pk), productionId:null, category:cat, date, hours, points, note});
+  });
+
+  /* Production bible */
+  [
+    ['prop',{name:"Bottom's donkey head", sceneRef:'A3S1', assignee:'Props crew', status:'Sourcing', notes:'Check the choir storage loft first'}],
+    ['prop',{name:'Love-in-idleness flower', sceneRef:'A2S1', assignee:'Grace', status:'Built', notes:'Silk flower + floral wire'}],
+    ['costume',{name:'Titania gown', character:'Titania — Grace', assignee:'Costume crew', status:'Fitting', notes:'Hem after first dress'}],
+    ['set',{name:'Forest platform', assignee:'Jordan', status:'Building', notes:'Two 4x8 platforms, 18in legs'}],
+    ['cue',{number:'LX 12', type:'LX', trigger:'p.34 — "Ill met by moonlight"', name:'Forest wash up', status:'Written'}],
+    ['cue',{number:'LX 4', type:'LX', trigger:'p.8 — court scene top', name:'Warm court wash', status:'Teched'}],
+    ['cue',{number:'SND 3', type:'Sound', trigger:'p.41 — Bottom transformed', name:'Magic sting', status:'Planned'}]
+  ].forEach(([kind,fields])=>{
+    state.bible.push(Object.assign({id:uid(), productionId:pid, kind}, fields));
+  });
+
+  /* Budget */
+  [
+    ['Set','Forest platform lumber','Paid',260,243.18,'Receipt filed'],
+    ['Set','Muslin + scenic paint','Committed',120,0,'Order placed'],
+    ['Costumes','Titania gown fabric','Paid',90,86.50,''],
+    ['Props',"Bottom's donkey head",'Planned',75,0,'Build vs buy — decide by Sept'],
+    ['Lighting & Sound','Gel + gobo order','Paid',140,140,''],
+    ['Marketing','Posters & programs printing','Committed',180,0,'Print shop quote in hand']
+  ].forEach(([category,description,status,estimated,actual,notes])=>{
+    state.budget.push({id:uid(), productionId:pid, category, description, status, estimated, actual, notes});
+  });
+
+  save(); render();
+  toast('Sample show loaded — explore, then erase from the Data tab');
+}
+
+/* ============================================================
+   INIT — handled by the async boot() inside the data engine.
+   ============================================================ */
+</script>
+</body>
+</html>
